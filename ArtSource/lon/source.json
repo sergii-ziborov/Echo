@@ -1,0 +1,15 @@
+{
+  "city": "lon",
+  "number": 7,
+  "title": "London",
+  "reference": "https://www.towerbridge.org.uk/stories/what-type-of-bridge-is-tower-bridge",
+  "script": "scripts/art/winter.py",
+  "scene": "scripts/art/landmarks.py",
+  "renderPass": "cities",
+  "assets": [
+    "Shared/Art/Towns/city07a.png"
+  ],
+  "ground": "Echo/Christmas/Flight/TownPainting.swift",
+  "animation": "Echo/Christmas/Flight/CityFinale.swift",
+  "capture": "docs/santa/frames/07-lon.jpg"
+}

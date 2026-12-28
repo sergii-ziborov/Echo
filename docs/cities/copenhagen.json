@@ -1,0 +1,30 @@
+{
+  "cityID": "cph",
+  "rights": {
+    "review": "The 1913 sculpture is a reference to the site only. Avoid reproducing Edvard Eriksen’s figure or pose. Use the pier and a maritime motif instead.",
+    "guidance": "https://www.visitcopenhagen.com/copenhagen/planning/the-little-mermaid-gdk586951",
+    "license": "Reference only. No third-party artwork, photo, logo, model, recording or map licensed for redistribution.",
+    "accessed": "2026-12-28"
+  },
+  "references": [
+    {
+      "subject": "Nyhavn | Iconic site in Copenhagen",
+      "url": "https://www.visitcopenhagen.com/copenhagen/planning/nyhavn-gdk474735"
+    },
+    {
+      "subject": "The Little Mermaid | Iconic tourist attraction in Copenhagen",
+      "url": "https://www.visitcopenhagen.com/copenhagen/planning/the-little-mermaid-gdk586951"
+    },
+    {
+      "subject": "The History of the Observatory - Rundetaarn",
+      "url": "https://www.rundetaarn.dk/en/article/the-observatory-through-time/"
+    },
+    {
+      "subject": "Langelinie | Area | VisitCopenhagen",
+      "url": "https://www.visitcopenhagen.com/copenhagen/planning/langelinie-gdk414235"
+    }
+  ],
+  "previousArtNotes": "Frame a band of painted canal houses with the squat cylindrical observatory. A rock at Langelinie recalls Andersen’s shoreline.",
+  "briefReference": "https://www.visitcopenhagen.com/copenhagen/planning/nyhavn-gdk474735",
+  "catalogRow": 4
+}

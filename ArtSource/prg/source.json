@@ -1,0 +1,15 @@
+{
+  "city": "prg",
+  "number": 14,
+  "title": "Prague",
+  "reference": "https://prague.eu/en/objevujte/charles-bridge-karluv-most",
+  "script": "scripts/art/winter.py",
+  "scene": "scripts/art/landmarks.py",
+  "renderPass": "cities",
+  "assets": [
+    "Shared/Art/Towns/city14a.png"
+  ],
+  "ground": "Echo/Christmas/Flight/TownPainting.swift",
+  "animation": "Echo/Christmas/Flight/CityFinale.swift",
+  "capture": "docs/santa/frames/14-prg.jpg"
+}

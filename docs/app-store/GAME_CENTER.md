@@ -1,36 +1,24 @@
-# Game Center
+# Game Center · 2.0
 
-The app reports to these IDs (`Echo/App/GameCenter.swift`, `Echo/Shell/Records/Achievements.swift`). All of them are set up on the app's Game Center page in App Store Connect, each with English and Russian text and, for achievements, the art below. Development and TestFlight builds see them before review. The version page no longer has a Game Center switch: for the release, press **Add for Review** on each leaderboard and achievement so they are reviewed with version 1.0.0. IDs never change; titles and art can.
+The album and route records work offline. [WinterCenter](../../Echo/Christmas/Services/WinterCenter.swift) opens Game Center on demand. Its verified-board set is empty. **No 2.0 score uploads are enabled.** The identifiers below are proposals only. The historical `echo.rating.iphone` and `echo.rating.watch` boards retain their original meanings. No changes were made to App Store Connect.
 
-## Leaderboards
+| Proposed ID | English | Русский | Best score |
+|---|---|---|---|
+| `santa.journey.v1` | Journey | Путешествие | Sum of best eligible city scores |
+| `santa.endless.v1` | Endless Night | Бесконечная ночь | Deliveries in one series |
+| `santa.wrist.v1` | Watch Journey | Путешествие на часах | Standalone Watch city scores |
 
-Classic leaderboards, integer score, high to low, best score kept.
+Store the highest integer. Each distinct ordinary victory earns 100,000. A clean run adds 10,000 and `max(0, 9999 − floor(distance / 10))`. Round distance to the nearest 0.001 world unit first. A clean distance of 3,250 gives 119,674. Replaying improves the city record without adding a second completion. In Endless Night, five plus seven completed drops and two before impact give 14.
 
-| ID | English | Russian |
-|---|---|---|
-| `echo.rating.iphone` | Rating — iPhone | Рейтинг — iPhone |
-| `echo.rating.watch` | Rating — Apple Watch | Рейтинг — Apple Watch |
+## Before enabling any board
 
-The iPhone rating is Route Seals × 100 + best Deep Time depth × 250 + completed passes × 1000. The Apple Watch rating is cleared rooms × 100 + 10 per second of best times under par. Both are sent from the iPhone when they change.
+1. Obtain separate owner approval for external configuration. Confirm the signed entitlements, board IDs and version, higher-is-better ordering, score format, localization and visibility in the sandbox.
+2. Confirm an unauthenticated local journey stays local after someone signs in. Test account changes during a submission, offline retry, simultaneous duplicate finishes, a newer personal best, old Watch contexts and a missing service. Confirm a GameKit error leaves the queue pending.
+3. Exclude Unhurried, test fixtures, debug runs, autopilot and incomplete journey attempts. A remote session belongs to the phone. A standalone miniature belongs to the watch.
+4. Enable only verified IDs in a new build. Confirm successful readback on paired hardware before advertising an online leaderboard.
 
-## Achievements
+## Achievement budget
 
-Not hidden, earned once, 970 points in total. Art is 1024 × 1024 in `achievements/` (generated with the Codex image tool, then scaled).
+On 28 December 2026 a read-only App Store Connect query for this app returned **25 achievements worth 950 points**. These live values supersede the older branch’s 15 and 970. [Apple’s achievement reference](https://developer.apple.com/help/app-store-connect/reference/game-center/achievements) sets limits of 1,000 total and 100 per achievement. That leaves **50 points** before any changes.
 
-| ID | Points | English title | Before | After | Russian title | До | После |
-|---|---|---|---|---|---|---|---|
-| `echo.ach.first_light` | 10 | First Light | Clear your first map. | The Signal is lit. | Первый свет | Пройди первую карту. | Сигнал зажжён. |
-| `echo.ach.lighthouse` | 25 | Lighthouse Relit | Clear every map of the Lighthouse. | The reference station answers again. | Маяк снова светит | Пройди все карты Маяка. | Опорная станция снова отвечает. |
-| `echo.ach.ashcrown` | 50 | Past Ashcrown | Clear every map of the Ashcrown Corona. | The channels held while the star died. | Мимо Эшкрауна | Пройди все карты Короны Эшкрауна. | Каналы выдержали, пока звезда умирала. |
-| `echo.ach.last_dawn` | 100 | Last Dawn | Finish all 77 maps of the Fold Road. | The Road ends where it began. | Последний рассвет | Пройди все 77 карт Дороги складок. | Дорога кончается там, где началась. |
-| `echo.ach.second_pass` | 100 | Second Pass | Complete two passes of the Fold Road. | The recovery runs again, harder. | Второй обход | Заверши два обхода Дороги складок. | Восстановление идёт снова — и строже. |
-| `echo.ach.seals_100` | 50 | Seal Keeper | Earn 100 Route Seals. | A hundred routes confirmed. | Хранитель знаков | Получи 100 знаков маршрута. | Сто маршрутов подтверждено. |
-| `echo.ach.seals_all` | 100 | Every Seal | Earn all 231 Route Seals in one pass. | Not one route left unconfirmed. | Все знаки | Получи все 231 знак маршрута за один обход. | Ни одного неподтверждённого маршрута. |
-| `echo.ach.deep_10` | 50 | Deep Diver | Reach depth 10 in Deep Time. | Ten layers below the Road. | Десятая глубина | Достигни глубины 10 в Глубоком времени. | Десять слоёв под Дорогой. |
-| `echo.ach.deep_25` | 100 | Below the Road | Reach depth 25 in Deep Time. | Few signals come back from this deep. | Под Дорогой | Достигни глубины 25 в Глубоком времени. | Немногие сигналы возвращаются с такой глубины. |
-| `echo.ach.daily_rift` | 25 | Daily Diagnostic | Clear a Daily Rift. | Today's stop is confirmed. | Ежедневная диагностика | Пройди ежедневный разрыв. | Сегодняшний узел подтверждён. |
-| `echo.ach.calibration` | 50 | Calibrated | Clear the 12 Calibration rooms on Apple Watch. | The chronometer keeps time. | Калибровка пройдена | Пройди 12 комнат калибровки на Apple Watch. | Хронометр держит время. |
-| `echo.ach.regulation` | 75 | Regulated | Clear the 12 Regulation rooms on Apple Watch. | Every part of the movement is in tune. | Регулировка пройдена | Пройди 12 комнат регулировки на Apple Watch. | Каждая деталь механизма настроена. |
-| `echo.ach.certification` | 100 | Certified Chronometer | Clear all 36 chronometer rooms on Apple Watch. | The observatory trial is passed. | Сертифицированный хронометр | Пройди все 36 комнат хронометра на Apple Watch. | Обсерваторское испытание пройдено. |
-| `echo.ach.under_par` | 75 | Ahead of Time | Beat par in 12 chronometer rooms. | Faster than the chronometer expects. | С опережением | Пройди 12 комнат хронометра быстрее нормы. | Быстрее, чем ждёт хронометр. |
-| `echo.ach.research` | 60 | Signal Matrix | Research every node of the Signal Matrix. | Every branch of the Signal answers. | Матрица Сигнала | Изучи каждый узел Матрицы Сигнала. | Каждая ветвь Сигнала отвечает. |
+Subject to the owner’s decision, reserve 10 points each for the first, fifteenth and thirtieth distinct city completed under ordinary rules. The three proposed milestones would bring the total to 980 and leave 20 points. No milestone was created or renamed. Recheck the live total before any future allocation. Keep postcard rewards local regardless of Game Center availability and leave historical IDs and artwork intact.

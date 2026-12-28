@@ -1,0 +1,15 @@
+{
+  "city": "bcn",
+  "number": 21,
+  "title": "Barcelona",
+  "reference": "https://sagradafamilia.org/en/sagrada-familia-and-tower",
+  "script": "scripts/art/winter.py",
+  "scene": "scripts/art/landmarks.py",
+  "renderPass": "cities",
+  "assets": [
+    "Shared/Art/Towns/city21a.png"
+  ],
+  "ground": "Echo/Christmas/Flight/TownPainting.swift",
+  "animation": "Echo/Christmas/Flight/CityFinale.swift",
+  "capture": "docs/santa/frames/21-bcn.jpg"
+}

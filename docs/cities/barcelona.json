@@ -1,0 +1,26 @@
+{
+  "cityID": "bcn",
+  "rights": {
+    "review": "Use historical massing. Exclude contemporary additions, sculptural façades, mosaics, plans, photographs and the foundation’s logos. Check clearance before commercial distribution.",
+    "guidance": "https://blog.sagradafamilia.org/en/legal-notice/",
+    "license": "Reference only. No third-party artwork, photo, logo, model, recording or map licensed for redistribution.",
+    "accessed": "2026-12-28"
+  },
+  "references": [
+    {
+      "subject": "History of the Temple - Sagrada Família - Sagrada Familia",
+      "url": "https://sagradafamilia.org/en/history-of-the-temple"
+    },
+    {
+      "subject": "Gothic Quarter - Tourism of Barcelona",
+      "url": "https://bid.barcelonaturisme.com/wv3/en/page/1052/gothic-quarter.html"
+    },
+    {
+      "subject": "Mirador de Colom - Tourism of Barcelona",
+      "url": "https://bid.barcelonaturisme.com/wv3/en/page/1941/mirador-de-colom.html"
+    }
+  ],
+  "previousArtNotes": "A cluster of tapering early towers anchors a tight Gothic block. Contrast this with the single tall waterfront column.",
+  "briefReference": "https://sagradafamilia.org/en/sagrada-familia-and-tower",
+  "catalogRow": 21
+}

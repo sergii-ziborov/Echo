@@ -1,5 +1,5 @@
 import XCTest
-@testable import Echo
+@testable import EchoLegacy
 
 /// The catalog ships English and Russian: every line exists in both with the
 /// same parameters, Russian counts take all four plural forms, and every

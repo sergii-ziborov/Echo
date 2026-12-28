@@ -1,5 +1,5 @@
 import XCTest
-@testable import Echo
+@testable import EchoLegacy
 
 /// The story has to hold for every map: each one names its place on the
 /// Fold Road, and a region never changes its look halfway through.

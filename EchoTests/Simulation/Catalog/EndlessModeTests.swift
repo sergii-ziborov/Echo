@@ -1,5 +1,5 @@
 import XCTest
-@testable import Echo
+@testable import EchoLegacy
 
 final class EndlessModeTests: XCTestCase {
     private let seeds: [UInt64] = [1, 0xEC40_D17E, 0x2545_F491_4F6C_DD1D, 77, 0xFFFF_FFFF_FFFF_FFF0]

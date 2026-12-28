@@ -1,0 +1,26 @@
+{
+  "cityID": "tyo",
+  "rights": {
+    "review": "Replace Tokyo Tower with Ryōunkaku. The operator lists licensing conditions for the modern tower’s name, shape, colours and lights. Avoid reproducing its appearance, museum models, temple insignia or advertising screens.",
+    "guidance": "https://www.tokyotower.co.jp/inquiry/license/",
+    "license": "Reference only. No third-party artwork, photo, logo, model, recording or map licensed for redistribution.",
+    "accessed": "2026-12-28"
+  },
+  "references": [
+    {
+      "subject": "Edo-Tokyo Museum · Ryōunkaku",
+      "url": "https://edo-tokyo-museum.or.jp/en/p-exhibition/"
+    },
+    {
+      "subject": "ASAKUSA KANNON SENSOJI",
+      "url": "https://www.senso-ji.jp/english/"
+    },
+    {
+      "subject": "Shibuya Scramble Crossing: a must-see landmark in Tokyo | The Official Tokyo Travel Guide, GO TOKYO",
+      "url": "https://www.gotokyo.org/en/spot/78/index.html"
+    }
+  ],
+  "previousArtNotes": "The historical Asakusa twelve-storey tower gives a vertical counterpoint to broad temple eaves and the diagonal Shibuya crossing. This is a deliberate mixture of eras.",
+  "briefReference": "https://en.tokyotower.co.jp/maindeck/",
+  "catalogRow": 26
+}

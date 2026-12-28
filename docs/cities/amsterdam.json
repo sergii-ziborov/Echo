@@ -1,0 +1,25 @@
+{
+  "cityID": "ams",
+  "rights": {
+    "review": "Omit house logos and individual contemporary shopfronts.",
+    "license": "Reference only. No third-party artwork, photo, logo, model, recording or map licensed for redistribution.",
+    "accessed": "2026-12-28"
+  },
+  "references": [
+    {
+      "subject": "Beauty is in the details | I amsterdam",
+      "url": "https://www.iamsterdam.com/en/see-and-do/attractions-and-sights/beauty-is-in-the-details"
+    },
+    {
+      "subject": "Bridges of Amsterdam | I amsterdam",
+      "url": "https://www.iamsterdam.com/en/see-and-do/attractions-and-sights/bridges-of-amsterdam"
+    },
+    {
+      "subject": "Westerkerk Amsterdam | I amsterdam",
+      "url": "https://www.iamsterdam.com/uit/agenda/attracties-en-bezienswaardigheden/bezienswaardigheden/westerkerk-amsterdam"
+    }
+  ],
+  "previousArtNotes": "A row of different gables and a white drawbridge are short and wide. The church steeple supplies a narrow vertical accent.",
+  "briefReference": "https://www.iamsterdam.com/en/see-and-do/nature-and-active/walking-and-cycling-routes/amstel-river-walking-route",
+  "catalogRow": 8
+}

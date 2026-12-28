@@ -1,0 +1,25 @@
+{
+  "cityID": "sxb",
+  "rights": {
+    "review": "Exclude modern projections on the cathedral, market branding and copied decoration.",
+    "license": "Reference only. No third-party artwork, photo, logo, model, recording or map licensed for redistribution.",
+    "accessed": "2026-12-28"
+  },
+  "references": [
+    {
+      "subject": "The cathedral - Eurometropolitan Office of Tourism, Leisure and Congress of Strasbourg",
+      "url": "https://www.visitstrasbourg.fr/en/discover/must-see-attractions/the-cathedral/"
+    },
+    {
+      "subject": "Petite France - Eurometropolitan Office of Tourism, Leisure and Congress of Strasbourg",
+      "url": "https://www.visitstrasbourg.fr/en/discover/strasbourg-and-its-surrounding-area/petite-france/"
+    },
+    {
+      "subject": "Les Ponts Couverts - Strasbourg",
+      "url": "https://www.visitstrasbourg.fr/a-voir-a-faire-strasbourg/culture/sites-a-visiter/sites-et-monuments-historiques/f223007617_les-ponts-couverts-strasbourg/"
+    }
+  ],
+  "previousArtNotes": "The single tall cathedral spire and the low row of bridge towers form distinct outlines. Break up the centre with timber-framed roofs.",
+  "briefReference": "https://www.visitstrasbourg.fr/en/fiche-sit/F223007617_the-covered-bridges-strasbourg/",
+  "catalogRow": 11
+}

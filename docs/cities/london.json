@@ -1,0 +1,25 @@
+{
+  "cityID": "lon",
+  "rights": {
+    "review": "No transport roundels, branded buses, royal insignia or traced clock art.",
+    "license": "Reference only. No third-party artwork, photo, logo, model, recording or map licensed for redistribution.",
+    "accessed": "2026-12-28"
+  },
+  "references": [
+    {
+      "subject": "Facts and figures: Big Ben and Elizabeth Tower - UK Parliament",
+      "url": "https://www.parliament.uk/about/living-heritage/building/palace/big-ben/facts-figures/"
+    },
+    {
+      "subject": "About Tower Bridge - Tower Bridge",
+      "url": "https://www.towerbridge.org.uk/about-us"
+    },
+    {
+      "subject": "Visit us | St Paul's Cathedral",
+      "url": "https://www.stpauls.co.uk/visit-us"
+    }
+  ],
+  "previousArtNotes": "Contrast a square clock face, two linked bridge towers and a broad dome. The water provides space around the crossing.",
+  "briefReference": "https://www.towerbridge.org.uk/stories/what-type-of-bridge-is-tower-bridge",
+  "catalogRow": 7
+}

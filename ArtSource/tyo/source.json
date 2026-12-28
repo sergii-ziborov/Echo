@@ -1,0 +1,15 @@
+{
+  "city": "tyo",
+  "number": 26,
+  "title": "Tokyo",
+  "reference": "https://en.tokyotower.co.jp/maindeck/",
+  "script": "scripts/art/winter.py",
+  "scene": "scripts/art/landmarks.py",
+  "renderPass": "cities",
+  "assets": [
+    "Shared/Art/Towns/city26a.png"
+  ],
+  "ground": "Echo/Christmas/Flight/TownPainting.swift",
+  "animation": "Echo/Christmas/Flight/CityFinale.swift",
+  "capture": "docs/santa/frames/26-tyo.jpg"
+}

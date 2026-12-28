@@ -1,5 +1,5 @@
 import XCTest
-@testable import Echo
+@testable import EchoLegacy
 
 final class WristLinkTests: XCTestCase {
     func testRemoteCommandsSurviveTheWire() throws {

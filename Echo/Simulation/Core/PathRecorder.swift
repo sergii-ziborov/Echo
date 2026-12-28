@@ -64,3 +64,22 @@ struct PathRecorder: Equatable, Sendable {
         samples.removeAll { $0.time > time }
     }
 }
+
+extension PathRecorder {
+    /// Both the original arena and the city flight read the same delayed path.
+    /// Each new copy starts at the origin and follows continuously, without a
+    /// modulo or a jump when another copy is born.
+    static func copyCount(clock: Double, interval: Double, limit: Int) -> Int {
+        min(limit, Int(clock / max(interval, 0.001)))
+    }
+
+    func copyPosition(index: Int, clock: Double, interval: Double, start: Vec2) -> Vec2 {
+        position(at: max(0, clock - Double(index + 1) * interval)) ?? start
+    }
+
+    /// Retain the interpolation endpoint just before the rewind horizon.
+    mutating func discardHistory(before horizon: Double) {
+        guard let first = samples.firstIndex(where: { $0.time >= horizon }), first > 1 else { return }
+        samples.removeFirst(first - 1)
+    }
+}

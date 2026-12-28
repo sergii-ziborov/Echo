@@ -1,127 +1,135 @@
 import SwiftUI
 
 enum WristRoute: Hashable {
-    case maps
-    case map(Int)
-    case remote
-    case skills
-    case relics
+    case maps, map(Int), remote, settings
 }
 
-/// The watch home: the wrist campaign, the iPhone remote, skills and relics.
 struct WatchRootView: View {
     @State private var store = WatchStore.shared
     @State private var path: [WristRoute] = []
+    @State private var resetRequested = false
+    @State private var resetFailed = false
 
     var body: some View {
         NavigationStack(path: $path) {
-            List {
-                WatchHero(clears: store.clears, total: WristCatalog.maps.count)
-                    .listRowBackground(Color.clear)
-
-                NavigationLink(value: WristRoute.maps) {
-                    WatchMenuRow(title: Copy.text("watch.menu.rooms"), detail: Copy.format("watch.menu.roomsDetail", store.clears, WristCatalog.maps.count), symbol: "circle.hexagonpath.fill", tint: .cyan)
-                }
-                NavigationLink(value: WristRoute.remote) {
-                    WatchMenuRow(title: Copy.text("watch.menu.remote"), detail: Copy.text("watch.menu.remoteDetail"), symbol: "iphone.radiowaves.left.and.right", tint: .purple)
-                }
-                NavigationLink(value: WristRoute.skills) {
-                    WatchMenuRow(title: Copy.text("watch.menu.skills"), detail: Copy.format("watch.menu.skillsDetail", store.skills.count, WristSkill.allCases.count), symbol: "digitalcrown.arrow.counterclockwise", tint: .mint)
-                }
-                NavigationLink(value: WristRoute.relics) {
-                    WatchMenuRow(title: Copy.text("watch.menu.relics"), detail: Copy.format("watch.menu.relicsDetail", store.progress.relics.count, WristRelic.allCases.count), symbol: "crown.fill", tint: .yellow)
+            ZStack {
+                WatchSky()
+                ViewThatFits(in: .vertical) {
+                    content
+                    ScrollView { content }
                 }
             }
-            .navigationTitle("ECHO")
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: WristRoute.self) { route in
                 switch route {
                 case .maps: WatchMapsView()
-                case .map(let number): WatchRunView(level: WristCatalog.maps[max(0, min(WristCatalog.maps.count - 1, number - 1))])
+                case .map(let number):
+                    WatchRunView(city: City.all[number - 1]) { path = [.maps] }
                 case .remote: WatchRemoteView()
-                case .skills: WatchSkillsView()
-                case .relics: WatchRelicsView()
+                case .settings: settings
                 }
             }
+            .alert("Santa’s Time Loop", isPresented: $store.showMigration) {
+                Button(Winter.text("ok")) { store.showMigration = false }
+            } message: { Text(Winter.text("legacy")) }
         }
 #if DEBUG
         .onAppear(perform: applyLaunchArguments)
 #endif
     }
 
+    private var content: some View {
+        VStack(spacing: 5) {
+            HStack(spacing: 1) {
+                Winter.image("sleigh").resizable().scaledToFit().frame(width: 32, height: 24)
+                    .accessibilityHidden(true)
+                Text(verbatim: Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Santa’s Time Loop")
+                    .font(.system(.headline, design: .serif, weight: .bold))
+                    .foregroundStyle(Winter.cream)
+                    .lineLimit(1).minimumScaleFactor(0.65)
+            }
+            WatchSeason()
+            NavigationLink(value: store.clears == City.all.count ? WristRoute.maps : .map(store.current.number)) {
+                HStack(spacing: 5) {
+                    Image(systemName: "play.fill").font(.caption)
+                    Text(Winter.text(store.clears == City.all.count ? "cities" : store.clears == 0 ? "play" : "continue"))
+                        .font(.system(.body, design: .rounded, weight: .bold))
+                }
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity, minHeight: 38)
+                .foregroundStyle(Winter.cream)
+                .background(Winter.berry.gradient, in: Capsule())
+                .overlay(Capsule().stroke(Winter.gold.opacity(0.7), lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 9)
+            HStack(spacing: 9) {
+                shortcut(.maps, "map.fill", "cities")
+                shortcut(.remote, "iphone.radiowaves.left.and.right", "remote")
+                shortcut(.settings, "gearshape.fill", "settings")
+            }
+        }
+        .padding(.horizontal, 4)
+    }
+
+    private func shortcut(_ route: WristRoute, _ symbol: String, _ key: String) -> some View {
+        NavigationLink(value: route) {
+            Image(systemName: symbol)
+                .font(.system(size: 16, weight: .semibold))
+                .frame(width: 37, height: 37)
+                .foregroundStyle(Winter.gold)
+                .background(Winter.sky.opacity(0.9), in: Circle())
+                .overlay(Circle().stroke(.white.opacity(0.21)))
+        }
+        .accessibilityLabel(Winter.text(key))
+        .buttonStyle(.plain)
+    }
+
+    private var settings: some View {
+        List {
+            Section {
+                Toggle(Winter.text("relaxed"), isOn: $store.relaxed)
+            } footer: { Text(Winter.text("relaxedInfo")) }
+            Toggle(Winter.text("haptics"), isOn: $store.haptics)
+            Text(Winter.text("guidance")).font(.footnote)
+            Button(Winter.text("reset"), role: .destructive) { resetRequested = true }
+                .confirmationDialog(Winter.text("resetInfo"), isPresented: $resetRequested, titleVisibility: .visible) {
+                    Button(Winter.text("reset"), role: .destructive) {
+                        do { try store.reset() } catch { resetFailed = true }
+                    }
+                }
+                .alert(Winter.text("saveIssue"), isPresented: $resetFailed) {
+                    Button(Winter.text("ok")) { resetFailed = false }
+                }
+        }
+        .navigationTitle(Winter.text("settings"))
+    }
+
 #if DEBUG
-    /// Screenshot and review shortcuts, like the phone's -shot-* arguments.
     private func applyLaunchArguments() {
         let args = ProcessInfo.processInfo.arguments
-        if args.contains("-wrist-unlock-all") {
-            store.debugClearAll()
-        }
-        if let index = args.firstIndex(of: "-wrist-map"), index + 1 < args.count, let number = Int(args[index + 1]) {
+        if let index = args.firstIndex(of: "-wrist-map"), index + 1 < args.count,
+           let number = Int(args[index + 1]), (1...City.all.count).contains(number) {
             path = [.maps, .map(number)]
-        } else if args.contains("-wrist-remote") || args.contains("-wrist-remote-demo") {
+        } else if args.contains("-wrist-remote") {
             path = [.remote]
-        } else if args.contains("-wrist-skills") {
-            path = [.skills]
-        } else if args.contains("-wrist-relics") {
-            path = [.relics]
         } else if args.contains("-wrist-maps") {
             path = [.maps]
+        } else {
+            WatchCapture.signal("home")
         }
     }
 #endif
 }
 
-struct WatchHero: View {
-    let clears: Int
-    let total: Int
-    @State private var spin = false
-
-    var body: some View {
-        HStack(spacing: 10) {
-            ZStack {
-                Circle()
-                    .trim(from: 0, to: 0.72)
-                    .stroke(Color.purple.opacity(0.7), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [3, 4]))
-                    .rotationEffect(.degrees(spin ? 360 : 0))
-                    .animation(.linear(duration: 6).repeatForever(autoreverses: false), value: spin)
-                Circle()
-                    .fill(RadialGradient(colors: [.white, Color(red: 0.62, green: 0.92, blue: 1)], center: .init(x: 0.4, y: 0.35), startRadius: 1, endRadius: 12))
-                    .frame(width: 20, height: 20)
-                    .shadow(color: .cyan.opacity(0.8), radius: 6)
-            }
-            .frame(width: 42, height: 42)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(Copy.text("watch.tagline"))
-                    .font(.system(size: 11, weight: .medium, design: .serif))
-                    .italic()
-                    .foregroundStyle(.white.opacity(0.75))
-                ProgressView(value: Double(clears), total: Double(max(total, 1)))
-                    .tint(.yellow)
-            }
-        }
-        .onAppear { spin = true }
+#if DEBUG
+/// Explicit opt-in launch arguments allow simctl to wait for an actual rendered
+/// scene instead of guessing a delay on slow simulator hosts.
+enum WatchCapture {
+    static func signal(_ state: String) {
+        guard ProcessInfo.processInfo.arguments.contains("-wrist-capture") else { return }
+        let file = URL.documentsDirectory.appending(path: "watch-capture-\(state)")
+        try? Data(state.utf8).write(to: file, options: .atomic)
     }
 }
-
-struct WatchMenuRow: View {
-    let title: String
-    let detail: String
-    let symbol: String
-    let tint: Color
-
-    var body: some View {
-        HStack(spacing: 9) {
-            Image(systemName: symbol)
-                .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(tint)
-                .frame(width: 26)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(title)
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
-                Text(detail)
-                    .font(.system(size: 11, weight: .medium, design: .rounded))
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .padding(.vertical, 3)
-    }
-}
+#endif

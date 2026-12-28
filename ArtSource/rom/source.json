@@ -1,0 +1,15 @@
+{
+  "city": "rom",
+  "number": 20,
+  "title": "Rome",
+  "reference": "https://www.turismoroma.it/en/node/1155",
+  "script": "scripts/art/winter.py",
+  "scene": "scripts/art/landmarks.py",
+  "renderPass": "cities",
+  "assets": [
+    "Shared/Art/Towns/city20a.png"
+  ],
+  "ground": "Echo/Christmas/Flight/TownPainting.swift",
+  "animation": "Echo/Christmas/Flight/CityFinale.swift",
+  "capture": "docs/santa/frames/20-rom.jpg"
+}

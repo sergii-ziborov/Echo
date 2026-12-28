@@ -1,0 +1,15 @@
+{
+  "city": "tll",
+  "number": 2,
+  "title": "Tallinn",
+  "reference": "https://visitestonia.com/en/tallinn-town-hall-square",
+  "script": "scripts/art/winter.py",
+  "scene": "scripts/art/landmarks.py",
+  "renderPass": "cities",
+  "assets": [
+    "Shared/Art/Towns/city02a.png"
+  ],
+  "ground": "Echo/Christmas/Flight/TownPainting.swift",
+  "animation": "Echo/Christmas/Flight/CityFinale.swift",
+  "capture": "docs/santa/frames/02-tll.jpg"
+}

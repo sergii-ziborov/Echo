@@ -1,0 +1,15 @@
+{
+  "city": "ist",
+  "number": 23,
+  "title": "Istanbul",
+  "reference": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=GLT04",
+  "script": "scripts/art/winter.py",
+  "scene": "scripts/art/landmarks.py",
+  "renderPass": "cities",
+  "assets": [
+    "Shared/Art/Towns/city23a.png"
+  ],
+  "ground": "Echo/Christmas/Flight/TownPainting.swift",
+  "animation": "Echo/Christmas/Flight/CityFinale.swift",
+  "capture": "docs/santa/frames/23-ist.jpg"
+}

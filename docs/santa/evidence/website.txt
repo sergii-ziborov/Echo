@@ -1,0 +1,2 @@
+Built 18 pages, 5 simulator captures found. Preview only.
+PASS: 18 local pages, bilingual links, route illustrations, local assets and metadata

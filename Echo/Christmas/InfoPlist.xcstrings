@@ -1,0 +1,13 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "CFBundleDisplayName": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Santa’s Time Loop" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Петля Санты" } }
+      }
+    }
+  },
+  "version": "1.0"
+}

@@ -1,0 +1,15 @@
+{
+  "city": "ven",
+  "number": 19,
+  "title": "Venice",
+  "reference": "https://www.veneziaunica.it/en/things-to-do-in-venice/st-mark-s-square/the-loggetta-and-the-campanile",
+  "script": "scripts/art/winter.py",
+  "scene": "scripts/art/landmarks.py",
+  "renderPass": "cities",
+  "assets": [
+    "Shared/Art/Towns/city19a.png"
+  ],
+  "ground": "Echo/Christmas/Flight/TownPainting.swift",
+  "animation": "Echo/Christmas/Flight/CityFinale.swift",
+  "capture": "docs/santa/frames/19-ven.jpg"
+}

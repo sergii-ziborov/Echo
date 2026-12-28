@@ -1,0 +1,311 @@
+import SwiftUI
+
+struct WinterHome: View {
+    let book: FlightBook
+    let visible: Bool
+    let play: () -> Void
+    let atlas: () -> Void
+    let night: () -> Void
+    let records: () -> Void
+    let settings: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduced
+    @State private var lastClock: Date?
+    @State private var bells = 0
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width, h = geo.size.height
+            let wide = w > h * 1.04
+            ZStack {
+                Workshop(city: book.current, active: visible && !reduced, wide: wide)
+                    .ignoresSafeArea()
+                    .accessibilityHidden(true)
+                if wide {
+                    HStack(spacing: 0) {
+                        dial.frame(width: min(w * 0.37, h * 0.65)).frame(width: w * 0.5)
+                        VStack(spacing: max(12, h * 0.045)) {
+                            title(size: min(w * 0.071, h * 0.116))
+                            shortcuts(width: min(395, w * 0.41), height: h)
+                        }
+                        .frame(width: w * 0.5)
+                    }
+                } else {
+                    VStack(spacing: 0) {
+                        title(size: min(w * 0.146, h * 0.085))
+                            .frame(height: h * 0.225)
+                        Spacer(minLength: 0)
+                        dial.frame(width: min(w * 0.67, h * 0.347))
+                        Spacer().frame(height: h * 0.031)
+                        shortcuts(width: min(w * 0.84, 410), height: h)
+                        Spacer().frame(height: h * 0.026)
+                    }
+                }
+            }
+            .frame(width: w, height: h)
+        }
+        .overlay(alignment: .top) {
+            if book.notice {
+                Button { book.notice = false } label: {
+                    HStack {
+                        Text(book.text(
+                            "Your ECHO routes are saved in History. Your winter journey starts in Rovaniemi.",
+                            "Маршруты ECHO сохранены в истории. Зимнее путешествие начинается в Рованиеми."
+                        ))
+                        .font(.callout).multilineTextAlignment(.leading)
+                        Image(systemName: "xmark.circle.fill")
+                    }
+                    .padding().foregroundStyle(Color.winterCream)
+                    .background(.ultraThickMaterial, in: RoundedRectangle(cornerRadius: 18))
+                }
+                .frame(maxWidth: 530).padding()
+                .task {
+                    try? await Task.sleep(for: .seconds(8))
+                    if !Task.isCancelled { book.notice = false }
+                }
+                .onDisappear { book.notice = false }
+            }
+        }
+        .onChange(of: visible) { lastClock = nil }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+            // Midnight can itself trigger this notification. Keep adjacent samples
+            // so that the bell is not lost when that happens.
+            if let lastClock, abs(lastClock.timeIntervalSinceNow) > 3 { self.lastClock = nil }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in lastClock = nil }
+    }
+
+    private func title(size: CGFloat) -> some View {
+        VStack(spacing: -size * 0.14) {
+            HStack(spacing: size * 0.16) {
+                Image(systemName: "sparkle").font(.system(size: size * 0.35))
+                Text(verbatim: "Santa’s").font(.system(size: size * 0.84, weight: .bold, design: .serif)).italic()
+                Image(systemName: "sparkle").font(.system(size: size * 0.35))
+            }.foregroundStyle(Color.winterGold)
+            Text(verbatim: "Time Loop").font(.system(size: size, weight: .black, design: .serif))
+                .tracking(-size * 0.032).foregroundStyle(Color.winterCream)
+        }
+        .lineLimit(1).minimumScaleFactor(0.65)
+        .shadow(color: Color(red: 0.16, green: 0.115, blue: 0.15), radius: 0, y: 3)
+        .shadow(color: .black.opacity(0.45), radius: 10, y: 4)
+        .accessibilityElement(children: .ignore).accessibilityLabel("Santa’s Time Loop")
+    }
+
+    private var dial: some View {
+        TimelineView(.periodic(from: Date(), by: 1)) { context in
+            let date = context.date
+            PocketWatch(date: date, russian: book.russian, crownTurns: reduced ? 0 : bells)
+                .aspectRatio(1, contentMode: .fit)
+                .overlay {
+                    if book.decoration == 2 || book.decoration == 5 {
+                        Circle().strokeBorder(book.decoration == 2 ? Color.orange.opacity(0.68) : Color.teal, lineWidth: 4)
+                    }
+                    if book.decoration == 6 {
+                        ForEach(0..<30, id: \.self) { i in
+                            Image(systemName: "star.fill").font(.system(size: 7))
+                                .frame(maxHeight: .infinity, alignment: .top)
+                                .rotationEffect(.degrees(Double(i) * 12)).foregroundStyle(Color.winterGold)
+                        }
+                    }
+                }
+                .animation(.easeInOut(duration: 0.85), value: bells)
+                .shadow(color: .black.opacity(0.38), radius: 9, y: 10)
+                .onChange(of: date, initial: true) {
+                    guard visible else { lastClock = nil; return }
+                    defer { lastClock = date }
+                    guard let previous = lastClock else { return }
+                    if let year = NewYear.crossed(from: previous, to: date), book.celebrate(year: year) {
+                        bells += 1
+                        WinterSound.shared.play(.midnight)
+                    } else if book.ticking { WinterSound.shared.play(.tick) }
+                }
+        }
+        .aspectRatio(1, contentMode: .fit)
+    }
+
+    private func shortcuts(width: CGFloat, height: CGFloat) -> some View {
+        VStack(spacing: min(26, max(12, height * 0.027))) {
+            let action = book.complete
+                ? book.text("Album", "Альбом")
+                : book.completed == 0 ? book.text("Play", "Играть") : book.text("Continue", "Продолжить")
+            Button(action: play) { Text(action) }
+                .buttonStyle(WinterButton()).frame(width: max(180, width * 0.78))
+                .accessibilityHint(book.name(book.current))
+            HStack(spacing: 0) {
+                shortcut("map.fill", book.text("Atlas", "Карта"), atlas)
+                shortcut("infinity", book.text("Endless Night", "Бесконечная ночь"), night)
+                shortcut("trophy.fill", book.text("Records", "Рекорды"), records)
+                shortcut("gearshape.fill", book.text("Settings", "Настройки"), settings)
+            }
+        }.frame(width: width)
+    }
+
+    private func shortcut(_ icon: String, _ title: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.system(size: 23, weight: .bold, design: .rounded))
+                .foregroundStyle(Color.winterCream)
+                .frame(width: 52, height: 52)
+                .background(Circle().fill(.black.opacity(0.23)))
+                .overlay(Circle().strokeBorder(Color.winterGold.opacity(0.54), lineWidth: 1.4))
+                .shadow(color: .black.opacity(0.38), radius: 3, y: 3)
+                .frame(maxWidth: .infinity).contentShape(Rectangle())
+        }.buttonStyle(.plain).accessibilityLabel(title)
+    }
+}
+
+private struct Workshop: View {
+    let city: City
+    let active: Bool
+    let wide: Bool
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width, h = geo.size.height
+            let top = h * (wide ? 0.64 : 0.515)
+            ZStack {
+                LinearGradient(colors: [Color(red: 0.047, green: 0.115, blue: 0.242),
+                                        Color(red: 0.116, green: 0.307, blue: 0.423),
+                                        Color(red: 0.522, green: 0.721, blue: 0.793)],
+                               startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.60))
+                mountains.frame(height: top).position(x: w / 2, y: top / 2)
+                if let landmark = UIImage(named: String(format: "city%02da", city.number)) {
+                    Image(uiImage: landmark).resizable().scaledToFit()
+                        .frame(width: min(w * 0.39, h * 0.24)).position(x: w * 0.70, y: top * 0.715)
+                }
+                outdoor(w: w, h: top)
+                let village = max(w * 1.12, h * 0.49)
+                Image(uiImage: UIImage(named: "village") ?? UIImage()).resizable().scaledToFit().frame(width: village)
+                    .position(x: w * 0.5, y: top - min(village * 0.13, top * 0.18))
+                HStack(spacing: 0) {
+                    ForEach(0..<2, id: \.self) { edge in
+                        if edge == 1 { Spacer() }
+                        Rectangle()
+                            .fill(LinearGradient(colors: [.black.opacity(0.70), Color(red: 0.46, green: 0.21, blue: 0.12),
+                                                           Color(red: 0.20, green: 0.09, blue: 0.07)],
+                                                 startPoint: edge == 0 ? .leading : .trailing,
+                                                 endPoint: edge == 0 ? .trailing : .leading))
+                            .frame(width: min(16, w * 0.029))
+                    }
+                }
+                .frame(width: w, height: top).position(x: w / 2, y: top / 2)
+                desk.frame(height: h - top).position(x: w * 0.5, y: (h + top) / 2)
+                if !wide && h > 645 {
+                    Cocoa(active: active).frame(width: w * 0.18, height: w * 0.20).position(x: w * 0.071, y: top + 14)
+                    Mitten(active: active).frame(width: w * 0.16, height: top * 0.67)
+                        .position(x: w * 0.93, y: top * 0.37)
+                }
+                LinearGradient(colors: [.black.opacity(0.22), .clear, .clear, .black.opacity(0.22)],
+                               startPoint: .leading, endPoint: .trailing)
+            }
+            .frame(width: w, height: h).clipped()
+        }
+    }
+
+    private var mountains: some View {
+        Canvas { c, size in
+            for j in 0..<3 {
+                var ridge = Path()
+                ridge.move(to: CGPoint(x: 0, y: size.height))
+                for i in 0...60 {
+                    let x = Double(i) / 60
+                    let y = 0.623 + Double(j) * 0.08 + sin(x * 6 + Double(j)) * 0.052 + sin(x * 17 + Double(j)) * 0.03
+                    ridge.addLine(to: CGPoint(x: size.width * x, y: size.height * y))
+                }
+                ridge.addLine(to: CGPoint(x: size.width, y: size.height))
+                ridge.closeSubpath()
+                c.fill(ridge, with: .color(j == 1 ? Color.winterInk.opacity(0.38) : .white.opacity(0.19)))
+            }
+        }
+    }
+
+    private func outdoor(w: CGFloat, h: CGFloat) -> some View {
+        TimelineView(.animation(minimumInterval: 1 / 20, paused: !active)) { frame in
+            let t = frame.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1000)
+            Canvas { c, canvas in
+                for i in 0..<90 {
+                    let speed = Double((i * 13) % 23 + 7)
+                    let x = (Double(i * 113) + t * 7 + 4 * sin(t + Double(i))).truncatingRemainder(dividingBy: w + 8)
+                    let y = (Double(i * 77) + t * speed).truncatingRemainder(dividingBy: h)
+                    let diameter = 0.9 + Double(i % 4) * 0.67
+                    c.fill(Path(ellipseIn: CGRect(x: x, y: y, width: diameter, height: diameter)),
+                           with: .color(.white.opacity(0.3 + Double(i % 5) * 0.12)))
+                }
+                let progress = (t / 25).truncatingRemainder(dividingBy: 1)
+                let x = -40 + progress * (w + 80)
+                let y = h * (0.55 + 0.04 * sin(progress * 7))
+                c.draw(Image(uiImage: UIImage(named: "sleigh") ?? UIImage()), in: CGRect(x: x, y: y, width: 28, height: 28))
+                for i in 1...9 {
+                    let left = x - Double(i * 5)
+                    c.fill(Path(ellipseIn: CGRect(x: left, y: y + 17 + sin(Double(i) + t) * 2, width: 2, height: 2)),
+                           with: .color(.winterGold.opacity(1 - Double(i) * 0.1)))
+                }
+            }
+        }
+    }
+
+    private var desk: some View {
+        ZStack(alignment: .top) {
+            LinearGradient(colors: [Color(red: 0.50, green: 0.245, blue: 0.157),
+                                    Color(red: 0.29, green: 0.13, blue: 0.109),
+                                    Color(red: 0.14, green: 0.055, blue: 0.074)], startPoint: .top, endPoint: .bottom)
+            Canvas { context, size in
+                for index in 0..<78 {
+                    let y = size.height * Double(index) / 78
+                    let offset = sin(Double(index) * 49) * 5
+                    var grain = Path()
+                    grain.move(to: CGPoint(x: 0, y: y))
+                    grain.addCurve(to: CGPoint(x: size.width, y: y + offset),
+                                   control1: CGPoint(x: size.width / 3, y: y + offset * 3),
+                                   control2: CGPoint(x: size.width * 0.74, y: y - offset))
+                    context.stroke(grain, with: .color(index % 13 == 0 ? .black.opacity(0.22) : .winterGold.opacity(0.052)),
+                                   lineWidth: index % 13 == 0 ? 2.5 : 0.8)
+                }
+            }
+            Rectangle().fill(.black.opacity(0.4)).frame(height: 6)
+            Rectangle().fill(Color.winterGold.opacity(0.44)).frame(height: 3).offset(y: 6)
+        }
+    }
+}
+
+private struct Mitten: View {
+    let active: Bool
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 15, paused: !active)) { frame in
+            VStack(spacing: -2) {
+                Rectangle().fill(Color.winterGold).frame(width: 1.7)
+                ZStack {
+                    Capsule().fill(Color.winterRed).frame(width: 32, height: 47)
+                    Capsule().fill(Color.winterRed).frame(width: 14, height: 29).rotationEffect(.degrees(-39)).offset(x: -16, y: 1)
+                    RoundedRectangle(cornerRadius: 4).fill(Color.winterCream).frame(width: 37, height: 12).offset(y: -21)
+                    Image(systemName: "snowflake").font(.system(size: 14, weight: .heavy)).foregroundStyle(Color.winterCream)
+                }
+            }
+            .rotationEffect(.degrees(6 + 3 * sin(frame.date.timeIntervalSinceReferenceDate * 1.4)), anchor: .top)
+            .shadow(color: .black.opacity(0.42), radius: 4, y: 3)
+        }
+    }
+}
+
+private struct Cocoa: View {
+    let active: Bool
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 12, paused: !active)) { frame in
+            ZStack {
+                ForEach(0..<3, id: \.self) { i in
+                    let progress = (frame.date.timeIntervalSinceReferenceDate * 0.36 + Double(i) / 3)
+                        .truncatingRemainder(dividingBy: 1)
+                    Ellipse().fill(.white.opacity(0.37 * (1 - progress))).blur(radius: 4)
+                        .frame(width: 15 + 16 * progress, height: 12 + 22 * progress)
+                        .offset(x: 8 * sin(progress * 5), y: -25 - 49 * progress)
+                }
+                Circle().stroke(Color.winterCream, lineWidth: 6).frame(width: 24).offset(x: 24)
+                RoundedRectangle(cornerRadius: 12).fill(LinearGradient(colors: [.winterCream, .orange],
+                                                                     startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .frame(width: 49, height: 44)
+                Ellipse().fill(.brown).frame(width: 48, height: 12)
+                    .overlay(Ellipse().stroke(Color.winterCream, lineWidth: 4)).offset(y: -20)
+                Image(systemName: "snowflake").foregroundStyle(Color.winterRed).font(.system(size: 20, weight: .bold))
+            }
+        }
+    }
+}

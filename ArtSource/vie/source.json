@@ -1,0 +1,15 @@
+{
+  "city": "vie",
+  "number": 15,
+  "title": "Vienna",
+  "reference": "https://www.wien.info/en/see-do/sights-from-a-to-z/st-stephens-cathedral-359690",
+  "script": "scripts/art/winter.py",
+  "scene": "scripts/art/landmarks.py",
+  "renderPass": "cities",
+  "assets": [
+    "Shared/Art/Towns/city15a.png"
+  ],
+  "ground": "Echo/Christmas/Flight/TownPainting.swift",
+  "animation": "Echo/Christmas/Flight/CityFinale.swift",
+  "capture": "docs/santa/frames/15-vie.jpg"
+}

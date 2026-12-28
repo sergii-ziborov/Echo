@@ -1,0 +1,15 @@
+{
+  "city": "nue",
+  "number": 13,
+  "title": "Nuremberg",
+  "reference": "https://tourismus.nuernberg.de/en/discover/places-of-interest/location/hauptmarkt",
+  "script": "scripts/art/winter.py",
+  "scene": "scripts/art/landmarks.py",
+  "renderPass": "cities",
+  "assets": [
+    "Shared/Art/Towns/city13a.png"
+  ],
+  "ground": "Echo/Christmas/Flight/TownPainting.swift",
+  "animation": "Echo/Christmas/Flight/CityFinale.swift",
+  "capture": "docs/santa/frames/13-nue.jpg"
+}

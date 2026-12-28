@@ -1,0 +1,31 @@
+rov phone 590 watch 462 via None
+tll phone 640 watch 456 via None
+sto phone 678 watch 456 via None
+cph phone 643 watch 469 via None
+bgo phone 692 watch 510 via (281, 669)
+edi phone 718 watch 479 via (219, 695)
+lon phone 735 watch 505 via (305, 721)
+ams phone 757 watch 500 via (336, 718)
+bru phone 780 watch 538 via (337, 771)
+par phone 738 watch 471 via None
+sxb phone 791 watch 558 via (195, 779)
+cgn phone 764 watch 533 via (375, 739)
+nue phone 884 watch 634 via (622, 865)
+prg phone 834 watch 562 via (422, 817)
+vie phone 877 watch 607 via None
+szg phone 979 watch 548 via (421, 959)
+inn phone 1075 watch 718 via (367, 956)
+luz phone 997 watch 572 via (263, 985)
+ven phone 993 watch 528 via (373, 990)
+rom phone 915 watch 612 via None
+bcn phone 1318 watch 695 via (679, 1305)
+lis phone 1041 watch 638 via (271, 1026)
+ist phone 1026 watch 685 via (343, 1009)
+jer phone 991 watch 605 via (315, 974)
+kyo phone 1034 watch 651 via None
+tyo phone 1246 watch 605 via None
+yvr phone 1167 watch 648 via (729, 1160)
+yqb phone 1169 watch 578 via (576, 1161)
+nyc phone 1351 watch 587 via (638, 1334)
+saf phone 1309 watch 577 via None
+OK 30 phone, 30 watch, 20 stars, 462.2 seconds

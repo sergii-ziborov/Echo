@@ -52,7 +52,7 @@ extension WorldSimulation {
     func spawnEchoesIfNeeded() -> [SimEvent] {
         var events: [SimEvent] = []
         let clock = echoClock
-        let desired = min(level.maxEchoes, Int(clock / max(level.echoInterval, 0.001)))
+        let desired = PathRecorder.copyCount(clock: clock, interval: level.echoInterval, limit: level.maxEchoes)
 
         if desired > echoCount {
             let previous = echoCount
@@ -75,8 +75,7 @@ extension WorldSimulation {
     func refreshEchoPositions() {
         guard echoCount > 0 else { return }
         for i in 0..<echoCount {
-            let delay = Double(i + 1) * level.echoInterval
-            echoes[i] = recorder.position(at: max(0, playbackTime - delay)) ?? level.playerStart
+            echoes[i] = recorder.copyPosition(index: i, clock: playbackTime, interval: level.echoInterval, start: level.playerStart)
         }
     }
 

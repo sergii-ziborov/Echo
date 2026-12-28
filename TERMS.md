@@ -1,25 +1,21 @@
-# Terms of Use — ECHO
+# Terms of use for Santa’s Time Loop
 
-Last updated: 25 September 2026
+28 December 2026 · Version 2.0 · Sergii Ziborov
 
-A paid App Store download of ECHO grants a personal, non-transferable license to play the compiled app, including its Apple Watch app, on devices associated with your Apple ID, subject to [Apple’s Licensed Application End User License Agreement](https://www.apple.com/legal/internet-services/itunes/dev/stdeula/).
+## Using the app
 
-## Purchase
+Your use of an App Store copy is governed by [Apple’s standard licensed application end user agreement](https://www.apple.com/legal/internet-services/itunes/dev/stdeula/) where applicable. TestFlight builds are subject to Apple’s beta terms. The App Store shows the applicable download terms for your storefront.
 
-The current release is a one-time app download. It does not offer subscriptions, consumable items, or advertising. Features, maps, and balance may change in later updates.
+Santa’s Time Loop is an update to ECHO. All players can play without ads or in-app purchases in version 2.0. No purchase restoration is required to access these flights. Previous purchases remain associated with the original Apple Account under Apple’s terms. See [the earlier ECHO terms](website/sources/legacy/terms.en.md) for the versions that offered Remove Ads.
 
-## License limits
+## Game progress
 
-You may not copy, reverse engineer, redistribute, or reuse the app, source, artwork, or audio except as allowed by law or a separate written license from the copyright holder. Repository terms are in [LICENSE](LICENSE).
+This update starts a new campaign. Earlier maps cannot be played in 2.0. A summary of compatible earlier results is available on the device in Settings → ECHO history. Progress is stored locally and may be lost when you remove the app or change devices. Game Center rankings are optional and carry no cash value or prize.
 
-## Progress
+## Creative work
 
-Progress, settings, and records are stored on the device. Uninstalling the app or using Reset progress permanently removes that local data.
-
-## Disclaimer
-
-ECHO is provided as-is. To the extent permitted by law, the developer is not liable for lost progress, device issues, or indirect damages. Your statutory consumer rights remain unchanged.
+The cities and flights are fictional interpretations. Landmarks do not imply endorsement by a city, operator or institution. Rights to use the app do not confer rights to redistribute its source, artwork or audio. See the [repository license](LICENSE) for source and asset terms. Statutory rights remain unaffected.
 
 ## Contact
 
-sergii.ziborov@gmail.com
+Questions about access, support or licensing can be sent to [sergii.ziborov@gmail.com](mailto:sergii.ziborov@gmail.com).

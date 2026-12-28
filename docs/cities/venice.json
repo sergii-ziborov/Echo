@@ -1,0 +1,25 @@
+{
+  "cityID": "ven",
+  "rights": {
+    "review": "Review cultural-heritage image permissions for commercial use in Italy. Omit sculptural and mosaic detail.",
+    "license": "Reference only. No third-party artwork, photo, logo, model, recording or map licensed for redistribution.",
+    "accessed": "2026-12-28"
+  },
+  "references": [
+    {
+      "subject": "Rialto Bridge",
+      "url": "https://www.veneziaunica.it/en/things-to-do-in-venice/monuments-and-theatres/rialto-bridge"
+    },
+    {
+      "subject": "Piazza San Marco: The Monumental Heart",
+      "url": "https://www.veneziaunica.it/en/sustainable-venice/piazza-san-marco-the-monumental-heart"
+    },
+    {
+      "subject": "Bell tower – Basilica di San Marco",
+      "url": "https://www.basilicasanmarco.it/en/bell-tower/"
+    }
+  ],
+  "previousArtNotes": "A shallow single bridge arch and a broad square of arcades give the brick campanile its scale. Water and warm lanterns frame the edges.",
+  "briefReference": "https://www.veneziaunica.it/en/things-to-do-in-venice/st-mark-s-square/the-loggetta-and-the-campanile",
+  "catalogRow": 19
+}

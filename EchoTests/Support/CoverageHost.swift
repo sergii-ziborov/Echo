@@ -1,7 +1,7 @@
 import SpriteKit
 import SwiftUI
 import UIKit
-@testable import Echo
+@testable import EchoLegacy
 
 @MainActor
 enum CoverageHost {

@@ -1,0 +1,15 @@
+{
+  "city": "cgn",
+  "number": 12,
+  "title": "Cologne",
+  "reference": "https://www.cologne-tourism.com/arts-culture/sights/detail/hohenzollern-bridge",
+  "script": "scripts/art/winter.py",
+  "scene": "scripts/art/landmarks.py",
+  "renderPass": "cities",
+  "assets": [
+    "Shared/Art/Towns/city12a.png"
+  ],
+  "ground": "Echo/Christmas/Flight/TownPainting.swift",
+  "animation": "Echo/Christmas/Flight/CityFinale.swift",
+  "capture": "docs/santa/frames/12-cgn.jpg"
+}

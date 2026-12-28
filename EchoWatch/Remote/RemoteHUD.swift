@@ -1,126 +1,57 @@
 import SwiftUI
-import WatchKit
 
-/// The band above the close-up: back, sparks, echoes with the countdown to
-/// the next one, and pause tucked into the lower corner of the face.
+/// A shared watch band above the town. Keep the right side free for the
+/// system clock, even with 24-hour time on a small face.
 struct RemoteHUD: View {
-    let frame: RemoteFrame
-    let level: LevelDefinition
-    let lag: TimeInterval
-    let onBack: () -> Void
-    let onPause: () -> Void
-
-    private var echoSymbol: String {
-        guard frame.state == .playing, let next = frame.nextEcho else { return "circle.dotted" }
-        let second = Int(next.rounded(.up))
-        return (0...50).contains(second) ? "\(second).circle" : "circle.dotted"
-    }
-
-    private var echoIsClose: Bool {
-        frame.state == .playing && (frame.nextEcho ?? .infinity) <= 2
-    }
+    static let height: CGFloat = 38
+    let count: Int
+    let total: Int
+    let second: Int?
+    let pause: () -> Void
 
     var body: some View {
-        VStack {
-            HStack(spacing: 5) {
-                RemoteRoundButton(symbol: "chevron.left", action: onBack)
-                    .accessibilityLabel(Copy.text("watch.remote.leave"))
-                Label("\(frame.collected.nonzeroBitCount)/\(level.sparks.count)", systemImage: "sparkle")
-                    .foregroundStyle(.cyan)
-                Label("\(frame.echoes.count)/\(level.maxEchoes)", systemImage: echoSymbol)
-                    .foregroundStyle(echoIsClose ? .pink : Color(red: 0.8, green: 0.5, blue: 1))
-                Spacer()
+        HStack(spacing: 3) {
+            Button(action: pause) {
+                Image(systemName: "pause.fill")
+                    .frame(width: 26, height: 27)
+                    .background(.white.opacity(0.14), in: Circle())
             }
-            .labelStyle(.compact)
-            .font(.system(size: 10, weight: .bold, design: .rounded))
-            .frame(height: WatchRunView.band)
-            .padding(.top, 2)
-            .padding(.leading, 12)
-
+            .buttonStyle(.plain)
+            .accessibilityLabel(Winter.text("pause"))
+            HStack(spacing: 2) {
+                Image(systemName: "gift.fill")
+                Text(verbatim: "\(count)/\(total)")
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(Winter.text("deliveries"))
+            .accessibilityValue("\(count)/\(total)")
+            .foregroundStyle(Winter.gold)
+            if let second, (0...50).contains(second) {
+                Image(systemName: "\(second).circle")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(second <= 2 ? .orange : .white)
+                    .accessibilityLabel(Winter.text("nextCopy"))
+                    .accessibilityValue(String(second))
+            }
             Spacer()
-
-            HStack(alignment: .bottom) {
-                RemoteRoundButton(symbol: frame.state == .paused ? "play.fill" : "pause.fill", size: 26, action: onPause)
-                    .accessibilityLabel(Copy.text(frame.state == .paused ? "watch.remote.resume" : "watch.remote.pause"))
-                Spacer()
-#if DEBUG
-                // Review aid: how late frames from the phone arrive.
-                Text(Copy.format("watch.remote.lag", Int((lag * 1000).rounded())))
-                    .font(.system(size: 9, weight: .semibold, design: .monospaced))
-                    .foregroundStyle(.white.opacity(0.45))
-                    .padding(.bottom, 4)
-#endif
-            }
-            .padding(.horizontal, 16)
-            .padding(.bottom, 10)
         }
+        .font(.system(size: 11, weight: .bold, design: .rounded))
+        .padding(.leading, 11)
+        .frame(height: Self.height)
     }
 }
 
-struct RemoteRoundButton: View {
-    let symbol: String
-    var size: CGFloat = 20
-    let action: () -> Void
-
+struct WristHint: View {
+    let city: City
     var body: some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: size * 0.42, weight: .black))
-                .foregroundStyle(.white)
-                .frame(width: size, height: size)
-                .background(.white.opacity(0.16), in: Circle())
+        VStack(spacing: 2) {
+            Text(Winter.city(city)).font(.system(.headline, design: .serif, weight: .bold))
+                .foregroundStyle(Winter.gold)
+            Text(Winter.text("drag")).font(.caption2).foregroundStyle(Winter.cream)
         }
-        .buttonStyle(.plain)
-    }
-}
-
-/// Wrist taps for what happens on the phone, so the run can be felt without
-/// looking down: sparks, echoes, the exit opening, and a warning when a rock
-/// or an echo is about to reach the orb.
-struct RemoteHaptics {
-    /// World units between the edges of the orb and a threat that count as close.
-    static let warningGap = 70.0
-
-    private var last: RemoteFrame?
-    private var lastGap = Double.infinity
-    private var lastWarning: TimeInterval = 0
-
-    mutating func feel(_ frame: RemoteFrame?, level: LevelDefinition?) {
-        guard let frame else {
-            last = nil
-            return
-        }
-        defer { last = frame }
-        let gap = level.map { Self.closestGap(in: frame, level: $0) } ?? .infinity
-        defer { lastGap = gap }
-        guard let last else { return }
-        let device = WKInterfaceDevice.current()
-        if frame.state != last.state {
-            switch frame.state {
-            case .dead: device.play(.failure)
-            case .won: device.play(.success)
-            case .playing where last.state == .dead: device.play(.retry)
-            default: break
-            }
-            return
-        }
-        guard frame.state == .playing else { return }
-        if frame.collected.nonzeroBitCount > last.collected.nonzeroBitCount { device.play(.click) }
-        if frame.exitOpen, !last.exitOpen { device.play(.start) }
-        if frame.echoes.count > last.echoes.count { device.play(.directionDown) }
-        let now = ProcessInfo.processInfo.systemUptime
-        if gap < Self.warningGap, gap < lastGap - 1, now - lastWarning > 1.2 {
-            lastWarning = now
-            device.play(.notification)
-        }
-    }
-
-    /// The smallest distance between the orb's edge and a rock or an echo.
-    static func closestGap(in frame: RemoteFrame, level: LevelDefinition) -> Double {
-        let config = SimConfig()
-        let radii = Dictionary(level.movers.map { ($0.id, $0.radius) }, uniquingKeysWith: { first, _ in first })
-        let rocks = frame.rocks.map { $0.position.distance(to: frame.player) - (radii[$0.id] ?? 30) - config.playerRadius }
-        let echoes = frame.echoes.map { $0.distance(to: frame.player) - config.playerRadius - config.echoRadius }
-        return (rocks + echoes).min() ?? .infinity
+        .lineLimit(1).minimumScaleFactor(0.8)
+        .padding(.horizontal, 12).padding(.vertical, 6)
+        .background(Winter.sky.opacity(0.9), in: RoundedRectangle(cornerRadius: 14))
+        .allowsHitTesting(false)
     }
 }

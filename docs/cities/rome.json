@@ -1,0 +1,26 @@
+{
+  "cityID": "rom",
+  "rights": {
+    "review": "The archaeological park has reproduction rules. Review any recognizable commercial use of managed monuments with the appropriate Italian authority. Avoid scans, exact architectural models and sculptural reproductions.",
+    "guidance": "https://trasparenza.cultura.gov.it/index.php?id_doc=87&id_oggetto=5",
+    "license": "Reference only. No third-party artwork, photo, logo, model, recording or map licensed for redistribution.",
+    "accessed": "2026-12-28"
+  },
+  "references": [
+    {
+      "subject": "The Colosseum - Parco archeologico del Colosseo",
+      "url": "https://colosseo.it/en/area/the-colosseum/"
+    },
+    {
+      "subject": "Pantheon",
+      "url": "https://turismoroma.it/it/luoghi/pantheon"
+    },
+    {
+      "subject": "The Trevi Fountain",
+      "url": "https://turismoroma.it/en/places/trevi-fountain"
+    }
+  ],
+  "previousArtNotes": "Set an open stepped oval next to a round dome with an oculus. A blue basin and a stone backdrop suggest Trevi without sculptural copies.",
+  "briefReference": "https://www.turismoroma.it/en/node/1155",
+  "catalogRow": 20
+}

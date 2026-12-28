@@ -13,8 +13,8 @@ settings:
     SWIFT_VERSION: "6.0"
     # One version for the phone app and its embedded watch app: App Store
     # validation rejects an archive whose two bundles disagree.
-    MARKETING_VERSION: 1.1.2
-    CURRENT_PROJECT_VERSION: 21
+    MARKETING_VERSION: 2.0.0
+    CURRENT_PROJECT_VERSION: 31
     DEVELOPMENT_TEAM: XMS5ZC28UJ
     IPHONEOS_DEPLOYMENT_TARGET: "18.0"
     TARGETED_DEVICE_FAMILY: "1,2"
@@ -27,10 +27,17 @@ targets:
     type: application
     platform: iOS
     sources:
-      - path: Echo
-        excludes:
-          - Resources/Info.plist
-      - path: Shared          # phone ↔ watch protocol, wrist maps and relic rules
+      - path: Echo/Christmas
+      - path: Echo/App/FlightPhoneLink.swift
+      - path: Echo/Resources/Assets.xcassets
+      - path: Echo/Resources/PrivacyInfo.xcprivacy
+      - path: Shared/Art
+      - path: Shared/RemoteWire.swift
+      - path: Shared/Flight
+      - path: Echo/Simulation/Flight
+      - path: Echo/Simulation/Core/Vec2.swift
+      - path: Echo/Simulation/Core/PathRecorder.swift
+      - path: Echo/Simulation/Catalog/Generated/SplitMix64.swift
     dependencies:
       - target: EchoWatch     # embeds the watch app under Watch/
     entitlements:
@@ -40,7 +47,7 @@ targets:
     info:
       path: Echo/Resources/Info.plist
       properties:
-        CFBundleDisplayName: ECHO
+        CFBundleDisplayName: Santa’s Time Loop
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, ru]
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
@@ -68,7 +75,7 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: ECHO
+        INFOPLIST_KEY_CFBundleDisplayName: Santa’s Time Loop
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.puzzle-games
         INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
@@ -90,21 +97,17 @@ targets:
       - path: EchoWatch
         excludes:
           - Info.plist
-      - path: Shared
-      - path: Echo/Simulation
-      - path: Echo/Arena/Graphics/TrailRenderer.swift
-      - path: Echo/Arena/Sky
-      - path: Echo/Arena/Graphics/VisualStyle.swift
-      - path: Echo/Arena/Graphics/AbilityGlyph.swift
-      - path: Echo/Arena/Geometry/RockShape.swift
-      - path: Echo/Arena/Textures/BitmapCanvas.swift
-      - path: Echo/Arena/Textures/SpriteTextures.swift
-      - path: Echo/Arena/Textures/RockPainter.swift
-      - path: Echo/Arena/Textures/RockSurfaces.swift
+      - path: Shared/Art
+      - path: Shared/RemoteWire.swift
+      - path: Shared/Flight
+      - path: Echo/Simulation/Flight
+      - path: Echo/Simulation/Core/Vec2.swift
+      - path: Echo/Simulation/Core/PathRecorder.swift
+      - path: Echo/Simulation/Catalog/Generated/SplitMix64.swift
     info:
       path: EchoWatch/Info.plist
       properties:
-        CFBundleDisplayName: ECHO
+        CFBundleDisplayName: Santa’s Time Loop
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, ru]
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
@@ -129,6 +132,9 @@ targets:
     platform: iOS
     sources:
       - path: EchoTests
+        includes:
+          - "Flight*.swift"
+          - "Santa*.swift"
     dependencies:
       - target: Echo
     settings:
@@ -137,7 +143,52 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_STRICT_CONCURRENCY: complete
 
+  EchoLegacy:
+    type: application
+    platform: iOS
+    sources:
+      - path: Echo
+        excludes:
+          - Christmas
+          - App/FlightPhoneLink.swift
+          - Simulation/Flight
+          - Resources/Info.plist
+          - Resources/Echo.entitlements
+      - path: Shared
+        excludes:
+          - Art
+          - Flight
+      - path: LegacyArt.xcassets
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sergiiziborov.Echo.regression
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  EchoLegacyTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: EchoTests
+        excludes:
+          - "Flight*.swift"
+          - "Santa*.swift"
+    dependencies:
+      - target: EchoLegacy
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sergiiziborov.Echo.regressionTests
+        GENERATE_INFOPLIST_FILE: YES
+
 schemes:
+  EchoLegacy:
+    build:
+      targets:
+        EchoLegacy: [test]
+        EchoLegacyTests: [test]
+    test:
+      targets: [EchoLegacyTests]
+
   EchoWatch:
     build:
       targets:

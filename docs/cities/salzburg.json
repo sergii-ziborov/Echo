@@ -1,0 +1,25 @@
+{
+  "cityID": "szg",
+  "rights": {
+    "review": "Omit the shopping street’s trademarked hanging signs.",
+    "license": "Reference only. No third-party artwork, photo, logo, model, recording or map licensed for redistribution.",
+    "accessed": "2026-12-28"
+  },
+  "references": [
+    {
+      "subject": "Hohensalzburg Fortress : Sights : salzburg.info : salzburg.info",
+      "url": "https://www.salzburg.info/en/hohensalzburg-fortress_az_7955"
+    },
+    {
+      "subject": "Salzburg Cathedral : Churches & Cemeteries : salzburg.info",
+      "url": "https://www.salzburg.info/en/sights/churches-cemeteries/salzburger-cathedral"
+    },
+    {
+      "subject": "Getreidegasse : Squares & Streets in Salzburg : salzburg.info",
+      "url": "https://www.salzburg.info/en/sights/top10/getreidegasse"
+    }
+  ],
+  "previousArtNotes": "Cast the fortress as a high pale mass, the cathedral as a central dome with paired towers, and the lane as a narrow line of steep roofs.",
+  "briefReference": "https://www.salzburg.info/en/travel-info/infos/hohensalzburg-fortress_az_7955",
+  "catalogRow": 16
+}

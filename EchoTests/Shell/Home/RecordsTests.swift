@@ -1,5 +1,5 @@
 import XCTest
-@testable import Echo
+@testable import EchoLegacy
 
 /// The ratings are plain sums of what the player can see on the screen.
 @MainActor

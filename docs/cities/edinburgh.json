@@ -1,0 +1,25 @@
+{
+  "cityID": "edi",
+  "rights": {
+    "review": "Keep the monument as an architectural silhouette. Omit memorial statuary and castle insignia.",
+    "license": "Reference only. No third-party artwork, photo, logo, model, recording or map licensed for redistribution.",
+    "accessed": "2026-12-28"
+  },
+  "references": [
+    {
+      "subject": "Edinburgh Castle - The Iconic Scottish Tourist Attraction",
+      "url": "https://blog.edinburghcastle.scot/castle-beginnings-early-history/"
+    },
+    {
+      "subject": "The Royal Mile - Forever Edinburgh",
+      "url": "https://edinburgh.org/neighbourhoods/the-royal-mile/"
+    },
+    {
+      "subject": "Scott Monument - Forever Edinburgh",
+      "url": "https://edinburgh.org/point-of-interest/scott-monument/"
+    }
+  ],
+  "previousArtNotes": "Use a castle plinth above a narrow ridge of roofs and set a dark Gothic spire against pale snow.",
+  "briefReference": "https://www.edinburghcastle.scot/the-castle/",
+  "catalogRow": 6
+}

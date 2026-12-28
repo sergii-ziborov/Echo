@@ -1,6 +1,6 @@
 import UIKit
 import XCTest
-@testable import Echo
+@testable import EchoLegacy
 
 @MainActor
 final class BonusFramingTests: XCTestCase {

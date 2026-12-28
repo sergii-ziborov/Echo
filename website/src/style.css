@@ -1,0 +1,78 @@
+:root {
+  color-scheme: dark;
+  --ink: #11273a;
+  --cream: #fff6df;
+  --gold: #f2ce87;
+  --ice: #d2e0ed;
+  --rule: #385064;
+  font: 17px/1.6 ui-rounded, -apple-system, "Helvetica Neue", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ice); background: radial-gradient(ellipse at 82% 5%, #254764 0%, transparent 49%), var(--ink); }
+header, footer, main { width: min(1120px, 89%); margin-inline: auto; }
+header, footer, nav, .brand { display: flex; align-items: center; gap: 1.3rem; flex-wrap: wrap; }
+header, footer { justify-content: space-between; font-size: .92rem; padding-block: 1.25rem; }
+header { border-bottom: 1px solid var(--rule); }
+footer { margin-top: 5rem; padding-block: 2rem; border-top: 1px solid var(--rule); }
+a { color: var(--gold); text-underline-offset: .25em; }
+a:hover { color: white; }
+a:focus-visible { outline: 3px solid white; outline-offset: .35rem; }
+.brand, nav a { color: var(--cream); text-decoration: none; padding-block: .55rem; }
+.brand { gap: .6rem; font: bold 1.2rem Georgia, serif; }
+.brand img { width: 42px; border-radius: 24%; }
+nav a:hover, nav a[aria-current] { color: var(--gold); text-decoration: underline; }
+.switch { color: var(--gold); }
+.hero { display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 5vw; padding: clamp(4rem,7vw,7rem) 0; }
+.cover { position: relative; justify-self: center; width: min(100%, 460px); transform: rotate(4deg); }
+.cover img { display: block; width: 100%; border-radius: 23%; box-shadow: 0 26px 75px #071423aa; }
+h1, h2 { color: var(--cream); margin: 0; line-height: 1.08; font-family: Georgia, "Times New Roman", serif; font-weight: 500; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 6vw, 4.85rem); letter-spacing: -.03em; overflow-wrap: anywhere; }
+.hero h1 { font-size: clamp(4rem, 8.2vw, 6.8rem); line-height: .98; }
+h1 em { color: var(--gold); }
+h2 { font-size: clamp(1.95rem, 4.3vw, 3.7rem); }
+p { max-width: 65ch; }
+.lead { max-width: 45ch; font-size: clamp(1.08rem, 1.75vw, 1.35rem); line-height: 1.5; }
+.overline { color: var(--gold); font-weight: 700; font-size: .77rem; letter-spacing: .13em; text-transform: uppercase; margin: 0 0 1.5rem; }
+.button { display: inline-block; margin-top: .75rem; padding: .9rem 1.7rem; border-radius: 2rem; color: white; background: #b7273d; font-weight: 650; text-decoration: none; }
+.button:hover { background: #ca344b; }
+.chapter { border-top: 1px solid var(--rule); padding: clamp(3rem,6vw,5rem) 0; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+.split p { margin-top: 0; }
+.frames, .route { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: clamp(.75rem, 3.5vw, 2.4rem); padding: 0; margin: 2.5rem 0; }
+figure { margin: 0; }
+figure img { width: 100%; display: block; border-radius: 1.1rem; }
+figure.model img { aspect-ratio: 1; object-fit: contain; background: #294761; }
+figcaption { font-weight: 600; margin-top: .7rem; }
+figcaption span, .route span { color: var(--gold); font-variant-numeric: tabular-nums; padding-right: .5rem; }
+.page { max-width: 780px; overflow-wrap: anywhere; }
+.page, .atlas { padding-top: clamp(3rem,7vw,6rem); }
+.page h2 { font-size: clamp(1.65rem,3.5vw,2.3rem); margin: 2.2rem 0 .65rem; }
+.page p { line-height: 1.72; }
+.route { gap: .4rem 2.2rem; list-style: none; }
+.route li { display: flex; align-items: center; gap: .65rem; padding: 1rem 0; border-bottom: 1px solid var(--rule); color: var(--cream); font-size: 1.08rem; }
+.route img { width: 4rem; height: 4rem; object-fit: contain; }
+@media (max-width: 850px) {
+  .route { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  header, footer, nav { gap: .4rem 1rem; }
+}
+@media (max-width: 660px) {
+  header, footer, nav { font-size: .86rem; }
+  header { padding: .7rem 0; }
+  .hero, .split { grid-template-columns: 1fr; gap: 2.4rem; }
+  .hero { padding: 3.5rem 0; }
+  .hero h1 { font-size: clamp(3rem, 15vw, 5.2rem); }
+  .cover { width: min(85%, 325px); }
+  .frames { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: .6rem; }
+  figure { flex: 0 0 75%; scroll-snap-align: start; }
+  .route { grid-template-columns: 1fr; }
+  .route li { padding: .55rem 0; }
+  footer { margin-top: 2.5rem; }
+}
+
+.switch abbr { display: none; }
+@media (max-width: 365px) {
+  header nav { width: 100%; justify-content: space-between; gap: .2rem; }
+  .switch span { display: none; }
+  .switch abbr { display: inline; }
+  .hero { padding: 2rem 0; }
+}

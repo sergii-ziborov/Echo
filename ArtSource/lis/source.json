@@ -1,0 +1,15 @@
+{
+  "city": "lis",
+  "number": 22,
+  "title": "Lisbon",
+  "reference": "https://www.visitlisboa.com/en/places/torre-de-belem",
+  "script": "scripts/art/winter.py",
+  "scene": "scripts/art/landmarks.py",
+  "renderPass": "cities",
+  "assets": [
+    "Shared/Art/Towns/city22a.png"
+  ],
+  "ground": "Echo/Christmas/Flight/TownPainting.swift",
+  "animation": "Echo/Christmas/Flight/CityFinale.swift",
+  "capture": "docs/santa/frames/22-lis.jpg"
+}

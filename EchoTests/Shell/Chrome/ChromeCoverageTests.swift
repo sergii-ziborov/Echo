@@ -1,6 +1,6 @@
 import SwiftUI
 import XCTest
-@testable import Echo
+@testable import EchoLegacy
 
 @MainActor
 final class ChromeCoverageTests: XCTestCase {

@@ -1,0 +1,15 @@
+{
+  "city": "yqb",
+  "number": 28,
+  "title": "Québec City",
+  "reference": "https://www.quebec-cite.com/en/old-quebec-city",
+  "script": "scripts/art/winter.py",
+  "scene": "scripts/art/landmarks.py",
+  "renderPass": "cities",
+  "assets": [
+    "Shared/Art/Towns/city28a.png"
+  ],
+  "ground": "Echo/Christmas/Flight/TownPainting.swift",
+  "animation": "Echo/Christmas/Flight/CityFinale.swift",
+  "capture": "docs/santa/frames/28-yqb.jpg"
+}

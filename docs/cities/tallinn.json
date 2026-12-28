@@ -1,0 +1,25 @@
+{
+  "cityID": "tll",
+  "rights": {
+    "review": "Use plain masonry and roof masses. Omit museum marks and historic coats of arms.",
+    "license": "Reference only. No third-party artwork, photo, logo, model, recording or map licensed for redistribution.",
+    "accessed": "2026-12-28"
+  },
+  "references": [
+    {
+      "subject": "Tallinn Town Hall",
+      "url": "https://www.visittallinn.ee/eng/visitor/near-me/174683/tallinn-town-hall"
+    },
+    {
+      "subject": "The Great Coastal Gate : Paks Margareeta",
+      "url": "https://meremuuseum.ee/paksmargareeta/en/for-history-and-maritime-buffs/the-great-coastal-gate/"
+    },
+    {
+      "subject": "Hellemann Tower and Town Wall",
+      "url": "https://www.visittallinn.ee/eng/visitor/see-do/things-to-do/attractions-museums/177029/hellemann-tower-and-the-city-wall"
+    }
+  ],
+  "previousArtNotes": "A needle-like hall roof, a low drum at the harbour gate and a crenellated wall make three different medieval outlines.",
+  "briefReference": "https://visitestonia.com/en/tallinn-town-hall-square",
+  "catalogRow": 2
+}
