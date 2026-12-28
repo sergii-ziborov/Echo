@@ -14,12 +14,12 @@ struct RemoteHUD: View {
             Button(action: pause) {
                 Image(systemName: "pause.fill")
                     .frame(width: 26, height: 27)
-                    .background(.white.opacity(0.14), in: Circle())
+                    .background(WatchPlaque(accent: true, radius: 15))
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Winter.text("pause"))
             HStack(spacing: 2) {
-                Image(systemName: "gift.fill")
+                Winter.image("parcel").resizable().scaledToFit().frame(width: 14, height: 14)
                 Text(verbatim: "\(count)/\(total)")
             }
             .accessibilityElement(children: .combine)

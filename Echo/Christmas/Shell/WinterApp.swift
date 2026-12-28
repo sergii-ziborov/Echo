@@ -18,7 +18,7 @@ private enum HomeSheet: String, Identifiable {
 }
 
 private struct WinterRoot: View {
-    @State private var book = FlightBook()
+    @State private var book = WinterRoot.openBook()
     @Environment(\.scenePhase) private var phase
     @State private var page = WinterPage.home
     @State private var sheet: HomeSheet?
@@ -57,7 +57,8 @@ private struct WinterRoot: View {
             }
         }
         .preferredColorScheme(.dark)
-        .environment(\.locale, Locale(identifier: book.russian ? "ru" : "en"))
+        .statusBarHidden()
+        .environment(\.locale, Locale(identifier: book.russian ? "ru_RU" : "en_US"))
         .onAppear(perform: bootstrap)
         .onChange(of: phase, initial: true) {
             audio()
@@ -66,7 +67,7 @@ private struct WinterRoot: View {
         .onChange(of: book.settings) { audio() }
         .onChange(of: page.home) { audio() }
         .onChange(of: sheet) { audio() }
-        .sheet(item: $sheet) { item in
+        .fullScreenCover(item: $sheet) { item in
             switch item {
             case .settings: SettingsView(book: book, allowReset: true)
             case .records:
@@ -104,6 +105,13 @@ private struct WinterRoot: View {
         }
     }
 
+    private static func openBook() -> FlightBook {
+        #if DEBUG
+        if ShellPreview.requested { return ShellPreview.book() }
+        #endif
+        return FlightBook()
+    }
+
     private func bootstrap() {
         guard !booted else { return }
         booted = true
@@ -119,6 +127,16 @@ private struct WinterRoot: View {
             album(index)
             return
         }
+        if args.contains("-settings") || args.contains("-history") || args.contains("-policy") || args.contains("-terms") {
+            sheet = .settings
+            return
+        }
+        if args.contains("-records") { sheet = .records; return }
+        if args.contains("-postcard") || args.contains("-keepsakes") || args.contains("-sampleAlbum") {
+            album(ShellPreview.number(after: "-postcard") ?? min(3, max(1, book.completed)))
+            return
+        }
+        if ShellPreview.requested { return }
         #endif
         FlightPhoneLink.shared.onScore = { [weak book] score, relaxed in book?.recordWatch(score, relaxed: relaxed) }
         FlightPhoneLink.shared.activate()
@@ -169,21 +187,58 @@ extension Color {
     static let winterRed = Color(red: 0.69, green: 0.10, blue: 0.175)
 }
 
-struct WinterButton: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(.title2, design: .rounded, weight: .heavy))
-            .lineLimit(1).minimumScaleFactor(0.6)
-            .foregroundStyle(Color.winterCream)
-            .shadow(color: .black.opacity(0.26), radius: 1, y: 2)
-            .frame(maxWidth: .infinity, minHeight: 58)
-            .background(Capsule().fill(LinearGradient(colors: [
-                Color(red: 0.94, green: 0.24, blue: 0.23), Color.winterRed
-            ], startPoint: .top, endPoint: .bottom)))
-            .overlay(Capsule().stroke(Color.winterGold, lineWidth: 2.5))
-            .overlay(Capsule().inset(by: 5).stroke(.white.opacity(0.32), style: StrokeStyle(lineWidth: 1, dash: [3, 4])))
-            .background(Capsule().fill(Color(red: 0.38, green: 0.058, blue: 0.10)).offset(y: 4))
-            .shadow(color: .black.opacity(0.38), radius: 6, y: 5)
-            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+typealias WinterButton = StoryButtonStyle
+
+#if DEBUG
+/// Capture sessions use a fresh directory and an isolated defaults suite.
+/// No data from the owner's Application Support folder is opened or mutated.
+@MainActor
+enum ShellPreview {
+    static var requested: Bool {
+        let flags: Set<String> = ["-settings", "-records", "-history", "-sampleAlbum", "-atlas", "-postcard",
+                                  "-keepsakes", "-policy", "-terms", "-santa", "-home"]
+        return !flags.isDisjoint(with: CommandLine.arguments)
+    }
+
+    static func number(after key: String) -> Int? {
+        let args = CommandLine.arguments
+        guard let index = args.firstIndex(of: key), args.indices.contains(index + 1),
+              let value = Int(args[index + 1]) else { return nil }
+        return max(1, min(value, City.all.count))
+    }
+
+    static func book() -> FlightBook {
+        let args = CommandLine.arguments
+        let name = "StoryPreview-" + UUID().uuidString
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(name, isDirectory: true)
+        let storage = FlightStorage(directory: directory)
+        var state = FlightSave()
+        if args.contains("-history") || args.contains("-settings") {
+            var history = EchoHistory([:])
+            history.levels = 21
+            history.stars = 52
+            history.wrist = 4
+            history.deepest = 7
+            history.bestTime = 12.48
+            state.history = history
+        }
+        let count = number(after: "-sampleAlbum") ?? (args.contains("-keepsakes") ? 15 : 4)
+        if args.contains("-sampleAlbum") || args.contains("-postcard") || args.contains("-keepsakes") {
+            let needed = max(count, number(after: "-postcard") ?? 0)
+            for city in City.all.prefix(needed) {
+                let world = FlightWorld(city: city)
+                for house in city.houses {
+                    while world.phase == .playing && world.player.distance(to: house.position) > 18 && world.tickIndex < 3600 {
+                        world.step(dt: 1 / 60, target: house.position)
+                    }
+                }
+                guard world.phase == .won else { break }
+                state.records[city.id, default: CityRecord()].save(distance: world.distance, calm: false,
+                                                                  rewound: false, path: world.path)
+            }
+        }
+        try? storage.write(state)
+        return FlightBook(defaults: UserDefaults(suiteName: name)!, directory: directory)
     }
 }
+#endif

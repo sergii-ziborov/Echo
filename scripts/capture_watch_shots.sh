@@ -40,6 +40,7 @@ capture() {
 for language in ${WATCH_LANGUAGES:-en ru}; do
   capture "$language" home home
   capture "$language" album album -wrist-maps
+  capture "$language" settings settings -wrist-settings
   capture "$language" flight rov -wrist-map 1 -wrist-autopilot -wrist-stop 340
   capture "$language" flight nyc -wrist-map 29 -wrist-autopilot -wrist-stop 550
 done

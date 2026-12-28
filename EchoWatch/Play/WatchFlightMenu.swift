@@ -16,7 +16,8 @@ struct WatchFlightMenu: View {
 
     var body: some View {
         ZStack {
-            Winter.sky.opacity(0.88)
+            WatchSky()
+            Winter.sky.opacity(0.62)
             VStack(spacing: 6) {
                 if phase == .won {
                     ZStack {
@@ -37,7 +38,7 @@ struct WatchFlightMenu: View {
                     .minimumScaleFactor(0.7)
                 if phase == .crashed, canRewind {
                     button("rewind", "digitalcrown.arrow.counterclockwise", action: rewind)
-                        .background(Winter.pine, in: Capsule())
+
                 }
                 if phase != .won {
                 HStack(spacing: 4) {
@@ -83,7 +84,7 @@ struct WatchFlightMenu: View {
             }
             .font(.system(.footnote, design: .rounded, weight: .semibold))
             .frame(maxWidth: .infinity, minHeight: 37)
-            .background(key == "rewind" ? Winter.pine : Winter.berry, in: Capsule())
+            .background(WatchPlaque(accent: key == "rewind", red: key != "rewind", radius: 22))
         }
     }
 }

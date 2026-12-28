@@ -1,8 +1,12 @@
-# Santa’s Time Loop 2.0.0 · сборка 31
+# Santa’s Time Loop 2.0.0
+
+Актуальные материалы — [сборка 32, видео и проверка TestFlight](32/README.md).
+
+## Архив сборки 31
 
 28 декабря 2026 года Apple обработала [сборку 31 в TestFlight](https://appstoreconnect.apple.com/apps/6811673094/testflight/ios/6297f38d-ce93-4e47-ac89-938fc35e1187). У группы **Keepers** есть доступ к ней. В [ответе App Store Connect](evidence/testflight.txt) указаны `VALID` и `IN_BETA_TESTING`. [Загрузка](evidence/upload.txt) завершилась без ошибок. Внешнее тестирование и App Review не запускались. Публичная версия, цена, договоры, товары, Game Center и хостинг остались без изменений.
 
-**Для проверки выберите 31.** Сборка 30 тоже загружена. После её отправки при записи холодного запуска удалось воспроизвести зависание на часах. Обработчик запоминал раннее состояние приложения. В 31 переход срабатывает по окончании анимации, а пропуск и возврат из фона проходят через ту же проверку. В [журнале](transition.txt) Таллин после Рованиеми и Санта-Фе после Нью-Йорка появились с нулевым счётчиком времени и без доставок. [Таллин ждёт первого касания](screens/tallinn-ready.jpg).
+Сборка 30 тоже была загружена. После её отправки при записи холодного запуска удалось воспроизвести зависание на часах. Обработчик запоминал раннее состояние приложения. В 31 переход срабатывает по окончании анимации, а пропуск и возврат из фона проходят через ту же проверку. В [журнале](transition.txt) Таллин после Рованиеми и Санта-Фе после Нью-Йорка появились с нулевым счётчиком времени и без доставок. [Таллин ждёт первого касания](screens/tallinn-ready.jpg).
 
 ## Сначала посмотрите полёты
 
@@ -64,7 +68,7 @@ python3 website/build.py && python3 website/verify.py
 ```bash
 xcodebuild archive -project Echo.xcodeproj -scheme Echo -configuration Release \
   -destination generic/platform=iOS -archivePath "$PWD/build/Santa-local-$(date +%s).xcarchive"
-python3 scripts/check_santa_archive.py build/export-santa31/Echo.ipa
+python3 scripts/check_santa_archive.py build/export-santa31/Echo.ipa 31
 codesign --verify --deep --strict build/signed-santa31/Payload/Echo.app
 ```
 

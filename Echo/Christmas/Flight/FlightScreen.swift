@@ -38,14 +38,14 @@ struct FlightScreen:View {
                 FlightSurface(scene:scene,insets:UIEdgeInsets(top:safe.top+56,left:safe.leading,
                               bottom:safe.bottom+8,right:safe.trailing),reduced:reduce)
                     .ignoresSafeArea()
-                if transition==nil { hud }
+                if transition==nil { hud.accessibilityHidden(paused || crashed || failed) }
                 if paused || crashed || failed { sheet }
                 if let transition {
                     WatchTransition(started:transition,duration:duration,next:next?.city,
                                     russian:book.russian,reduce:reduce,final:request.city.number==30 && !request.endless,skip:advance)
                     if request.endless {
                         VStack {Spacer();Button(text("Save & exit","Сохранить и выйти")){leave(nil)}
-                                .buttonStyle(.borderedProminent).tint(Color.winterRed)}
+                                .buttonStyle(StoryButtonStyle(secondary: true)).frame(maxWidth: 260).padding(.bottom, 12)}
                     }
                 }
             }
@@ -54,6 +54,7 @@ struct FlightScreen:View {
         .onAppear {
             live=true
             #if DEBUG
+            if CommandLine.arguments.contains("-pauseMenu") { paused = true; scene.halted = true }
             if CommandLine.arguments.contains("-flightTrace") {
                 let path=URL.documentsDirectory.appendingPathComponent("flight-trace.txt")
                 var log=(try? String(contentsOf:path,encoding:.utf8)) ?? ""
@@ -68,6 +69,10 @@ struct FlightScreen:View {
         }
         #if DEBUG
         .task(id:request.id) {
+            if CommandLine.arguments.contains("-watchPlates") {
+                await TownPainting.exportWatchPlates()
+                return
+            }
             guard let pilot=scene.demo,pilot.sheet else{return}
             for _ in 0..<180 where scene.world.tickIndex < (pilot.haltTick ?? 0) {
                 try? await Task.sleep(for:.milliseconds(70))
@@ -92,72 +97,116 @@ struct FlightScreen:View {
                 paused=true;scene.halted=true
             } else if appPhase == .active,let transition,Date().timeIntervalSince(transition)>=duration {advance()}
         }
-        .sheet(isPresented:$settings,onDismiss:{
+        .fullScreenCover(isPresented:$settings,onDismiss:{
             if !request.endless && book.relaxed != request.relaxed {confirmRestart=true}
         }) { SettingsView(book:book) }
-        .sheet(isPresented:$showingHelp){ FlightLesson(book:book) }
+        .fullScreenCover(isPresented:$showingHelp){ FlightLesson(book:book) }
         .confirmationDialog(text("Start over with the new rules?", "Начать заново с новыми правилами?"),isPresented:$confirmRestart,titleVisibility:.visible) {
             Button(text("Start over","Заново"),role:.destructive){retry()}
             Button(text("Keep this flight","Продолжить полёт"),role:.cancel){}
         }
     }
 
-    private var hud:some View {
+    private var hud: some View {
         VStack {
             HStack {
-                HStack(spacing:7) {
-                    Image(systemName:"gift.fill").foregroundStyle(Color.winterGold)
-                    Text("\(count)/\(request.city.houses.count)").monospacedDigit().contentTransition(.numericText())
-                    if request.endless {Text("∞ \(request.gifts+count)").foregroundStyle(Color.winterGold)}
+                HStack(spacing: 5) {
+                    StoryArt("parcel").frame(width: 34, height: 34)
+                        .shadow(color: .black.opacity(0.32), radius: 2, y: 2)
+                    Text("\(count)/\(request.city.houses.count)")
+                        .monospacedDigit().contentTransition(.numericText(value: Double(count)))
+                    if request.endless {
+                        Text("∞ \(request.gifts+count)").foregroundStyle(Color.winterGold)
+                    }
                 }
-                .font(.system(.headline,design:.rounded,weight:.bold))
-                .padding(.horizontal,15).frame(height:44)
-                .background(Color.winterInk.opacity(0.86),in:Capsule())
-                .accessibilityElement(children:.combine)
+                .font(.system(.headline, design: .rounded, weight: .bold))
+                .padding(.leading, 7).padding(.trailing, 14).frame(minHeight: 42)
+                .background(LinearGradient.velvet, in: Capsule())
+                .overlay(Capsule().strokeBorder(LinearGradient.brass, lineWidth: 1.4))
+                .shadow(color: .black.opacity(0.28), radius: 4, y: 3)
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel(text("Gifts delivered", "Подарков доставлено"))
+                .accessibilityValue("\(count) / \(request.city.houses.count)")
                 Spacer()
-                Button(action:togglePause){
-                    Image(systemName:"pause.fill").font(.title3).frame(width:48,height:48)
-                        .background(Color.winterInk.opacity(0.86),in:Circle())
-                }.accessibilityLabel(text("Pause","Пауза"))
-            }.padding(.horizontal,18).padding(.top,5)
+                Button(action: togglePause) { StoryCoin(symbol: "pause.fill", size: 46) }
+                    .buttonStyle(.plain).accessibilityLabel(text("Pause", "Пауза"))
+            }.padding(.horizontal, 17).padding(.top, 6)
             Spacer()
         }.foregroundStyle(Color.winterCream)
     }
-    private var sheet:some View {
+
+    private var sheet: some View {
         ZStack {
-            Color.black.opacity(0.24).ignoresSafeArea()
-            VStack(spacing:14) {
-                if failed {
-                    Text(text("Couldn’t save this flight","Не удалось сохранить полёт")).font(.headline)
-                    Button(text("Save again","Повторить сохранение")){finish()}.buttonStyle(WinterButton())
-                } else {
-                    Text(paused ? book.name(request.city) : reason)
-                        .font(.system(.title2,design:.serif,weight:.bold)).multilineTextAlignment(.center)
-                    if request.endless && crashed {
-                        Label(String(request.gifts+count),systemImage:"gift.fill").foregroundStyle(Color.winterGold)
-                    }
-                    if paused {
-                        Button(text("Resume","Продолжить")) {togglePause()}.buttonStyle(WinterButton())
-                    }
-                    if crashed && scene.world.canRewind {
-                        Button(action:rewind){Label(text("Rewind","Отмотать"),systemImage:"gobackward")}.buttonStyle(WinterButton())
-                    }
-                    Button(action:retry) {Label(text("Retry","Заново"),systemImage:"arrow.clockwise")}.frame(minHeight:44)
-                    if paused {
-                        Button {settings=true} label:{Label(text("Settings","Настройки"),systemImage:"gearshape")}.frame(minHeight:44)
-                        if request.city.number==1 && encounters>=2 {
-                            Button(text("Follow the trail","Как летят копии")){showingHelp=true}.frame(minHeight:44)
-                        }
-                    }
-                    HStack(spacing:28) {
-                        Button{leave(request.city.number)}label:{Label(text("Map","К карте"),systemImage:"map")}.frame(minHeight:44)
-                        Button{leave(nil)}label:{Label(text("Home","Домой"),systemImage:"house")}.frame(minHeight:44)
-                    }
-                }
-            }.font(.headline).foregroundStyle(Color.winterCream).padding(24)
-            .frame(maxWidth:344).background(Color.winterInk.opacity(0.96),in:RoundedRectangle(cornerRadius:30))
-            .overlay(RoundedRectangle(cornerRadius:30).stroke(.yellow.opacity(0.42))).padding(16)
+            Color.polarNight.opacity(0.49).ignoresSafeArea()
+            ViewThatFits(in: .vertical) {
+                flightPanel.fixedSize(horizontal: false, vertical: true)
+                ScrollView { flightPanel.padding(.vertical, 18) }
+            }
         }
+        .accessibilityAddTraits(.isModal)
+    }
+
+    private var flightPanel: some View {
+        StoryPanel {
+            VStack(spacing: 14) {
+                HStack(spacing: 9) {
+                    StoryStar(size: 11)
+                    StoryStar(size: 19)
+                    StoryArt(failed ? "parcel" : paused ? String(format: "city%02da", request.city.number)
+                             : scene.world.cause == .aircraft ? "plane" : "past")
+                        .frame(width: 78, height: 67)
+                        .shadow(color: .black.opacity(0.28), radius: 4, y: 4)
+                    StoryStar(size: 19)
+                    StoryStar(size: 11)
+                }
+                Text(failed ? text("Couldn’t save this flight", "Не удалось сохранить полёт")
+                     : paused ? book.name(request.city) : reason)
+                    .font(.system(.title2, design: .serif, weight: .bold))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                if failed {
+                    Button(text("Save again", "Повторить сохранение")) { finish() }
+                        .buttonStyle(StoryButtonStyle())
+                } else {
+                    if request.endless && crashed {
+                        Label(String(request.gifts + count), systemImage: "gift.fill").foregroundStyle(Color.winterGold)
+                    }
+                    if paused {
+                        Button(action: togglePause) {
+                            Label(text("Resume", "Продолжить"), systemImage: "play.fill")
+                        }.buttonStyle(StoryButtonStyle())
+                    } else if crashed && scene.world.canRewind {
+                        Button(action: rewind) {
+                            Label(text("Rewind", "Отмотать"), systemImage: "gobackward")
+                        }.buttonStyle(StoryButtonStyle())
+                    }
+                    Button(action: retry) {
+                        Label(text("Retry", "Заново"), systemImage: "arrow.clockwise")
+                    }.buttonStyle(StoryButtonStyle(secondary: paused || scene.world.canRewind))
+                    if paused && request.city.number == 1 && encounters >= 2 {
+                        Button(text("Follow the trail", "Как летят копии")) { showingHelp = true }
+                            .font(.system(.callout, design: .rounded, weight: .bold))
+                            .foregroundStyle(Color.winterGold).frame(minHeight: 44)
+                    }
+                    HStack(alignment: .top, spacing: 4) {
+                        panelLink("map.fill", text("Map", "К карте")) { leave(request.city.number) }
+                        if paused { panelLink("gearshape.fill", text("Settings", "Настройки")) { settings = true } }
+                        panelLink("house.fill", text("Home", "Домой")) { leave(nil) }
+                    }.padding(.top, 5)
+                }
+            }
+        }.frame(maxWidth: 354).padding(.horizontal, 16)
+    }
+
+    private func panelLink(_ symbol: String, _ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 7) {
+                StoryCoin(symbol: symbol, size: 44)
+                Text(title).font(.system(.caption, design: .rounded, weight: .semibold))
+                    .lineLimit(2).minimumScaleFactor(0.76).multilineTextAlignment(.center)
+            }.frame(maxWidth: .infinity)
+        }.buttonStyle(.plain)
     }
     private var reason:String {
         scene.world.cause == .aircraft ? text("An aircraft crossed your path","На пути оказался самолёт") :
@@ -259,7 +308,10 @@ private struct FlightLesson:View {
                     }
                 }
             }.frame(height:240)
-            Button(book.text("Done","Готово")){dismiss()}.buttonStyle(WinterButton())
-        }.padding(28)
+            Button(book.text("Done","Готово")){dismiss()}.buttonStyle(StoryButtonStyle())
+        }.padding(28).frame(maxWidth: 510)
+            .foregroundStyle(Color.winterCream)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background { StoryLandscape() }
     }
 }

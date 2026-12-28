@@ -4,77 +4,287 @@ struct SettingsView: View {
     @Bindable var book: FlightBook
     var allowReset = false
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduced
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var confirmReset = false
-    @State private var level: Double?
+    @State private var detail: Detail?
+    @State private var booted = false
+
+    private enum Detail { case history, privacy, terms }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    Picker(book.text("Language", "Язык"), selection: $book.language) {
-                        Text(book.text("Automatic", "Системный")).tag("automatic")
-                        Text("English").tag("en")
-                        Text("Русский").tag("ru")
-                    }
-                    Toggle(book.text("Unhurried", "Без спешки"), isOn: $book.relaxed)
-                } footer: {
-                    Text(book.text(
-                        "Lift your finger to stop time. Rewind as often as you like, without jet interceptors. Changes apply to your next attempt. Endless Night always uses the standard rules.",
-                        "Отпустите палец, чтобы остановить время. Отмотки не ограничены, перехватчиков нет. Изменения действуют со следующей попытки. В Бесконечной ночи всегда обычные правила."
-                    ))
+        Group {
+            switch detail {
+            case .history:
+                if let history = book.history {
+                    HistoryView(book: book, history: history, back: back)
+                } else { workshop }
+            case .privacy: WinterPolicy(back: back, book: book, privacy: true)
+            case .terms: WinterPolicy(back: back, book: book, privacy: false)
+            case nil: workshop
+            }
+        }
+        .environment(\.locale, Locale(identifier: book.russian ? "ru_RU" : "en_US"))
+        .onAppear {
+            #if DEBUG
+            guard !booted else { return }
+            booted = true
+            if CommandLine.arguments.contains("-history") { detail = .history }
+            if CommandLine.arguments.contains("-policy") { detail = .privacy }
+            if CommandLine.arguments.contains("-terms") { detail = .terms }
+            #endif
+        }
+        .confirmationDialog(book.text("Erase all your journey postcards and routes?",
+                                      "Удалить все открытки и маршруты путешествия?"),
+                            isPresented: $confirmReset, titleVisibility: .visible) {
+            Button(book.text("Reset journey", "Сбросить путешествие"), role: .destructive) { book.resetJourney() }
+            Button(book.text("Cancel", "Отмена"), role: .cancel) {}
+        } message: {
+            Text(book.text("Your settings and ECHO history will stay on this device.",
+                           "Настройки и история ECHO останутся на устройстве."))
+        }
+    }
+
+    private func back() { navigate(nil) }
+    private func navigate(_ page: Detail?) {
+        withAnimation(reduced ? nil : .easeInOut(duration: 0.18)) { detail = page }
+    }
+
+    private var workshop: some View {
+        StoryPage(book.text("Settings", "Настройки"), backLabel: book.text("Back", "Назад"), back: { dismiss() }) {
+            StoryColumns {
+                VStack(spacing: 16) {
+                    language
+                    unhurried
+                    Soundboard(book: book)
                 }
-                Section(book.text("Sound and touch", "Звук и отклик")) {
-                    Toggle(book.text("Music", "Музыка"), isOn: $book.music)
-                    Toggle(book.text("Sound effects", "Звуковые эффекты"), isOn: $book.sound)
-                    Toggle(book.text("Clock ticking", "Тиканье часов"), isOn: $book.ticking)
-                    Toggle(book.text("Haptics", "Вибрация"), isOn: $book.haptics)
-                    HStack {
-                        Image(systemName: "speaker.fill")
-                        Slider(value: Binding(get: { level ?? book.volume }, set: { level = $0 }), in: 0...1) { editing in
-                            if !editing, let level { book.volume = level }
-                        }.accessibilityLabel(book.text("Volume", "Громкость"))
-                        Image(systemName: "speaker.wave.3.fill")
+            } right: {
+                VStack(spacing: 14) {
+                    if book.history != nil {
+                        Button { navigate(.history) } label: {
+                            HStack(spacing: 12) {
+                                ZStack {
+                                    StoryArt("watchface").frame(width: 48, height: 48)
+                                    StoryArt("past").frame(width: 50, height: 50).rotationEffect(.degrees(-19))
+                                }.shadow(color: .brown.opacity(0.26), radius: 2, y: 2)
+                                Text(book.text("ECHO history", "История ECHO"))
+                                    .font(.system(.title3, design: .serif, weight: .bold))
+                                Spacer()
+                                Image(systemName: "chevron.right").font(.headline)
+                            }
+                            .foregroundStyle(Color.letterInk).padding(.vertical, 9).padding(.horizontal, 19)
+                            .background(Bookplate().fill(LinearGradient.paper))
+                            .overlay(Bookplate().strokeBorder(LinearGradient.brass, lineWidth: 1.7))
+                            .shadow(color: .black.opacity(0.29), radius: 4, y: 4)
+                        }.buttonStyle(.plain)
                     }
-                }
-                Section {
-                    if let history = book.history {
-                        NavigationLink { HistoryView(book: book, history: history) } label: {
-                            Label(book.text("ECHO history", "История ECHO"), systemImage: "clock.arrow.circlepath")
-                        }
-                    }
-                    Link(destination: URL(string: "https://apps.apple.com/app/id6811673094?action=write-review")!) {
-                        Label(book.text("Rate the game", "Оценить игру"), systemImage: "star")
-                    }
-                    NavigationLink {
-                        WinterPolicy(book: book, privacy: true)
-                    } label: {
-                        Label(book.text("Privacy policy", "Конфиденциальность"), systemImage: "hand.raised.fill")
-                    }
-                    NavigationLink {
-                        WinterPolicy(book: book, privacy: false)
-                    } label: {
-                        Label(book.text("Terms of use", "Условия использования"), systemImage: "doc.text")
-                    }
-                    Link(destination: URL(string: "mailto:sergii.ziborov@gmail.com")!) {
-                        Label(book.text("Contact support", "Связаться с поддержкой"), systemImage: "envelope")
-                    }
-                    if allowReset {
-                        Button(book.text("Reset journey", "Сбросить путешествие"), role: .destructive) { confirmReset = true }
-                    }
+                    links
                 }
             }
-            .scrollContentBackground(.hidden).background(Color.winterInk)
-            .tint(.winterGold)
-            .navigationTitle(book.text("Settings", "Настройки")).navigationBarTitleDisplayMode(.inline)
-            .toolbar { Button(book.text("Done", "Готово")) { dismiss() } }
-            .confirmationDialog(book.text("Erase all your journey postcards and routes?",
-                                          "Удалить все открытки и маршруты путешествия?"),
-                                isPresented: $confirmReset, titleVisibility: .visible) {
-                Button(book.text("Reset journey", "Сбросить путешествие"), role: .destructive) { book.resetJourney() }
-                Button(book.text("Cancel", "Отмена"), role: .cancel) {}
-            } message: {
-                Text(book.text("Your settings and ECHO history will stay on this device.",
-                               "Настройки и история ECHO останутся на устройстве."))
+        }
+    }
+
+    private var language: some View {
+        VStack(spacing: 9) {
+            StoryHeading(title: book.text("Language", "Язык"))
+            let keys = ["automatic", "en", "ru"]
+            StoryChoice(options: [book.text("Automatic", "Системный"), "English", "Русский"],
+                        selected: keys.firstIndex(of: book.language) ?? 0) { index in
+                book.language = keys[index]
+            }
+        }
+    }
+
+    private var unhurried: some View {
+        StoryPanel {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 11) {
+                    ZStack {
+                        Circle().fill(Color.polarNight.opacity(0.4)).frame(width: 57, height: 57)
+                        Image(systemName: "moon.fill").font(.system(size: 22))
+                            .foregroundStyle(LinearGradient.brass).offset(x: -12, y: -13)
+                        StoryStar(size: 8).offset(x: 8, y: -19)
+                        StoryArt("lit3").frame(width: 52, height: 52).offset(x: 3, y: 6)
+                    }.frame(width: 58, height: 56).accessibilityHidden(true)
+                    Text(book.text("Unhurried", "Без спешки"))
+                        .font(.system(.title3, design: .serif, weight: .heavy)).lineLimit(2).minimumScaleFactor(0.72)
+                    Spacer(minLength: 0)
+                    StorySwitch(on: book.relaxed)
+                }.contentShape(Rectangle())
+                    .onTapGesture { book.relaxed.toggle() }
+                    .accessibilityRepresentation {
+                        Toggle(book.text("Unhurried", "Без спешки"), isOn: $book.relaxed)
+                    }
+                Text(book.text(
+                    "Lift your finger to stop time. Unlimited rewinds, no jets. Applies from your next flight, except in Endless Night.",
+                    "Отпустите палец, чтобы остановить время. Отмотки без лимита, перехватчиков нет. Действует со следующего полёта, кроме Бесконечной ночи."
+                ))
+                .font(.system(.footnote, design: .rounded, weight: .medium))
+                .lineSpacing(2).foregroundStyle(Color.snowBlue).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private var links: some View {
+        VStack(spacing: 14) {
+            let layout = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 11))
+            layout {
+                Link(destination: URL(string: "https://apps.apple.com/app/id6811673094?action=write-review")!) {
+                    HStack(spacing: 5) {
+                        Image(systemName: "star.fill").font(.footnote)
+                        Text(book.text("Rate game", "Оценить игру"))
+                            .font(.system(.subheadline, design: .rounded, weight: .bold)).lineLimit(1).minimumScaleFactor(0.68)
+                    }
+                }
+                Link(destination: URL(string: "mailto:sergii.ziborov@gmail.com")!) {
+                    HStack(spacing: 5) {
+                        Image(systemName: "envelope.fill").font(.footnote)
+                        Text(book.text("Support", "Поддержка"))
+                            .font(.system(.subheadline, design: .rounded, weight: .bold)).lineLimit(1).minimumScaleFactor(0.68)
+                    }
+                }
+            }.buttonStyle(StoryButtonStyle(secondary: true))
+            VStack(spacing: 0) {
+                policyLink(book.text("Privacy policy", "Конфиденциальность"), "hand.raised.fill", .privacy)
+                Rectangle().fill(Color.snowBlue.opacity(0.18)).frame(height: 1).padding(.horizontal, 15)
+                policyLink(book.text("Terms of use", "Условия использования"), "doc.text.fill", .terms)
+            }
+            .background(Color.polarNight.opacity(0.76), in: RoundedRectangle(cornerRadius: 20))
+            .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.snowBlue.opacity(0.20)))
+            if allowReset {
+                Button { confirmReset = true } label: {
+                    Label(book.text("Reset journey", "Сбросить путешествие"), systemImage: "arrow.counterclockwise")
+                        .font(.callout.weight(.medium)).foregroundStyle(Color(red: 1, green: 0.766, blue: 0.65))
+                        .padding(.horizontal, 16).frame(minHeight: 44)
+                        .background(Color.polarNight.opacity(0.79), in: Capsule())
+                }.buttonStyle(.plain)
+            }
+        }
+    }
+
+    private func policyLink(_ title: String, _ icon: String, _ destination: Detail) -> some View {
+        Button { navigate(destination) } label: {
+            HStack(spacing: 11) {
+                Image(systemName: icon).foregroundStyle(Color.winterGold).frame(width: 21)
+                Text(title).font(.system(.callout, design: .rounded, weight: .semibold)).multilineTextAlignment(.leading)
+                Spacer()
+                Image(systemName: "chevron.right").font(.caption.bold())
+            }
+            .foregroundStyle(Color.winterCream).padding(.horizontal, 17).frame(minHeight: 50)
+            .contentShape(Rectangle())
+        }.buttonStyle(.plain)
+    }
+}
+
+private struct StorySwitch: View {
+    let on: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduced
+    var body: some View {
+        ZStack(alignment: on ? .trailing : .leading) {
+            Capsule().fill(on ? Color.spruce : Color.polarNight.opacity(0.79))
+            Capsule().strokeBorder(on ? Color.winterGold : Color.snowBlue.opacity(0.49), lineWidth: 1.2)
+            Circle().fill(on ? LinearGradient.paper : LinearGradient(colors: [.snowBlue, .white],
+                                                                        startPoint: .top, endPoint: .bottom))
+                .overlay {
+                    Image(systemName: on ? "checkmark" : "minus").font(.system(size: 10, weight: .black))
+                        .foregroundStyle(on ? Color.spruce : Color.storyBlue)
+                }.padding(3).shadow(color: .black.opacity(0.35), radius: 1, y: 1.5)
+        }
+        .frame(width: 47, height: 27)
+        .animation(reduced ? nil : .spring(duration: 0.23), value: on)
+        .accessibilityHidden(true)
+    }
+}
+
+private struct Soundboard: View {
+    @Bindable var book: FlightBook
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var adjustment: Double?
+
+    var body: some View {
+        VStack(spacing: 10) {
+            StoryHeading(title: book.text("Sound and touch", "Звук и отклик"))
+            let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: typeSize.isAccessibilitySize ? 1 : 2)
+            LazyVGrid(columns: columns, spacing: 10) {
+                control("music.note.list", book.text("Music", "Музыка"), $book.music)
+                control("bell.fill", book.text("Sound effects", "Эффекты"), $book.sound)
+                control("clock.fill", book.text("Clock ticking", "Тиканье часов"), $book.ticking)
+                control("waveform", book.text("Haptics", "Вибрация"), $book.haptics)
+            }
+            volume
+        }
+    }
+
+    private func control(_ symbol: String, _ label: String, _ binding: Binding<Bool>) -> some View {
+        let on = binding.wrappedValue
+        return Button { binding.wrappedValue.toggle() } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 2) {
+                    Image(systemName: symbol)
+                        .font(.system(size: 19, weight: .semibold, design: .rounded))
+                        .foregroundStyle(on ? Color.winterGold : Color.snowBlue)
+                    Spacer()
+                    StorySwitch(on: on)
+                }
+                Text(label).font(.system(.subheadline, design: .rounded, weight: .semibold))
+                    .foregroundStyle(Color.winterCream).multilineTextAlignment(.leading)
+                    .lineLimit(typeSize.isAccessibilitySize ? 3 : 2).minimumScaleFactor(0.78)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 14).padding(.vertical, 11)
+            .background {
+                RoundedRectangle(cornerRadius: 19)
+                    .fill(on ? LinearGradient(colors: [Color(red: 0.087, green: 0.351, blue: 0.376),
+                                                        Color(red: 0.048, green: 0.198, blue: 0.274)],
+                                              startPoint: .topLeading, endPoint: .bottomTrailing) :
+                              LinearGradient(colors: [Color.storyBlue, Color.polarNight], startPoint: .top, endPoint: .bottom))
+                    .overlay(RoundedRectangle(cornerRadius: 19)
+                        .strokeBorder(on ? Color.winterGold.opacity(0.61) : Color.snowBlue.opacity(0.28), lineWidth: 1.1))
+                    .shadow(color: Color.polarNight.opacity(0.35), radius: 3, y: 3)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityRepresentation { Toggle(label, isOn: binding) }
+    }
+
+    private var volume: some View {
+        let value = adjustment ?? book.volume
+        return HStack(spacing: 11) {
+            Image(systemName: "speaker.fill").font(.subheadline)
+            GeometryReader { geo in
+                let span = max(1, geo.size.width - 24)
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.polarNight).frame(height: 8)
+                        .overlay(Capsule().strokeBorder(Color.snowBlue.opacity(0.25)))
+                    Capsule().fill(LinearGradient.brass).frame(width: 12 + span * value, height: 8)
+                    Circle().fill(LinearGradient.paper).frame(width: 24, height: 24)
+                        .overlay(Circle().strokeBorder(LinearGradient.brass, lineWidth: 2))
+                        .overlay(Image(systemName: "snowflake").font(.system(size: 13, weight: .bold)).foregroundStyle(Color.storyBlue))
+                        .shadow(color: .black.opacity(0.35), radius: 2, y: 2)
+                        .offset(x: span * value)
+                }
+                .frame(height: 44).contentShape(Rectangle())
+                .gesture(DragGesture(minimumDistance: 0)
+                    .onChanged { gesture in adjustment = min(1, max(0, (gesture.location.x - 12) / span)) }
+                    .onEnded { gesture in
+                        book.volume = min(1, max(0, (gesture.location.x - 12) / span))
+                        adjustment = nil
+                    })
+            }.frame(height: 44)
+            Image(systemName: "speaker.wave.3.fill").font(.subheadline)
+        }
+        .foregroundStyle(Color.winterCream).padding(.horizontal, 15)
+        .background(Color.polarNight.opacity(0.59), in: Capsule())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(book.text("Volume", "Громкость"))
+        .accessibilityValue(value.formatted(.percent.precision(.fractionLength(0))))
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: book.volume = min(1, book.volume + 0.05)
+            case .decrement: book.volume = max(0, book.volume - 0.05)
+            @unknown default: break
             }
         }
     }
@@ -83,216 +293,45 @@ struct SettingsView: View {
 private struct HistoryView: View {
     let book: FlightBook
     let history: EchoHistory
+    let back: () -> Void
     var body: some View {
-        Form {
-            Section {
-                LabeledContent(book.text("Maps completed", "Карт пройдено"), value: String(history.levels))
-                LabeledContent(book.text("Stars", "Звёзды"), value: String(history.stars))
-                LabeledContent(book.text("Apple Watch maps", "Карты Apple Watch"), value: String(history.wrist))
-                LabeledContent(book.text("Best depth", "Лучшая глубина"), value: String(history.deepest))
-                if let time = history.bestTime {
-                    LabeledContent(book.text("Fastest run", "Лучшее время"), value: String(format: "%.2f", time) + book.text(" s", " с"))
-                }
-            } footer: {
-                Text(book.text("Your results from ECHO are preserved here. The original maps are no longer playable.",
-                               "Здесь сохранены ваши результаты ECHO. Старые карты больше недоступны для игры."))
-            }
-        }
-        .scrollContentBackground(.hidden).background(Color.winterInk)
-        .navigationTitle(book.text("ECHO history", "История ECHO")).navigationBarTitleDisplayMode(.inline)
-    }
-}
-
-struct WinterRecords: View {
-    let book: FlightBook
-    let album: () -> Void
-    @Environment(\.dismiss) private var dismiss
-    @State private var calm = false
-
-    var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    Button(action: album) {
-                        HStack {
-                            Label(book.text("Postcards", "Открытки"), systemImage: "rectangle.stack.fill")
-                            Spacer()
-                            Text("\(book.completed) / \(City.all.count)").monospacedDigit()
+        StoryPage(book.text("ECHO history", "История ECHO"), backLabel: book.text("Settings", "Настройки"), back: back) {
+            VStack(spacing: 17) {
+                ZStack {
+                    Ellipse().stroke(Color.winterGold.opacity(0.55), style: StrokeStyle(lineWidth: 1, dash: [3, 5]))
+                        .frame(width: 213, height: 60).rotationEffect(.degrees(-15))
+                    StoryArt("watchface").frame(width: 116, height: 116)
+                    StoryArt("past").frame(width: 87, height: 87).rotationEffect(.degrees(-19))
+                        .shadow(color: Color.winterInk, radius: 5, y: 6)
+                    StoryStar(size: 20).offset(x: -88, y: 7)
+                    StoryStar(size: 13).offset(x: 88, y: -27)
+                }.frame(height: 129)
+                StoryPanel(paper: true) {
+                    VStack(spacing: 12) {
+                        statistic("map.fill", book.text("Maps completed", "Карт пройдено"), String(history.levels))
+                        statistic("star.fill", book.text("Stars", "Звёзды"), String(history.stars))
+                        statistic("applewatch", book.text("Watch maps", "Карты Watch"), String(history.wrist))
+                        statistic("arrow.down.to.line", book.text("Best depth", "Лучшая глубина"), String(history.deepest))
+                        if let time = history.bestTime {
+                            statistic("stopwatch.fill", book.text("Fastest run", "Лучшее время"),
+                                      time.formatted(.number.precision(.fractionLength(2)).locale(Locale(identifier: book.russian ? "ru_RU" : "en_US"))) + book.text(" s", " с"))
                         }
                     }
-                    LabeledContent(book.text("Journey score", "Очки путешествия"), value: book.score.formatted())
-                    LabeledContent(book.text("Endless Night", "Бесконечная ночь"), value: book.endlessBest.formatted())
-                    LabeledContent("Apple Watch", value: book.watchBest.formatted())
                 }
-                Section {
-                    Picker(book.text("Mode", "Режим"), selection: $calm) {
-                        Text(book.text("Journey", "Путешествие")).tag(false)
-                        Text(book.text("Unhurried", "Без спешки")).tag(true)
-                    }.pickerStyle(.segmented)
-                    if book.completed == 0 {
-                        Text(book.text("Light up the first city to collect your first postcard.",
-                                       "Зажгите огни первого города, чтобы получить открытку."))
-                            .foregroundStyle(.secondary)
-                    }
-                    ForEach(City.all.prefix(book.completed)) { city in
-                        let record = book.record(city)
-                        HStack {
-                            Text(book.name(city))
-                            Spacer()
-                            if !calm, record?.clean != nil {
-                                Image(systemName: "checkmark.seal.fill").foregroundStyle(Color.winterGold)
-                                    .accessibilityLabel(book.text("No rewind", "Без отмотки"))
-                            }
-                            if let distance = calm ? record?.relaxed : record?.normal {
-                                Text(distance.formatted(.number.precision(.fractionLength(1)))).monospacedDigit()
-                            } else { Text("—") }
-                        }
-                    }
-                } header: {
-                    Text(book.text("Shortest routes", "Кратчайшие маршруты"))
-                } footer: {
-                    Text(book.text("A gold seal marks cities completed without a rewind in Journey.",
-                                   "Золотая печать отмечает города, пройденные в Путешествии без отмотки."))
-                }
-                Section {
-                    Button { WinterCenter.shared.open(book) } label: {
-                        Label("Game Center", systemImage: "gamecontroller.fill")
-                    }
-                } footer: {
-                    Text(book.text("These records are on this device. The new online leaderboards are not yet available.",
-                                   "Рекорды хранятся на устройстве. Новые онлайн-таблицы пока недоступны."))
-                }
-            }.scrollContentBackground(.hidden).background(Color.winterInk)
-                .navigationTitle(book.text("Records", "Рекорды")).navigationBarTitleDisplayMode(.inline)
-                .tint(.winterGold)
-                .toolbar { Button(book.text("Done", "Готово")) { dismiss() } }
+                Text(book.text("Your original ECHO results are safe here. The old maps are no longer playable.",
+                               "Здесь сохранены результаты ECHO. Старые карты больше недоступны для игры."))
+                    .font(.callout).foregroundStyle(Color.winterCream).multilineTextAlignment(.center)
+                    .padding(.horizontal, 15).shadow(color: .black, radius: 4)
+            }.frame(maxWidth: 560)
         }
     }
-}
 
-/// Offline copies of the 2.0 release documents. Keep the in-app edition
-/// available before the owner publishes the updated support website.
-private struct WinterPolicy: View {
-    let book: FlightBook
-    let privacy: Bool
-
-    private var title: String {
-        privacy ? book.text("Privacy policy", "Конфиденциальность") : book.text("Terms of use", "Условия использования")
+    private func statistic(_ icon: String, _ title: String, _ value: String) -> some View {
+        HStack(spacing: 11) {
+            Image(systemName: icon).frame(width: 23).foregroundStyle(Color.holly)
+            Text(title).font(.system(.body, design: .rounded, weight: .medium))
+            Spacer()
+            Text(value).font(.system(.title3, design: .serif, weight: .heavy)).monospacedDigit()
+        }.frame(minHeight: 37).accessibilityElement(children: .combine)
     }
-
-    private var paragraphs: [String] {
-        let source = privacy ? book.text(Self.privacyEN, Self.privacyRU) : book.text(Self.termsEN, Self.termsRU)
-        return source.components(separatedBy: "\n\n")
-    }
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                ForEach(Array(paragraphs.enumerated()), id: \.offset) { _, paragraph in
-                    if paragraph.hasPrefix("## ") {
-                        Text(String(paragraph.dropFirst(3))).font(.title3.bold()).foregroundStyle(Color.winterGold)
-                    } else if let markup = try? AttributedString(markdown: paragraph) {
-                        Text(markup).font(.body)
-                    } else {
-                        Text(paragraph)
-                    }
-                }
-            }.textSelection(.enabled).padding(21).frame(maxWidth: 660, alignment: .leading)
-        }
-        .background(Color.winterInk.ignoresSafeArea()).tint(.winterGold)
-        .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
-    }
-
-    private static let privacyEN = """
-    28 December 2026 · Version 2.0 · Sergii Ziborov
-
-    ## Playing the game
-
-    You can play without a game account. City progress, records and preferences are stored locally. On update, the app keeps a local backup of compatible earlier ECHO progress and preferences. Version 2.0 has no in-app advertising, purchase prompts or ad tracking. Removing the app may delete local saves. The clock uses your device’s calendar and time zone. It does not need your location.
-
-    The game records the sleigh’s positions in memory to replay the flight and rewind collisions. A short outline of your best clean route can be saved on the device with the postcard. Resetting the journey clears the new journey records while retaining preferences and earlier ECHO history. With a paired Apple Watch, Apple’s WatchConnectivity carries controls, game state and results between your devices. The developer does not receive your flight path or operate a server to store your saves.
-
-    ## Apple services
-
-    If you choose to open Game Center, Apple handles authentication and may show your profile and historical results according to your settings. The app can store a Game Center player identifier and pending best scores locally to keep accounts separate. The 2.0 build has new leaderboard submissions disabled. You can manage Game Center in device settings. Apple handles App Store ratings and reviews. See [Apple’s privacy policy](https://www.apple.com/legal/privacy/).
-
-    ## Contact and website
-
-    If you email [sergii.ziborov@gmail.com](mailto:sergii.ziborov@gmail.com), the developer receives your address and the information you choose to send. These details are used for support. Please leave out payment information and passwords. You can use the same address to ask about your information or request deletion of a support message.
-
-    The website has no advertising scripts or analytics of its own. Its hosting provider may process technical information such as your IP address and browser type to serve and protect the site.
-
-    ## Earlier versions
-
-    This policy covers Santa’s Time Loop 2.0. Some older versions of ECHO used advertising, purchase verification and privacy controls.
-    """
-
-    private static let privacyRU = """
-    28 декабря 2026 года · Версия 2.0 · Sergii Ziborov
-
-    ## Во время игры
-
-    Играть можно без учётной записи в игре. Прогресс по городам, рекорды и настройки хранятся локально. При обновлении приложение сохраняет на устройстве резервную копию совместимых данных о прогрессе и настройках ECHO. В версии 2.0 нет рекламы, предложений о покупке и рекламного отслеживания. При удалении приложения локальные данные могут исчезнуть. Часы используют календарь и часовой пояс устройства. Геолокация им не нужна.
-
-    Во время полёта игра держит в памяти положения саней, чтобы повторять маршрут и отматывать время после столкновения. Вместе с открыткой на устройстве может сохраняться краткая схема лучшего маршрута без отмотки. При сбросе путешествия удаляются его записи, а настройки и история ECHO остаются. Если вы используете Apple Watch, служба Apple WatchConnectivity передаёт команды, состояние игры и результаты между сопряжёнными устройствами. Разработчик не получает маршруты полётов и не хранит ваши сохранения на сервере.
-
-    ## Сервисы Apple
-
-    Если вы открываете Game Center, Apple отвечает за вход и может показывать ваш профиль и прежние результаты в соответствии с настройками. Для разделения записей приложение может сохранять на устройстве идентификатор игрока Game Center и лучшие результаты, ожидающие отправки. Отправка результатов в новые таблицы в этой сборке 2.0 отключена. Параметры Game Center доступны в настройках устройства. Оценки и отзывы в App Store обрабатывает Apple. Подробнее в [политике конфиденциальности Apple](https://www.apple.com/legal/privacy/).
-
-    ## Связь и сайт
-
-    Если вы пишете на [sergii.ziborov@gmail.com](mailto:sergii.ziborov@gmail.com), разработчик получает ваш адрес и сведения, которые вы решили отправить. Они нужны для помощи с игрой. Не присылайте платёжные данные и пароли. По этому же адресу можно задать вопрос о своих данных или попросить удалить письмо в поддержку.
-
-    На сайте нет собственной аналитики и рекламных скриптов. Хостинг может обрабатывать технические сведения, например IP-адрес и тип браузера, для работы и защиты сайта.
-
-    ## Прежние версии
-
-    Эта политика относится к Santa’s Time Loop 2.0. В некоторых прежних версиях ECHO были реклама, проверка покупок и настройки конфиденциальности.
-    """
-
-    private static let termsEN = """
-    28 December 2026 · Version 2.0 · Sergii Ziborov
-
-    ## Using the app
-
-    Your use of an App Store copy is governed by [Apple’s standard licensed application end user agreement](https://www.apple.com/legal/internet-services/itunes/dev/stdeula/) where applicable. TestFlight builds are subject to Apple’s beta terms. The App Store shows the applicable download terms for your storefront.
-
-    Santa’s Time Loop is an update to ECHO. All players can play without ads or in-app purchases in version 2.0. No purchase restoration is required to access these flights. Previous purchases remain associated with the original Apple Account under Apple’s terms.
-
-    ## Game progress
-
-    This update starts a new campaign. Earlier maps cannot be played in 2.0. A summary of compatible earlier results is available on the device in Settings → ECHO history. Progress is stored locally and may be lost when you remove the app or change devices. Game Center rankings are optional and carry no cash value or prize.
-
-    ## Creative work
-
-    The cities and flights are fictional interpretations. Landmarks do not imply endorsement by a city, operator or institution. Rights to use the app do not confer rights to redistribute its source, artwork or audio. Statutory rights remain unaffected.
-
-    ## Contact
-
-    Questions about access, support or licensing can be sent to [sergii.ziborov@gmail.com](mailto:sergii.ziborov@gmail.com).
-    """
-
-    private static let termsRU = """
-    28 декабря 2026 года · Версия 2.0 · Sergii Ziborov
-
-    ## Использование приложения
-
-    К копии из App Store в применимых случаях относится [стандартное лицензионное соглашение Apple](https://www.apple.com/legal/internet-services/itunes/dev/stdeula/). Для сборок TestFlight действуют условия бета-тестирования Apple. Условия загрузки для вашего региона указаны в App Store.
-
-    Santa’s Time Loop выходит как обновление ECHO. В версии 2.0 все играют без рекламы и покупок. Для доступа к полётам восстанавливать покупку не требуется. Прежние покупки сохраняются за исходной учётной записью Apple на условиях Apple.
-
-    ## Прогресс
-
-    В этом обновлении начинается новая кампания. Прежние карты больше недоступны для игры. Сводка совместимых прежних результатов доступна на устройстве в настройках в разделе «История ECHO». Прогресс хранится локально и может быть утрачен при удалении приложения или смене устройства. Участие в рейтингах Game Center добровольное. За место в таблице не предусмотрены денежные награды или призы.
-
-    ## Авторские права
-
-    Города и полёты изображены в сказочной форме. Присутствие достопримечательностей не означает одобрения игры городами, организациями или владельцами объектов. Право пользоваться приложением не даёт права распространять исходный код, графику или звук. Ваши законные права сохраняются.
-
-    ## Контакт
-
-    Если у вас есть вопросы о доступе, поддержке или лицензиях, напишите на [sergii.ziborov@gmail.com](mailto:sergii.ziborov@gmail.com).
-    """
-
 }

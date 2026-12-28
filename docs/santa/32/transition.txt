@@ -1,0 +1,4 @@
+rov appeared tick=0 gifts=0
+tll appeared tick=0 gifts=0
+nyc appeared tick=0 gifts=0
+saf appeared tick=0 gifts=0

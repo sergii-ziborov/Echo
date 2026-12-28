@@ -2,6 +2,7 @@
 import plistlib, sys, zipfile, hashlib
 from pathlib import Path
 file=Path(sys.argv[1])
+expected_build = sys.argv[2] if len(sys.argv)>2 else "32"
 with zipfile.ZipFile(file) as archive:
     assert archive.testzip() is None
     names=set(archive.namelist())
@@ -12,14 +13,19 @@ with zipfile.ZipFile(file) as archive:
         info=plistlib.loads(archive.read(base+"Info.plist"))
         assert info["CFBundleIdentifier"]==bundle
         assert info["CFBundleDisplayName"]=="Santa’s Time Loop"
-        assert info["CFBundleShortVersionString"]=="2.0.0" and info["CFBundleVersion"]=="31"
+        assert info["CFBundleShortVersionString"]=="2.0.0" and info["CFBundleVersion"]==expected_build
         if base==watch: assert info["WKCompanionAppBundleIdentifier"]==app
         assert info.get("ITSAppUsesNonExemptEncryption") is False
         assert all(base+f"city{x:02}a.png" in names for x in range(1,31))
+        if int(expected_build) >= 32:
+            if base == watch:
+                assert len([n for n in names if n.startswith(watch+"town-") and n.endswith(".jpg")])==30
+            else:
+                assert all(base+f in names for f in ("timeLid.png", "mitten.png"))
         for lang,display in (("en","Santa’s Time Loop"),("ru","Петля Санты")):
             assert plistlib.loads(archive.read(base+lang+".lproj/InfoPlist.strings"))["CFBundleDisplayName"]==display
         binary=archive.read(base+info["CFBundleExecutable"])
-        for word in (b'GoogleMobileAds',b'UserMessagingPlatform',b'GADApplicationIdentifier',b'com.sergiiziborov.Echo.removeAds',b'monetization-policy.json',b'echo.rating.iphone',b'echo.rating.watch',b'-citySheet',b'-santa',b'-colliders',b'FlightDemo'):
+        for word in (b'GoogleMobileAds',b'UserMessagingPlatform',b'GADApplicationIdentifier',b'com.sergiiziborov.Echo.removeAds',b'monetization-policy.json',b'echo.rating.iphone',b'echo.rating.watch',b'-citySheet',b'-beforeSheet',b'-watchPlates',b'-sampleAlbum',b'-pauseMenu',b'-flightTrace',b'-santa',b'-colliders',b'FlightDemo'):
             assert word not in binary,word
         assert not any(x in info for x in ('SKAdNetworkItems','NSUserTrackingUsageDescription','GADApplicationIdentifier'))
         print(bundle,info['CFBundleShortVersionString'],info['CFBundleVersion'],info['DTSDKName'],info['MinimumOSVersion'],"EN + RU, 30 city miniatures, release binary checked")

@@ -30,12 +30,15 @@ struct WatchMapsView: View {
                 }
             }
             .disabled(!unlocked)
-            .listRowBackground(RoundedRectangle(cornerRadius: 17).fill(unlocked ? Winter.pine : Winter.sky))
+            .listRowBackground(WatchPlaque(accent: unlocked).opacity(unlocked ? 1 : 0.9))
         }
-        .safeAreaInset(edge: .top) {
+        .safeAreaInset(edge: .top, spacing: 6) {
             Label("\(store.progress.score)", systemImage: "trophy.fill")
-                .font(.caption2.monospacedDigit()).foregroundStyle(Winter.gold)
+                .font(.caption2.monospacedDigit()).foregroundStyle(Winter.gold).padding(.top, 13)
         }
+        .scrollContentBackground(.hidden)
+        .background { WatchSky() }
+        .tint(Winter.gold)
         .navigationTitle(Winter.text("cities"))
 #if DEBUG
         .onAppear { WatchCapture.signal("album") }

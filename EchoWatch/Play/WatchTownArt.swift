@@ -13,18 +13,8 @@ final class WatchTownArt {
     init(city: City) {
         landscape(city)
         let full = City.all[city.number - 1]
-        let landmark = Self.sprite(Winter.landmark(city), width: city.landmarks.isEmpty ? 325 : 225)
-        landmark.position = Self.point(city.landmarks.first?.position ?? scenicCenter(full))
-        landmark.zPosition = 1
-        root.addChild(landmark)
-        for (index, tower) in city.landmarks.enumerated() {
+        for tower in city.landmarks {
             let p = Self.point(tower.position)
-            if index > 0 {
-                let spire = Self.sprite("pine", width: 145)
-                spire.position = p
-                spire.zPosition = 1
-                root.addChild(spire)
-            }
             let ridge = circle(tower.radius, color: .white.withAlphaComponent(0.8), weight: 11)
             ridge.position = p
             ridge.zPosition = 3
@@ -61,20 +51,6 @@ final class WatchTownArt {
         }
     }
 
-    private func scenicCenter(_ city: City) -> Vec2 {
-        let occupied = city.houses.map(\.position) + [city.arrival]
-        var best = Vec2(x: 500, y: 750)
-        var distance = 0.0
-        for x in stride(from: 210, through: 790, by: 95) {
-            for y in stride(from: 240, through: 1260, by: 95) {
-                let point = Vec2(x: Double(x), y: Double(y))
-                let gap = occupied.reduce(1_500.0) { min($0, point.distance(to: $1)) }
-                if gap > distance { distance = gap; best = point }
-            }
-        }
-        return best
-    }
-
     static func sprite(_ name: String, width: CGFloat) -> SKSpriteNode {
         let node = SKSpriteNode(imageNamed: name)
         node.size = CGSize(width: width, height: width * node.size.height / max(1, node.size.width))
@@ -100,7 +76,8 @@ final class WatchTownArt {
     private func cottage(_ house: House, in city: City) {
         let p = Self.point(house.position)
         let variant = (house.id + city.number) % 4 + 1
-        let node = Self.sprite("cottage\(variant)", width: city.houses.count <= 7 ? 220 : 175)
+        let adobe = city.warm && (city.number == 30 || house.id.isMultiple(of: 2))
+        let node = Self.sprite(adobe ? "adobe" : "cottage\(variant)", width: city.houses.count <= 7 ? 220 : 175)
         node.position = CGPoint(x: p.x, y: p.y - node.size.height * 0.14)
         node.zPosition = 2
         root.addChild(node)
@@ -108,23 +85,12 @@ final class WatchTownArt {
         let marker = SKNode()
         marker.position = p
         marker.zPosition = 4
-        let ribbon = SKShapeNode(rectOf: CGSize(width: 68, height: 53), cornerRadius: 7)
-        ribbon.fillColor = ruby
-        ribbon.strokeColor = gold
-        ribbon.lineWidth = 7
-        marker.addChild(ribbon)
-        for side in [-1, 1] {
-            let loop = circle(15, color: gold, weight: 9)
-            loop.position = CGPoint(x: 14 * side, y: 39)
-            marker.addChild(loop)
-        }
-        let tie = SKSpriteNode(color: gold, size: CGSize(width: 12, height: 54))
-        marker.addChild(tie)
+        marker.addChild(Self.sprite("parcel", width: 102))
         root.addChild(marker)
 
         let light = SKNode()
         light.position = node.position
-        light.addChild(Self.sprite("lit\(variant)", width: node.size.width))
+        light.addChild(Self.sprite(adobe ? "sunlit" : "lit\(variant)", width: node.size.width))
         light.zPosition = 4
         light.isHidden = true
         let lamp = circle(16, color: gold, weight: 2)
@@ -144,47 +110,19 @@ final class WatchTownArt {
     }
 
     private func landscape(_ city: City) {
-        let tones: [SKColor] = [
-            SKColor(red: 0.24, green: 0.39, blue: 0.55, alpha: 1),
-            SKColor(red: 0.19, green: 0.39, blue: 0.43, alpha: 1),
-            SKColor(red: 0.29, green: 0.34, blue: 0.54, alpha: 1)
-        ]
-        let ground = SKSpriteNode(color: city.warm ? SKColor(red: 0.37, green: 0.29, blue: 0.30, alpha: 1) :
-                                    tones[(city.number - 1) % tones.count], size: CGSize(width: 2400, height: 2200))
-        ground.position = CGPoint(x: 500, y: 750)
-        root.addChild(ground)
-
-        let banks = CGMutablePath()
-        let y = CGFloat(560 + city.number * 131 % 480)
-        banks.move(to: CGPoint(x: -610, y: y + 360))
-        banks.addCurve(to: CGPoint(x: 1750, y: y - 410),
-                       control1: CGPoint(x: 160, y: y - 650),
-                       control2: CGPoint(x: 720, y: y + 630))
-        let river = ![13, 16, 21, 24, 30].contains(city.number)
-        for width: CGFloat in [150, 128] {
-            let water = SKShapeNode(path: banks)
-            water.lineWidth = river ? width : width * 0.48
-            water.strokeColor = width == 150 ? .white.withAlphaComponent(0.32)
-                : river ? SKColor(red: 0.07, green: 0.23, blue: 0.36, alpha: 1) : .white.withAlphaComponent(0.15)
-            water.zPosition = width == 150 ? 0.1 : 0.2
-            root.addChild(water)
+        // The 30 plates use the phone's map coordinates, without its player
+        // or interactable buildings. The wrist projection is still 1000 × 1500.
+        let texture = SKTexture(imageNamed: "town-" + city.id + ".jpg")
+        for edge in [-1, 0, 1] {
+            let plate = SKSpriteNode(texture: texture)
+            plate.size = CGSize(width: 1560, height: 2460)
+            plate.position = CGPoint(x: 500 + 1560 * edge, y: 750)
+            if edge != 0 { plate.xScale = -1; plate.alpha = 0.57 }
+            root.addChild(plate)
         }
-        let streets = CGMutablePath()
-        for house in city.houses {
-            let p = Self.point(house.position)
-            streets.move(to: p)
-            streets.addLine(to: CGPoint(x: 500, y: p.y + 75))
-        }
-        streets.move(to: CGPoint(x: 500, y: -40))
-        streets.addLine(to: CGPoint(x: 500, y: 1540))
-        let paths = SKShapeNode(path: streets)
-        paths.lineWidth = 26
-        paths.strokeColor = .white.withAlphaComponent(0.14)
-        paths.zPosition = 0.3
-        root.addChild(paths)
         for i in 0..<34 {
             let side = i.isMultiple(of: 2) ? -1 : 1
-            let x = 500 + side * (545 + (i * 113 + city.number * 61) % 270)
+            let x = 500 + side * (696 + (i * 113 + city.number * 61) % 330)
             let tree = Self.sprite(city.warm ? "cottage\(i % 4 + 1)" : "pine", width: CGFloat(118 + i * 73 % 115))
             tree.position = CGPoint(x: x, y: (i * 171 + 19) % 1550)
             tree.zPosition = 0.5

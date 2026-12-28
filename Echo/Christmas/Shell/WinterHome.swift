@@ -55,7 +55,9 @@ struct WinterHome: View {
                         Image(systemName: "xmark.circle.fill")
                     }
                     .padding().foregroundStyle(Color.winterCream)
-                    .background(.ultraThickMaterial, in: RoundedRectangle(cornerRadius: 18))
+                    .background(Bookplate().fill(LinearGradient.velvet))
+                    .overlay(Bookplate().strokeBorder(LinearGradient.brass, lineWidth: 1.6))
+                    .shadow(color: .black.opacity(0.4), radius: 6, y: 4)
                 }
                 .frame(maxWidth: 530).padding()
                 .task {
@@ -77,9 +79,9 @@ struct WinterHome: View {
     private func title(size: CGFloat) -> some View {
         VStack(spacing: -size * 0.14) {
             HStack(spacing: size * 0.16) {
-                Image(systemName: "sparkle").font(.system(size: size * 0.35))
+                StoryStar(size: size * 0.36)
                 Text(verbatim: "Santa’s").font(.system(size: size * 0.84, weight: .bold, design: .serif)).italic()
-                Image(systemName: "sparkle").font(.system(size: size * 0.35))
+                StoryStar(size: size * 0.36)
             }.foregroundStyle(Color.winterGold)
             Text(verbatim: "Time Loop").font(.system(size: size, weight: .black, design: .serif))
                 .tracking(-size * 0.032).foregroundStyle(Color.winterCream)
@@ -127,8 +129,15 @@ struct WinterHome: View {
             let action = book.complete
                 ? book.text("Album", "Альбом")
                 : book.completed == 0 ? book.text("Play", "Играть") : book.text("Continue", "Продолжить")
-            Button(action: play) { Text(action) }
-                .buttonStyle(WinterButton()).frame(width: max(180, width * 0.78))
+            Button(action: play) {
+                HStack(spacing: 11) {
+                    StoryStar(size: 13)
+                    Text(action).font(.system(.title2, design: .rounded, weight: .heavy))
+                        .lineLimit(1).minimumScaleFactor(0.70)
+                    StoryStar(size: 13)
+                }.frame(minHeight: 45)
+            }
+            .buttonStyle(WinterButton()).frame(width: max(190, width * 0.79))
                 .accessibilityHint(book.name(book.current))
             HStack(spacing: 0) {
                 shortcut("map.fill", book.text("Atlas", "Карта"), atlas)
@@ -141,13 +150,7 @@ struct WinterHome: View {
 
     private func shortcut(_ icon: String, _ title: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: icon)
-                .font(.system(size: 23, weight: .bold, design: .rounded))
-                .foregroundStyle(Color.winterCream)
-                .frame(width: 52, height: 52)
-                .background(Circle().fill(.black.opacity(0.23)))
-                .overlay(Circle().strokeBorder(Color.winterGold.opacity(0.54), lineWidth: 1.4))
-                .shadow(color: .black.opacity(0.38), radius: 3, y: 3)
+            StoryCoin(symbol: icon, size: 53)
                 .frame(maxWidth: .infinity).contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityLabel(title)
     }
@@ -167,6 +170,8 @@ private struct Workshop: View {
                                         Color(red: 0.116, green: 0.307, blue: 0.423),
                                         Color(red: 0.522, green: 0.721, blue: 0.793)],
                                startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.60))
+                WinterStarlight().frame(width: w, height: top)
+                    .position(x: w / 2, y: top / 2).opacity(0.76)
                 mountains.frame(height: top).position(x: w / 2, y: top / 2)
                 if let landmark = UIImage(named: String(format: "city%02da", city.number)) {
                     Image(uiImage: landmark).resizable().scaledToFit()
@@ -194,7 +199,8 @@ private struct Workshop: View {
                     Mitten(active: active).frame(width: w * 0.16, height: top * 0.67)
                         .position(x: w * 0.93, y: top * 0.37)
                 }
-                LinearGradient(colors: [.black.opacity(0.22), .clear, .clear, .black.opacity(0.22)],
+                PineBoughs()
+                LinearGradient(colors: [.black.opacity(0.17), .clear, .clear, .black.opacity(0.17)],
                                startPoint: .leading, endPoint: .trailing)
             }
             .frame(width: w, height: h).clipped()
@@ -231,13 +237,23 @@ private struct Workshop: View {
                            with: .color(.white.opacity(0.3 + Double(i % 5) * 0.12)))
                 }
                 let progress = (t / 25).truncatingRemainder(dividingBy: 1)
-                let x = -40 + progress * (w + 80)
-                let y = h * (0.55 + 0.04 * sin(progress * 7))
-                c.draw(Image(uiImage: UIImage(named: "sleigh") ?? UIImage()), in: CGRect(x: x, y: y, width: 28, height: 28))
+                let x = -66 + progress * (w + 130)
+                let y = h * (0.505 + 0.034 * sin(progress * 7))
+                let tip = CGPoint(x: x + 26, y: y + 16)
+                var traces = Path()
+                traces.move(to: tip)
+                traces.addQuadCurve(to: CGPoint(x: x + 40, y: y + 14),
+                                    control: CGPoint(x: x + 35, y: y + 19))
+                c.stroke(traces, with: .color(.winterGold.opacity(0.74)), lineWidth: 0.9)
+                c.draw(Image(uiImage: UIImage(named: "deer") ?? UIImage()),
+                       in: CGRect(x: x + 32, y: y + 3 + sin(t * 6) * 1.3, width: 23, height: 23))
+                c.draw(Image(uiImage: UIImage(named: "sleigh") ?? UIImage()),
+                       in: CGRect(x: x, y: y, width: 30, height: 30))
                 for i in 1...9 {
                     let left = x - Double(i * 5)
-                    c.fill(Path(ellipseIn: CGRect(x: left, y: y + 17 + sin(Double(i) + t) * 2, width: 2, height: 2)),
-                           with: .color(.winterGold.opacity(1 - Double(i) * 0.1)))
+                    let diameter = i.isMultiple(of: 3) ? 5.0 : 2.5
+                    let box = CGRect(x: left, y: y + 16 + sin(Double(i) + t) * 2, width: diameter, height: diameter)
+                    c.fill(Glimmer().path(in: box), with: .color(.winterGold.opacity(1 - Double(i) * 0.085)))
                 }
             }
         }
@@ -261,7 +277,14 @@ private struct Workshop: View {
                                    lineWidth: index % 13 == 0 ? 2.5 : 0.8)
                 }
             }
-            Rectangle().fill(.black.opacity(0.4)).frame(height: 6)
+            RadialGradient(colors: [.orange.opacity(0.12), .clear], center: .top, startRadius: 12, endRadius: 265)
+            HStack(spacing: 0) {
+                SnowRidge().fill(LinearGradient(colors: [Color.white, .snowBlue], startPoint: .top, endPoint: .bottom))
+                    .frame(width: 109, height: 13).offset(y: -6)
+                Spacer()
+                SnowRidge().fill(Color.snowBlue).frame(width: 61, height: 9).offset(y: -4)
+            }
+            Rectangle().fill(.black.opacity(0.23)).frame(height: 4)
             Rectangle().fill(Color.winterGold.opacity(0.44)).frame(height: 3).offset(y: 6)
         }
     }
@@ -273,12 +296,8 @@ private struct Mitten: View {
         TimelineView(.animation(minimumInterval: 1 / 15, paused: !active)) { frame in
             VStack(spacing: -2) {
                 Rectangle().fill(Color.winterGold).frame(width: 1.7)
-                ZStack {
-                    Capsule().fill(Color.winterRed).frame(width: 32, height: 47)
-                    Capsule().fill(Color.winterRed).frame(width: 14, height: 29).rotationEffect(.degrees(-39)).offset(x: -16, y: 1)
-                    RoundedRectangle(cornerRadius: 4).fill(Color.winterCream).frame(width: 37, height: 12).offset(y: -21)
-                    Image(systemName: "snowflake").font(.system(size: 14, weight: .heavy)).foregroundStyle(Color.winterCream)
-                }
+                StoryArt("mitten").frame(width: 56, height: 56)
+                    .rotationEffect(.degrees(180))
             }
             .rotationEffect(.degrees(6 + 3 * sin(frame.date.timeIntervalSinceReferenceDate * 1.4)), anchor: .top)
             .shadow(color: .black.opacity(0.42), radius: 4, y: 3)

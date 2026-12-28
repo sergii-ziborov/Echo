@@ -5,7 +5,17 @@ import SwiftUI
 final class FlightScene: SKScene {
     let world:FlightWorld
     let request:FlightRequest
-    var reduce=false
+    var reduce=false {
+        didSet {
+            guard oldValue != reduce, loaded else { return }
+            life?.removeFromParent()
+            life = LivingTown.install(city: world.city, on: map, reduced: reduce)
+            for child in map.children where child is SKEmitterNode {
+                child.isHidden = reduce
+            }
+        }
+    }
+    private var life: SKNode?
     var onEvent: ((FlightEvent)->Void)?
     var onPause:(()->Void)?
     var onRetry:(()->Void)?
@@ -100,6 +110,7 @@ final class FlightScene: SKScene {
             bank.colorBlendFactor=0.48
             map.addChild(bank)
         }
+        life = LivingTown.install(city: city, on: map, reduced: reduce)
         for h in city.houses {
             let roof=ChristmasRoof(city,h)
             roofs.append(roof)
@@ -130,6 +141,13 @@ final class FlightScene: SKScene {
         seam.addChild(frost)
         _=frost.halo(radius:108,color:0xb5e7ff,z:4)
         frost.art("past",72,z:5)
+        for i in 0..<8 {
+            let a = Double(i) * .pi / 4
+            let ice = SnowLight.point(0xd0fbff, size: i.isMultiple(of: 2) ? 27 : 17, flare: true)
+            ice.position = CGPoint(x: cos(a) * 54, y: sin(a) * 54)
+            ice.zPosition = 6
+            frost.addChild(ice)
+        }
         map.addChild(effects)
         effects.zPosition=30
         for i in 0...city.echoLimit {sleds.append(Sleigh(map,index:i,decoration:decoration))}
@@ -152,6 +170,14 @@ final class FlightScene: SKScene {
             jewel.strokeColor=UIColor(winter:0xfff7c5)
             jewel.lineWidth=5
             star.addChild(jewel)
+            for i in 0..<6 {
+                let gleam = SnowLight.point(i.isMultiple(of: 2) ? 0xffe396 : 0xfff7de,
+                                            size: i.isMultiple(of: 2) ? 24 : 13, flare: true)
+                gleam.zPosition = 2
+                gleam.position = CGPoint(x: 27 + i * 11 + (i % 2) * 10, y: 40 + i * 15)
+                gleam.alpha = 1 - Double(i) * 0.13
+                star.addChild(gleam)
+            }
             for i in 0..<3 {
                 let a=Double(i)*2.094
                 star.disc(5,0xfff9ce,at:Vec2(x:65*cos(a),y:65*sin(a)))
@@ -180,7 +206,8 @@ final class FlightScene: SKScene {
             snow.particlePositionRange=CGVector(dx:1780,dy:0)
             snow.position=CGPoint(x:500,y:2010)
             snow.zPosition=close ? 70 : 9
-            snow.particleBirthRate=reduce ? 0 : (city.warm ? 1.3 : close ? 4.5 : 10)
+            snow.particleBirthRate=city.warm ? 1.3 : close ? 6 : 12
+            snow.isHidden=reduce
             snow.particleLifetime=close ? 11 : 24
             snow.emissionAngle = -.pi/2+0.17
             snow.emissionAngleRange=0.38
@@ -188,7 +215,10 @@ final class FlightScene: SKScene {
             snow.particleSpeedRange=36
             snow.particleScale=close ? 0.14 : 0.082
             snow.particleScaleRange=0.045
-            snow.particleAlpha=close ? 0.58 : 0.84
+            snow.particleAlpha=close ? 0.67 : 0.84
+            snow.particleSpeedRange=close ? 72 : 41
+            snow.xAcceleration=close ? 5 : 1.3
+            snow.particleAlphaRange=0.28
             snow.advanceSimulationTime(18)
             map.addChild(snow)
         }
@@ -234,7 +264,9 @@ final class FlightScene: SKScene {
         #endif
         guard !halted, world.phase == .playing else {return}
         if !world.hasStarted {readyTime+=min(0.1,dt)}
-        let events=world.step(dt:dt,target:target ?? remote)
+        let steering = target ?? remote
+        life?.isPaused = world.relaxed && world.hasStarted && steering == nil
+        let events=world.step(dt:dt,target:steering)
         if world.needsPause {onPause?();return}
         handle(events)
         sync(currentTime)
@@ -247,17 +279,34 @@ final class FlightScene: SKScene {
                 let house=roofs[i]
                 house.set(true,animated:true)
                 WinterSound.shared.play(.gift)
-                let parcel=effects.art("parcel",49,at:world.player,z:42)
+                let parcel=effects.art("parcel",66,at:world.player,z:42)
+                if !reduce {
+                    SnowLight.burst(on: effects, at: house.house.position, tint: 0xffb633, radius: 95, delay: 0.215)
+                    let warmth = parcel.halo(radius: 58, color: 0xffb62a, z: -1)
+                    warmth.alpha=0.68
+                }
                 let p=CGMutablePath()
                 p.move(to:world.player.cg)
-                p.addQuadCurve(to:house.house.position.cg,control:CGPoint(x:world.player.x,y:world.player.y+67))
+                let dst = house.house.position
+                let control = reduce ? world.player.lerp(dst, 0.5) :
+                    Vec2(x: world.player.x + (dst.x < world.player.x ? 31 : -31), y: max(world.player.y, dst.y) + 108)
+                p.addQuadCurve(to:dst.cg,control:control.cg)
                 parcel.run(.sequence([.group([.follow(p,asOffset:false,orientToPath:false,duration:0.24),
-                                                 .scale(to:0.28,duration:0.24)]),.removeFromParent()]))
+                                                 .rotate(byAngle:reduce ? 0 : -0.76,duration:0.24),
+                                                 .sequence([.scale(to:1.15,duration:0.09),.scale(to:0.3,duration:0.15)])]),.removeFromParent()]))
                 if world.delivered.count==roofs.count-1 && world.city.number<30 {
                     SKTexture(imageNamed:String(format:"city%02da",world.city.number+1)).preload {}
                 }
             case .roof(let p):powder(at:p)
-            case .star, .copy: WinterSound.shared.play(.glint,rate:event == .copy ? 0.82 : 1.3)
+            case .star, .copy:
+                WinterSound.shared.play(.glint,rate:event == .copy ? 0.82 : 1.3)
+                if !reduce {
+                    if event == .star {
+                        SnowLight.burst(on: effects, at: world.player, tint: 0xffba38, radius: 164, count: 22)
+                    } else {
+                        SnowLight.burst(on: effects, at: world.city.arrival, tint: 0x90e7ff, radius: 110, count: 15)
+                    }
+                }
             case .crash:
                 clearInput()
                 WinterSound.shared.play(.landing)
@@ -276,6 +325,7 @@ final class FlightScene: SKScene {
 
     func rewind() -> Bool {
         guard world.rewind() else {return false}
+        life?.isPaused = false
         clearInput()
         effects.removeAllChildren()
         for node in traffic { node.sounded=false }
@@ -284,6 +334,9 @@ final class FlightScene: SKScene {
         sleds[0].shell.zRotation=0
         sleds[0].shell.position = .zero
         sync(last ?? 0)
+        if !reduce {
+            SnowLight.burst(on: effects, at: world.player, tint: 0xadeaff, radius: 164, count: 22, inward: true)
+        }
         WinterSound.shared.play(.windup)
         return true
     }
@@ -296,6 +349,7 @@ final class FlightScene: SKScene {
             countdown.path=path
             countdown.isHidden=false
             frost.alpha=max(0,1-delay)
+            frost.setScale(reduce ? 1 : 1 + min(1,delay) * 0.76)
             seam.alpha=0.93
         } else {seam.alpha=0.22;countdown.isHidden=true;frost.alpha=0}
         let echoes=world.interpolatedEchoes
@@ -346,6 +400,7 @@ final class FlightScene: SKScene {
         if reduce {return}
         sky.run(.sequence([.wait(forDuration:0.4),.scale(by:0.96,duration:0.6)]))
         CityFinale.animate(city,in:spark,center:p)
+        SnowLight.burst(on: effects, at: p, tint: 0xffcd5e, radius: 206, delay: 0.45, count: 22)
         for sled in sleds {
             sled.plume.run(.sequence([.wait(forDuration:2.32),.fadeOut(withDuration:0.45)]))
             let index=sleds.firstIndex{$0===sled} ?? 0

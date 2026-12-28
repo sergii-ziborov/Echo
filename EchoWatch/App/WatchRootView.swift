@@ -58,8 +58,9 @@ struct WatchRootView: View {
                 .lineLimit(1).minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity, minHeight: 38)
                 .foregroundStyle(Winter.cream)
-                .background(Winter.berry.gradient, in: Capsule())
-                .overlay(Capsule().stroke(Winter.gold.opacity(0.7), lineWidth: 1))
+                .background(WatchPlaque(red: true, radius: 24))
+                .overlay(Capsule().inset(by: 3.5).stroke(Winter.cream.opacity(0.35),
+                                                         style: StrokeStyle(lineWidth: 0.65, dash: [2, 3])))
             }
             .buttonStyle(.plain)
             .padding(.horizontal, 9)
@@ -78,21 +79,28 @@ struct WatchRootView: View {
                 .font(.system(size: 16, weight: .semibold))
                 .frame(width: 37, height: 37)
                 .foregroundStyle(Winter.gold)
-                .background(Winter.sky.opacity(0.9), in: Circle())
-                .overlay(Circle().stroke(.white.opacity(0.21)))
+                .background(WatchPlaque(accent: true, radius: 22))
         }
         .accessibilityLabel(Winter.text(key))
         .buttonStyle(.plain)
     }
 
     private var settings: some View {
-        List {
-            Section {
-                Toggle(Winter.text("relaxed"), isOn: $store.relaxed)
-            } footer: { Text(Winter.text("relaxedInfo")) }
-            Toggle(Winter.text("haptics"), isOn: $store.haptics)
-            Text(Winter.text("guidance")).font(.footnote)
-            Button(Winter.text("reset"), role: .destructive) { resetRequested = true }
+        ZStack {
+            WatchSky()
+            ScrollView {
+                VStack(spacing: 8) {
+                    switchRow("relaxed", "snowflake", $store.relaxed)
+                    help(Winter.text("relaxedInfo"))
+                    switchRow("haptics", "waveform", $store.haptics)
+                    help(Winter.text("guidance"))
+                    Button(role: .destructive) { resetRequested = true } label: {
+                        Text(Winter.text("reset")).multilineTextAlignment(.center)
+                            .font(.system(.footnote, design: .rounded, weight: .bold))
+                            .frame(maxWidth: .infinity, minHeight: 41)
+                            .foregroundStyle(Winter.cream)
+                            .background(WatchPlaque(red: true))
+                    }.buttonStyle(.plain)
                 .confirmationDialog(Winter.text("resetInfo"), isPresented: $resetRequested, titleVisibility: .visible) {
                     Button(Winter.text("reset"), role: .destructive) {
                         do { try store.reset() } catch { resetFailed = true }
@@ -101,8 +109,30 @@ struct WatchRootView: View {
                 .alert(Winter.text("saveIssue"), isPresented: $resetFailed) {
                     Button(Winter.text("ok")) { resetFailed = false }
                 }
+                }.padding(.horizontal, 3).padding(.bottom, 12)
+            }
         }
         .navigationTitle(Winter.text("settings"))
+        .tint(Winter.gold)
+#if DEBUG
+        .onAppear { WatchCapture.signal("settings") }
+#endif
+    }
+
+    private func help(_ description: String) -> some View {
+        Text(description).font(.system(.footnote, design: .rounded)).foregroundStyle(Winter.cream)
+            .frame(maxWidth: .infinity, alignment: .leading).padding(9)
+            .background(Winter.sky.opacity(0.85), in: RoundedRectangle(cornerRadius: 13))
+    }
+
+    private func switchRow(_ key: String, _ icon: String, _ active: Binding<Bool>) -> some View {
+        Toggle(isOn: active) {
+            HStack(spacing: 4) {
+                Image(systemName: icon).foregroundStyle(Winter.gold).accessibilityHidden(true)
+                Text(Winter.text(key)).foregroundStyle(Winter.cream).minimumScaleFactor(0.75)
+            }.font(.system(.footnote, design: .rounded, weight: .semibold))
+        }.tint(.teal).padding(.horizontal, 9).frame(minHeight: 47)
+            .background(WatchPlaque(accent: true))
     }
 
 #if DEBUG
@@ -113,6 +143,8 @@ struct WatchRootView: View {
             path = [.maps, .map(number)]
         } else if args.contains("-wrist-remote") {
             path = [.remote]
+        } else if args.contains("-wrist-settings") {
+            path = [.settings]
         } else if args.contains("-wrist-maps") {
             path = [.maps]
         } else {

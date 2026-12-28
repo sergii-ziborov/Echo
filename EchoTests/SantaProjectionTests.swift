@@ -20,11 +20,31 @@ final class SantaProjectionTests: XCTestCase {
     }
 
     @MainActor
+    func testWakeAgesInSimulationTimeAndDropsTheFutureOnRewind() {
+        let wake = SleighWake(ghost: false, decoration: 0)
+        let poolSize = wake.root.children.count
+        let flight = (0...180).map { Vec2(x: Double($0) * 4, y: 250) }
+        func show(_ path: [Vec2], _ t: Int) {
+            wake.draw(path: path, tick: t, head: path[t], boost: false, busy: false, reduced: false)
+        }
+        show(flight, 120)
+        XCTAssertGreaterThan(wake.root.children.filter { !$0.isHidden }.count, 20)
+        let paused = wake.root.children.map(\.position)
+        show(flight, 120)
+        XCTAssertEqual(paused, wake.root.children.map(\.position))
+        show(Array(flight.prefix(1)), 0)
+        XCTAssertTrue(wake.root.children.allSatisfy(\.isHidden))
+        show(flight + Array(repeating: flight[180], count: 120), 300)
+        XCTAssertTrue(wake.root.children.allSatisfy(\.isHidden))
+        XCTAssertEqual(poolSize, wake.root.children.count)
+    }
+
+    @MainActor
     func testRequiredSpritesAndNoOldAssets() {
         for i in 1...30 {
             XCTAssertNotNil(UIImage(named:String(format:"city%02da",i)))
         }
-        for name in ["deer","frostDeer","past","sleigh","watchface","village","parcel","heli","plane","jet","float"] {
+        for name in ["timeLid","mitten","deer","frostDeer","past","sleigh","watchface","village","parcel","heli","plane","jet","float"] {
             XCTAssertNotNil(UIImage(named:name),name)
         }
         XCTAssertNil(UIImage(named:"Asteroid"))

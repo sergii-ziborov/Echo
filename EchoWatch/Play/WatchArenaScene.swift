@@ -6,7 +6,8 @@ final class WatchArenaScene: SKScene {
     private let town: WatchTownArt
     private let nextFrame: @MainActor (Double) -> WristFrame?
     private var lastTime: TimeInterval?
-    private let sleigh = WatchTownArt.sprite("sleigh", width: 262)
+    private let sleigh = WatchTownArt.sprite("sleigh", width: 232)
+    private var trails: [WristTrail] = []
     private let halo = SKShapeNode(circleOfRadius: 70)
     private var echoes = [SKSpriteNode]()
     private var planes = [(plane: SKSpriteNode, heli: SKSpriteNode, jet: SKSpriteNode, seaplane: SKSpriteNode, warning: SKLabelNode)]()
@@ -46,6 +47,7 @@ final class WatchArenaScene: SKScene {
         halo.lineWidth = 8
         halo.glowWidth = 14
         sleigh.addChild(halo)
+        trails.append(WristTrail(map: town.root, silver: false))
         sleigh.zPosition = 11
         town.root.addChild(sleigh)
         star.fontColor = .yellow
@@ -61,6 +63,7 @@ final class WatchArenaScene: SKScene {
             ring.strokeColor = .white
             ring.lineWidth = 7
             echo.addChild(ring)
+            trails.append(WristTrail(map: town.root, silver: true))
             echoes.append(echo)
             town.root.addChild(echo)
         }
@@ -99,12 +102,20 @@ final class WatchArenaScene: SKScene {
         lastTime = time
         guard let frame = nextFrame(dt), frame.cityNumber == cityNumber else { return }
         if previous?.delivered != frame.delivered { town.illuminate(frame) }
+        let reset = previous?.run != frame.run || previous?.revision != frame.revision ||
+            previous?.rewinds != frame.rewinds || (previous?.tick ?? 0) > frame.tick
+        if !reduced {
+            trails[0].update(frame.player, tick: frame.tick, reset: reset)
+        }
         orient(sleigh, position: frame.player)
         halo.isHidden = !frame.boosted && !frame.shielded
         star.isHidden = frame.star == nil
         if let position = frame.star { star.position = WatchTownArt.point(position) }
         for (id, echo) in echoes.enumerated() {
             echo.isHidden = !frame.echoes.indices.contains(id)
+            if !reduced {
+                trails[id + 1].update(echo.isHidden ? nil : frame.echoes[id], tick: frame.tick, reset: reset)
+            }
             if !echo.isHidden {
                 echo.alpha = frame.dangerous & (1 << id) != 0 ? 1 : 0.44
                 orient(echo, position: frame.echoes[id])
@@ -139,5 +150,54 @@ final class WatchArenaScene: SKScene {
         let dx = position.x - actor.position.x
         if abs(dx) > 0.3 { actor.xScale = dx < 0 ? -1 : 1 }
         actor.position = WatchTownArt.point(position)
+    }
+}
+
+/// Short, time-based trails on the watch. Repeated remote frames never
+/// spawn another spark. Changing visit or rewinding clears every sample.
+@MainActor
+private final class WristTrail {
+    private var samples: [(tick: Int, point: Vec2)] = []
+    private var sparks = [SKShapeNode]()
+    private let silver: Bool
+
+    init(map: SKNode, silver: Bool) {
+        self.silver = silver
+        let tint = silver ? SKColor(red: 0.6, green: 0.9, blue: 1, alpha: 1) :
+                            SKColor(red: 1, green: 0.76, blue: 0.24, alpha: 1)
+        for i in 0..<(silver ? 6 : 12) {
+            let spark = SKShapeNode(circleOfRadius: silver ? 9 : 12)
+            spark.fillColor = i % 3 == 0 ? .white : tint
+            spark.strokeColor = tint
+            spark.lineWidth = 3
+            spark.glowWidth = silver ? 5 : 10
+            spark.zPosition = silver ? 5 : 6
+            spark.isHidden = true
+            sparks.append(spark)
+            map.addChild(spark)
+        }
+    }
+
+    func update(_ point: Vec2?, tick: Int, reset: Bool) {
+        if reset || point == nil {
+            samples.removeAll(keepingCapacity: true)
+            for spark in sparks { spark.isHidden = true }
+        }
+        guard let point else { return }
+        if let last = samples.last, tick == last.tick { return }
+        if samples.last.map({ tick - $0.tick >= (silver ? 6 : 5) }) ?? true {
+            samples.append((tick, point))
+            if samples.count > sparks.count { samples.removeFirst() }
+        }
+        for (i, spark) in sparks.enumerated() {
+            guard samples.indices.contains(i) else { spark.isHidden = true; continue }
+            let sample = samples[i]
+            let life = 1 - Double(tick - sample.tick) / (silver ? 40 : 72)
+            spark.isHidden = life < 0.05 || sample.point.distance(to: point) < 64
+            if spark.isHidden { continue }
+            spark.position = WatchTownArt.point(sample.point)
+            spark.alpha = life
+            spark.setScale(0.65 + life * 0.62)
+        }
     }
 }

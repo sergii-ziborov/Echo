@@ -90,3 +90,25 @@ struct WatchSky: View {
         }
     }
 }
+
+/// A tiny brass bezel that stays legible on the 40 mm face.
+struct WatchPlaque: View {
+    var accent = false
+    var red = false
+    var radius: CGFloat = 17
+
+    var body: some View {
+        let top = red ? Color(red: 0.93, green: 0.25, blue: 0.23) : accent ? Winter.pine : Winter.sky
+        let lower = red ? Color(red: 0.55, green: 0.04, blue: 0.13) : Color(red: 0.04, green: 0.12, blue: 0.21)
+        RoundedRectangle(cornerRadius: radius, style: .continuous)
+            .fill(LinearGradient(colors: [top, lower], startPoint: .topLeading, endPoint: .bottomTrailing))
+            .overlay {
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .strokeBorder(LinearGradient(colors: [Winter.cream, Winter.gold, .brown, Winter.gold],
+                                                 startPoint: .topLeading, endPoint: .bottomTrailing),
+                                  lineWidth: 1.05)
+                    .opacity(red || accent ? 1 : 0.34)
+            }
+            .allowsHitTesting(false)
+    }
+}

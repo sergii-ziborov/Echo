@@ -24,7 +24,7 @@ struct WatchRemoteView: View {
                                     remote: true, resume: { link.send(.pause) }, retry: { link.send(.retry) },
                                     rewind: rewind, next: {})
                 }
-            } else { waiting }
+            } else { WatchSky(); waiting }
         }
         .ignoresSafeArea()
         .toolbar(.hidden, for: .navigationBar)
@@ -44,8 +44,11 @@ struct WatchRemoteView: View {
             Image(systemName: "iphone.radiowaves.left.and.right")
                 .font(.title2).foregroundStyle(Winter.gold)
             Text(Winter.text(link.incompatible ? "update" : link.reachable ? "phone" : "connect"))
-                .font(.footnote).multilineTextAlignment(.center).minimumScaleFactor(0.8)
-            Button(Winter.text("close")) { dismiss() }
+                .font(.footnote).multilineTextAlignment(.center).minimumScaleFactor(0.8).shadow(radius: 2)
+            Button { dismiss() } label: {
+                Text(Winter.text("close")).foregroundStyle(Winter.cream)
+                    .frame(maxWidth: .infinity, minHeight: 36).background(WatchPlaque(red: true))
+            }.buttonStyle(.plain)
         }
         .padding(.horizontal, 13)
         .padding(.top, 20)

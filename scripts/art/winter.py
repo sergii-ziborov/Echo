@@ -70,7 +70,7 @@ def render(name,px=256,angle=19,yaw=-20,margin=1.09,samples=6):
  camera.location=mat@Vector([sum(v)/2 for v in bounds[:2]]+[16])
  camera.data.ortho_scale=max(y-x for x,y in bounds[:2])*margin
  s.render.resolution_x=s.render.resolution_y=px
- out=root/'Shared/Art'/(name+'.png');out.parent.mkdir(exist_ok=True,parents=True);s.render.filepath=str(out)
+ out=Path(os.getenv('SANTA_ART_OUTPUT',root/'Shared/Art'))/(name+'.png');out.parent.mkdir(exist_ok=True,parents=True);s.render.filepath=str(out)
  b.ops.render.render(write_still=True)
  for p in parts:b.data.meshes.remove(p.data,do_unlink=True)
  parts.clear()
@@ -138,17 +138,6 @@ def santa(past=False):
  ball(.32,0,1.75,1.17,1.19,.26,snow)
  ball(-.15,0,2.06,.74,.61,.39,red)
  ball(-.51,0,2,.42,.42,.42,snow)
-def aircraft(heli=False):
- ball(0,0,.37,2.52,.91,.88,cream);ball(.67,0,.52,1.15,.88,.73,teal)
- box((-1.25,0,.37),(1.55,.26,.33),berry)
- box((-1.87,0,.48),(.53,1.12,.14),brass)
- if heli:
-  cyl(0,0,.88,.27,.33,brass)
-  for i in [-1,1]:box((0,.49*i,.1),(1.98,.13,.14),navy)
- else:
-  box((.1,0,.36),(.84,3.61,.19),berry,r=.16)
-  for i in [-1,1]:box((.1,1.32*i,.37),(.86,.2,.2),cream)
-  ball(1.25,0,.39,.45,.46,.47,brass)
 def dial():
  for j,(r,c) in enumerate([(4.72,cocoa),(4.64,brass),(4.37,'A45325'),(4.26,'FFE5A0'),(4.08,navy),(3.93,cream),(3.82,'FFF1C6')]):
   cyl(0,0,j*.065,r,.13,c,n=112)
@@ -157,56 +146,14 @@ def dial():
   box((d*sin(a),d*cos(a),.487),(.082 if major else .031,.32 if major else .115,.058),navy if major else cocoa,r=.014,rot=(0,0,-a))
   if major:ball(1.34*sin(a),1.34*cos(a),.5,.1,.1,.08,brass)
  cyl(0,0,.51,.38,.11,brass)
-if mode in ['slice','buildings']:
- for i in range(4):
-  for lit in [False,True]:
-   home(i,lit);render(('Lights/lit' if lit else 'Village/cottage')+str(i+1),256,yaw=[-25,16,34,-12][i])
 if mode=='slice':
  pine();render('Village/pine',180)
- for past in (False,True):
-  santa(past);render('Flight/'+('past' if past else 'sleigh'),384,19,0,1.04,10)
- for heli in (False,True):aircraft(heli);render('Flight/'+('heli' if heli else 'plane'),180,15,0)
  dial();render('Time/watchface',840,0,0,1.004,12)
 if mode in ['slice','sites','cities','hero','icon']:
  exec((Path(__file__).parent/'town.py').read_text())
-if mode=='stable':
- for old in [False,True]:
-  fur=ice if old else '9E5A35'; tan=snow if old else 'E8B978'
-  ball(0,0,.48,1.56,.73,.75,fur);ball(-.72,0,.64,.32,.32,.32,cream)
-  for x in [-.48,.46]:
-   for side in [-1,1]:
-    line((x,side*.22,.52),(x+.23*(1 if x>0 else -1),.37*side,-.04),.15,fur)
-  ball(.61,0,.82,.52,.59,.83,fur)
-  ball(.94,0,1.06,.88,.68,.65,fur);ball(1.28,0,1.1,.4,.43,.32,red if False else berry)
-  for side in [-1,1]:
-   ball(1,side*.21,1.31,.115,.115,.11,navy)
-   line((.78,side*.14,1.24),(.25,side*.64,1.53),.092,tan)
-   for k in range(3):
-    line((.68-k*.15,side*(.24+.13*k),1.31+.085*k),(.69-k*.12,side*(.53+.13*k),1.49+.085*k),.07,tan)
-  render('Flight/'+('frostDeer' if old else 'deer'),160,15,0)
- for kind in ['jet','float']:
-  if kind=='jet':
-   solid((0,0,.55),(.87,.91,3.36),teal,'cone',.06,rot=(0,pi/2,0),top=.13)
-   for side in (1,-1):
-    box((-.28,.77*side,.43),(.63,1.98,.21),berry,rot=(0,0,side*.6))
-    box((-1.24,.35*side,.7),(.52,.13,.52),brass)
-   ball(.41,0,.8,.91,.46,.46,cream)
-  else:
-   aircraft()
-   for side in [-1,1]:
-    ball(.2,side*.79,.16,3.1,.39,.32,cream)
-  render('Flight/'+kind,180,19,0)
- box((0,0,.42),(1.09,1.07,.83),berry,r=.12)
- box((0,0,.81),(1.2,1.19,.23),wine)
- for k in range(2):
-  box((0,0,.72),(.18 if k else 1.23,1.23 if k else .18,.47),glow)
-  ball(-.21 if k else .21,0,1.01,.49,.26,.25,brass)
- render('Flight/parcel',140,31,-23)
- for i in range(2):
-  m='B96041' if i else 'DBAB73';box((0,0,.72),(2.4,1.83,1.41),m,r=.2)
-  for side in [-1,1]:
-   box((0,side*.87,1.48),(2.48,.15,.25),cream)
-   box((side*1.15,0,1.48),(.15,1.81,.25),cream)
-   for j in range(2):box((side*(.43+j*.43),-.93,.79),(.27,.12,.45),amber if i else navy)
-  box((0,0,1.72),(.54,.54,.54),wine);box((0,0,2),(.62,.62,.1),cream)
-  group(0,(0,0,0),pitch=rad(-16));render('Village/'+('sunlit' if i else 'adobe'),256,21,-19)
+if mode in ['slice','stable','buildings','team','models','aviation','warm']:
+ exec((Path(__file__).parent/'miniatures.py').read_text())
+if mode in ('heirlooms','mitten','lid'):
+ os.environ.setdefault('SANTA_ART_OUTPUT',str(root/'Echo/Christmas/Flight/Art'))
+ exec((Path(__file__).parent/'miniatures.py').read_text())
+ exec((Path(__file__).parent/'heirlooms.py').read_text())
