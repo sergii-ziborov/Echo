@@ -2,15 +2,12 @@ import json, sys
 if not __debug__: raise RuntimeError("Run without -O")
 from pathlib import Path
 
-text = Path(sys.argv[1]).read_text(encoding="utf-8")
-rows = json.loads(text.split("<!-- CITY_DATA_V3 -->",1)[1].split(chr(96)*3+"json",1)[1].split(chr(96)*3,1)[0])
-assert len(rows) == len({r[0] for r in rows}) == 30
 def point(v): return complex(*v)*10
 def gap(a,b):                         # минимум |a + u (b-a)| на [0,1]
     d = b-a
     u = 0 if not d else max(0,min(1,-(a.conjugate()*d).real/abs(d)**2))
     return abs(a+u*d)
-def test(row,watch,via=None):
+def test(row,watch,via=None,*,gain=0):
     key,cap,D,start,houses,towers,planes,star,finish = row
     if watch:
         houses = houses[:min(7,(len(houses)+1)//2+1)]
@@ -30,7 +27,7 @@ def test(row,watch,via=None):
             a = p[-1]
             j = n-boosted if boosted else 0
             factor = 1+0.25*min(1,j/15,(181-j)/15) if 1<=j<=180 else 1
-            b = a + (target-a)/abs(target-a)*(260/60)*factor
+            b = a + (target-a)/abs(target-a)*(260/60)*(1+gain*len(seen))*factor
             assert n<3600, key
             for x,y,r in towers:
                 c = point([x,y])
@@ -58,7 +55,9 @@ def test(row,watch,via=None):
     if via is not None:
         assert boosted and len(p)-1>boosted
         return boosted,len(p)-1
-    if not watch: assert len(p)-1==finish and finish>=cap*D+60, (key,len(p)-1)
+    if not watch:
+        assert len(p)-1 >= cap*D+60, (key,len(p)-1)
+        if not gain: assert len(p)-1 == finish, (key,len(p)-1)
     return len(p)-1
 
 # house index (1-based), pickup tick, finish tick
@@ -82,20 +81,33 @@ via_cases = {'bgo': [2, 281, 669],
  'yvr': [7, 729, 1160],
  'yqb': [6, 576, 1161],
  'nyc': [7, 638, 1334]}
-assert set(via_cases)=={r[0] for r in rows if r[7]}
-ticks=via_count=0
-for row in rows:
-    key=row[0]
-    standard=test(row,False)
-    wrist=test(row,True)
-    ticks+=standard
-    via_result=None
-    if key in via_cases:
-        after,pickup,want=via_cases[key]
-        route=list(range(1,len(row[4])+1))
-        route.insert(after,0)
-        via_result=test(row,False,route)
-        assert via_result==(pickup,want) and want<standard, (key,via_result)
-        via_count+=1
-    print(key,"phone",standard,"watch",wrist,"via",via_result)
-print("OK",len(rows),"phone,",len(rows),"watch,",via_count,"stars,",ticks/60,"seconds")
+
+
+def controls(rows, *, gain=0.003):
+    """Rules 2 give each unique delivery a 0.3% speed bonus. Use zero for Appendix B."""
+    assert set(via_cases)=={r[0] for r in rows if r[7]}
+    for row in rows:
+        key=row[0]
+        standard=test(row,False,gain=gain)
+        wrist=test(row,True,gain=gain)
+        via_result=None
+        if key in via_cases:
+            after,pickup,want=via_cases[key]
+            route=list(range(1,len(row[4])+1))
+            route.insert(after,0)
+            via_result=test(row,False,route,gain=gain)
+            assert via_result[1] < standard, (key,via_result)
+            if not gain: assert via_result == (pickup,want), (key,via_result)
+        yield key, standard, wrist, via_result
+
+
+if __name__ == '__main__':
+    text = Path(sys.argv[1]).read_text(encoding="utf-8")
+    rows = json.loads(text.split("<!-- CITY_DATA_V3 -->",1)[1].split(chr(96)*3+"json",1)[1].split(chr(96)*3,1)[0])
+    assert len(rows) == len({r[0] for r in rows}) == 30
+    ticks=via_count=0
+    for key,standard,wrist,via_result in controls(rows, gain=0):
+        ticks+=standard
+        via_count+=int(via_result is not None)
+        print(key,"phone",standard,"watch",wrist,"via",via_result)
+    print("OK",len(rows),"phone,",len(rows),"watch,",via_count,"stars,",ticks/60,"seconds")

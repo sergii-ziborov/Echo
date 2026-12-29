@@ -121,13 +121,6 @@ final class FlightScene: SKScene {
             roofs.append(roof)
             map.addChild(roof.root)
         }
-        for site in city.landmarks {
-            let ring=map.ring(site.radius,0xd1f7ff,5,z:10)
-            ring.position=site.position.cg
-            ring.glowWidth=4
-            for sign in [-1.0,1.0] { _=ring.disc(7,0xffce68,at:Vec2(x:site.radius*sign,y:0)) }
-            if !reduce {ring.run(.repeatForever(.rotate(byAngle:.pi*2,duration:6)))}
-        }
         seam.position=city.arrival.cg
         seam.zPosition=17
         map.addChild(seam)
@@ -284,17 +277,18 @@ final class FlightScene: SKScene {
                 let house=roofs[i]
                 house.set(true,animated:true)
                 WinterSound.shared.play(.gift)
-                let parcel=effects.art("parcel",66,at:world.player,z:42)
+                let origin = sleds[0].giftOrigin(in: effects)
+                let parcel=effects.art("parcel",55,at:origin,z:42)
                 if !reduce {
                     SnowLight.burst(on: effects, at: house.house.position, tint: 0xffb633, radius: 95, delay: 0.215)
                     let warmth = parcel.halo(radius: 58, color: 0xffb62a, z: -1)
                     warmth.alpha=0.68
                 }
                 let p=CGMutablePath()
-                p.move(to:world.player.cg)
+                p.move(to:origin.cg)
                 let dst = house.house.position
-                let control = reduce ? world.player.lerp(dst, 0.5) :
-                    Vec2(x: world.player.x + (dst.x < world.player.x ? 31 : -31), y: max(world.player.y, dst.y) + 108)
+                let control = reduce ? origin.lerp(dst, 0.5) :
+                    Vec2(x: origin.x + (dst.x < origin.x ? 31 : -31), y: max(origin.y, dst.y) + 108)
                 p.addQuadCurve(to:dst.cg,control:control.cg)
                 parcel.run(.sequence([.group([.follow(p,asOffset:false,orientToPath:false,duration:0.24),
                                                  .rotate(byAngle:reduce ? 0 : -0.76,duration:0.24),

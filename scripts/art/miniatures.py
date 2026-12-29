@@ -1,7 +1,7 @@
 """Production miniatures, executed by winter.py. Blender 5.x / Cycles, orthographic.
 
 SANTA_ART_OUTPUT=build/miniatures blender -b -t 4 -P scripts/art/winter.py -- models
-Pass team, buildings, warm or aviation for a subset. The actor is authored
+Pass team, cargo, gallop, buildings, warm or aviation for a subset. The actor is authored
 moving along local +X. Keep the normalized centers aligned between paired PNGs.
 """
 s.cycles.max_bounces = 5
@@ -130,7 +130,7 @@ def package(center, size, wrapping, ribbon, angle=0, elegant=False):
     group(i,center,size,angle)
 
 
-def sleigh(old):
+def sleigh(old, loaded=True):
     scarlet, velvet, lining = (frost, '4786B4', steel) if old else (redcoat, ruby, maroon)
     metal, snowfur = (pearl, pearl) if old else (gilt, wool)
     wood = '285780' if old else '782230'
@@ -145,11 +145,16 @@ def sleigh(old):
         ball(1.50,y,.604,.141,.14,.14,metal)
         for x in [-1.06,.8]:
             sweep([(x-.18,y,.12,.052),(x,y,.2,.066),(x+.106,y,.45,.087)], metal)
-        plank([(-1.63,1.37),(-1.43,.55),(-1.16,.36),(1.088,.36),(1.35,.64),
+        # A lowered rail on the far side leaves room for the separate sack.
+        low = side == 1 and not loaded
+        stern = [(-.839,.776),(-1.15,.784),(-1.392,.824)] if low else [
+            (-.839,.887),(-1.15,1.228),(-1.392,1.408)]
+        plank([(-1.63,.83 if low else 1.37),(-1.43,.55),(-1.16,.36),(1.088,.36),(1.35,.64),
                (1.423,1.02),(1.23,1.06),(.994,.832),(.67,.765),(-.454,.765),
-               (-.839,.887),(-1.15,1.228),(-1.392,1.408)], y,.144,velvet,.049)
-        sweep([(-1.62,y,1.283,.055),(-1.44,y,1.398,.083),(-1.18,y,1.292,.076),
-               (-.78,y,.873,.06),(-.4,y,.8,.054),(.72,y,.802,.054),
+               *stern], y,.144,velvet,.049)
+        rail = [(-1.62,y,.832,.055),(-1.44,y,.825,.064),(-1.18,y,.804,.059)] if low else [
+            (-1.62,y,1.283,.055),(-1.44,y,1.398,.083),(-1.18,y,1.292,.076)]
+        sweep([*rail,(-.78,y,.8 if low else .873,.06),(-.4,y,.8,.054),(.72,y,.802,.054),
                (1,y,.895,.064),(1.285,y,1.102,.077),(1.45,y,1.042,.071)],metal)
         sweep([(-1.435,y*1.09,.591,.03),(-1.21,y*1.09,.384,.045),(.862,y*1.09,.384,.044),
                (1.218,y*1.09,.469,.034)],metal)
@@ -160,10 +165,11 @@ def sleigh(old):
     box((-.036,0,.51),(2.56,1.219,.326),lining,r=.12)
     box((1.245,0,.868),(.269,1.229,.376),scarlet,r=.119)
     line((1.333,-.63,1.055),(1.333,.63,1.055),.129,metal)
-    box((-1.36,0,.94),(.374,1.204,.843),velvet,r=.153,rot=(0,-.212,0))
-    ball(-1.014,.04,1.24,1.27,1.118,1.188,'648CB0' if old else '955023')
-    package((-1.27,-.216,1.45),.606,steel if old else '176054',metal,-.134)
-    package((-.937,.192,1.624),.582,metal if old else 'F6B348',velvet,.162)
+    box((-1.36,0,.94 if loaded else .664),(.374,1.204,.843 if loaded else .358),velvet,r=.153,rot=(0,-.212,0))
+    if loaded:
+        ball(-1.014,.04,1.24,1.27,1.118,1.188,'648CB0' if old else '955023')
+        package((-1.27,-.216,1.45),.606,steel if old else '176054',metal,-.134)
+        package((-.937,.192,1.624),.582,metal if old else 'F6B348',velvet,.162)
     # Seat, coat, boots and driving mitts.
     ball(.023,0,1.249,1.293,1.21,1.353,scarlet)
     ball(.13,0,.99,1.31,1.245,.329,leather)
@@ -214,8 +220,36 @@ def sleigh(old):
     cyl(1.369,-.391,1.343,.282,.107,metal,.52)
 
 
-def reindeer(old):
-    fur = '80B5D6' if old else 'A4542D'
+def stride(frame, side, front):
+    # Angles below the outward horizontal at each joint. The front knees
+    # fold under the chest as the hind hocks gather under the belly. Offset
+    # the far-side legs by a beat, preserving segment lengths throughout.
+    if front:
+        poses = [(20,104,174), (0,62,142), (0,26,76), (-3,13,26),
+                 (13,15,19), (28,38,46), (44,73,98), (35,100,156)]
+        lengths, radii = (.44,.392,.272), (.197,.13,.087,.082)
+        x,z,sign = .38,.766,1
+        frame += .55*side
+    else:
+        poses = [(126,43,156), (101,42,100), (73,26,68), (48,14,29),
+                 (39,11,8), (54,10,13), (90,16,58), (120,32,136)]
+        lengths, radii = (.358,.462,.326), (.216,.154,.093,.083)
+        x,z,sign = -.65,.815,-1
+        frame -= .55*side
+    frame %= len(poses)
+    i = int(frame)
+    a,b = poses[i], poses[(i+1)%len(poses)]
+    points = [(x,side*.254,z,radii[0])]
+    for j,length in enumerate(lengths):
+        angle = rad(a[j]+(b[j]-a[j])*(frame-i))
+        x += sign*length*cos(angle)
+        z -= length*sin(angle)
+        points.append((x,side*.254,z,radii[j+1]))
+    return points
+
+
+def reindeer(old, chestnut=False, frame=None):
+    fur = '80B5D6' if old else ('85432A' if chestnut else 'A4542D')
     trim = 'C9EBF8' if old else 'F5C380'
     belly = pearl if old else 'FFE1B3'
     dark = steel if old else '4B2923'
@@ -229,6 +263,8 @@ def reindeer(old):
                 (1.069+lead,y,.347,.085),(1.28+lead,y,.197-side*.158,.082)]
         rear = [(-.66,y,.774,.214),(-.9,y,.44,.153),(-1.337-lead,y,.351,.082),
                 (-1.472-lead,y,.107-side*.131,.083)]
+        if frame is not None:
+            fore,rear = stride(frame,side,True),stride(frame,side,False)
         for leg, direction in ((fore,1),(rear,-1)):
             sweep(leg,fur,n=12,steps=4)
             x,y,z,_ = leg[-1]
@@ -236,7 +272,9 @@ def reindeer(old):
             ball(x-.052*direction,y,z+.112,.213,.19,.143,trim)
     ball(-.28,0,.779,1.89,.839,.855,fur)
     ball(-.299,0,.556,1.398,.731,.496,belly)
-    sweep([(-1.003,0,.899,.139),(-1.254,0,1.083,.159),(-1.431,0,1.232,.02)],belly)
+    flick = 0 if frame is None else .108*sin(frame*pi/4-.45)
+    sweep([(-1.003,0,.899,.139),(-1.254,0,1.083+flick*.4,.159),
+           (-1.431,0,1.232+flick,.02)],belly)
     sweep([(.343,0,.704,.382),(.596,0,1.051,.327),(.849,0,1.381,.284)],fur,n=20)
     ball(.712,-.013,.879,.477,.714,.645,belly)
     for side in (1,-1):
@@ -268,9 +306,80 @@ def reindeer(old):
     for side in [-1,1]:
         ball(.321,.339*side,.162,.16,.151,.193,ink)
         ball(.371,.39*side,.208,.057,.061,.065,pearl)
-    ball(.737,0,.072,.369,.422,.367,'63C5EF+' if old else 'DB1B30')
+    nose = '63C5EF+' if old else ('54271D' if chestnut else 'DB1B30')
+    ball(.737,0,.072,.369,.422,.367,nose)
     ball(.817,-.135,.17,.083,.077,.066,pearl)
+    if frame is not None:
+        nod = Matrix.Rotation(rad(5.5)*cos(frame*pi/4-.48),4,'Y')
+        for part in parts[start:]:
+            part.matrix_world = nod @ part.matrix_basis
     group(start,(.876,0,1.404),1,rad(-22))
+
+
+def gift_sack():
+    # Broad lower folds taper to a gathered neck and a flared, open cuff.
+    velvet = '119B73'
+    shader = paint(velvet).node_tree.nodes.get('Principled BSDF')
+    shader.inputs['Roughness'].default_value = .68
+    shader.inputs['Sheen Weight'].default_value = .26
+    profile = [(.91,.31,.02), (.99,.55,.025), (1.22,.68,.025),
+               (1.47,.686,.03), (1.69,.64,.048), (1.87,.518,.085),
+               (1.955,.432,.13), (2.024,.434,.11), (2.14,.55,.13),
+               (2.235,.566,.115), (2.27,.538,.11), (2.24,.49,.09),
+               (2.08,.418,.05), (2.016,.18,.03)]
+    n = 72
+    points, faces = [], []
+    for i,(z,r,gather) in enumerate(profile):
+        for j in range(n):
+            a = j*2*pi/n
+            fold = sin(9*a+.85*z) + .32*sin(5*a-1.4*z)
+            radius = r*(1+gather*fold)
+            cuff = .035*sin(5*a) if z>2.1 else 0
+            points.append((-1.023+radius*cos(a),.018+.86*radius*sin(a),z+cuff))
+            if i:
+                first = i*n+j
+                nxt = i*n+(j+1)%n
+                faces.append((first-n,nxt-n,nxt,first))
+    faces.append(tuple(reversed(range(n))))
+    faces.append(tuple(range(len(points)-n,len(points))))
+    surface(points,faces,velvet)
+    # Velvet rim, gold cord, knot, loose tassel and a stitched four-point star.
+    for height, radius, weight, color in [(1.985,.492,.049,gilt), (2.041,.492,.033,brass)]:
+        sweep([(-1.023+radius*cos(i*pi/12),.018+.86*radius*sin(i*pi/12),
+                height+.027*cos(i*pi/12),weight) for i in range(25)], color)
+    ball(-1.29,-.391,1.992,.188,.155,.174,gilt)
+    sweep([(-1.287,-.395,1.99,.032),(-1.401,-.432,1.9,.034),
+           (-1.44,-.475,1.77,.03),(-1.432,-.493,1.672,.036)],gilt)
+    ball(-1.432,-.502,1.664,.119,.12,.149,brass)
+    glint(-.902,-.569,1.636,.17,gilt)
+    package((-1.292,.032,2.115),.55,'D71D3A',gilt,-.192)
+    package((-.855,.221,2.16),.481,'FFB12A',ruby,.19)
+
+
+if mode in ('models','team','slice','stable','cargo'):
+    # render() frames all meshes, including hidden ones. Keep both layers in
+    # the scene for a shared projection as the sack shrinks behind the seat.
+    for cargo in (False,True):
+        sleigh(False,loaded=False)
+        split = len(parts)
+        gift_sack()
+        for i,part in enumerate(parts):
+            part.hide_render = (i < split) == cargo
+        render('Flight/' + ('giftSack' if cargo else 'sleighEmpty'),416,68,5,1.036,20)
+
+
+if mode in ('models','team','slice','stable','gallop'):
+    # Keep the same camera and chest pivot as deer.png for the full stride.
+    for chestnut in (True,False):
+        for frame in range(8):
+            reindeer(False)
+            reference = list(parts)
+            for part in reference:
+                part.hide_render = True
+            reindeer(False,chestnut,frame)
+            suffix = '' if chestnut and frame==0 else str(frame)
+            name = 'harnessDeer' if chestnut else 'leadDeer'
+            render('Flight/'+name+suffix,224,65,2,1.039,16,framing=reference)
 
 
 if mode in ('models','team','slice','stable'):

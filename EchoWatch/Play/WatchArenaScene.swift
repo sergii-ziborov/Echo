@@ -6,7 +6,11 @@ final class WatchArenaScene: SKScene {
     private let town: WatchTownArt
     private let nextFrame: @MainActor (Double) -> WristFrame?
     private var lastTime: TimeInterval?
-    private let sleigh = WatchTownArt.sprite("sleigh", width: 232)
+    private let sleigh = WatchTownArt.sprite("sleighEmpty", width: 224)
+    private lazy var cargo = SleighCargo(on: sleigh)
+    private let team = SleighTeam()
+    private let houseCount: Int
+    private let departure: Vec2
     private var trails: [WristTrail] = []
     private let halo = SKShapeNode(circleOfRadius: 70)
     private var echoes = [SKSpriteNode]()
@@ -22,6 +26,8 @@ final class WatchArenaScene: SKScene {
         self.nextFrame = nextFrame
         town = WatchTownArt(city: city)
         cityNumber = city.number
+        houseCount = city.houses.count
+        departure = (city.houses.first?.position ?? city.arrival) - city.arrival
         aircraftCount = city.airways.count
         echoCount = city.echoLimit
         super.init(size: size)
@@ -43,6 +49,9 @@ final class WatchArenaScene: SKScene {
     }
 
     private func buildActors() {
+        team.root.setScale(1.45)
+        team.root.zPosition = -6.5
+        sleigh.addChild(team.root)
         halo.strokeColor = SKColor(red: 1, green: 0.8, blue: 0.35, alpha: 1)
         halo.lineWidth = 8
         halo.glowWidth = 14
@@ -107,7 +116,19 @@ final class WatchArenaScene: SKScene {
         if !reduced {
             trails[0].update(frame.player, tick: frame.tick, reset: reset)
         }
-        orient(sleigh, position: frame.player)
+        let movement = reset ? departure : frame.player - (previous?.player ?? frame.player)
+        if movement.length > 0.3 {
+            if abs(movement.x) > 0.1 * movement.length { sleigh.xScale = movement.x < 0 ? -1 : 1 }
+            let angle = atan2(movement.y, abs(movement.x))
+            team.root.zRotation = angle
+            team.root.position = CGPoint(x: 38 * cos(angle), y: 38 * sin(angle))
+        }
+        sleigh.position = WatchTownArt.point(frame.player)
+        team.pose(phase: reduced ? 0 : Double(frame.tick) * 14 / 60,
+                  motion: frame.phase == .flying ? 1 : 0, pitch: -team.root.zRotation,
+                  bend: 0, reduced: reduced)
+        cargo.update(delivered: frame.delivered.nonzeroBitCount, total: houseCount,
+                     animated: !reset && !reduced)
         halo.isHidden = !frame.boosted && !frame.shielded
         star.isHidden = frame.star == nil
         if let position = frame.star { star.position = WatchTownArt.point(position) }

@@ -60,12 +60,12 @@ def line(a,z,r,m):
 def group(start,xyz,scale=1,yaw=0,pitch=0):
  mat=Matrix.Translation(xyz)@Matrix.Rotation(yaw,4,'Z')@Matrix.Rotation(pitch,4,'X')@Matrix.Scale(scale,4)
  for p in parts[start:]:p.matrix_world=mat@p.matrix_basis
-def render(name,px=256,angle=19,yaw=-20,margin=1.09,samples=6):
+def render(name,px=256,angle=19,yaw=-20,margin=1.09,samples=6,framing=None):
  s.cycles.samples=samples
  camera.rotation_euler=(rad(angle),0,rad(yaw))
  mat=camera.rotation_euler.to_matrix()
  b.context.view_layer.update()
- pts=[mat.inverted()@(o.matrix_world@v.co) for o in parts for v in o.data.vertices]
+ pts=[mat.inverted()@(o.matrix_world@v.co) for o in (framing or parts) for v in o.data.vertices]
  bounds=[(min(v[i] for v in pts),max(v[i] for v in pts)) for i in range(3)]
  camera.location=mat@Vector([sum(v)/2 for v in bounds[:2]]+[16])
  camera.data.ortho_scale=max(y-x for x,y in bounds[:2])*margin
@@ -151,7 +151,7 @@ if mode=='slice':
  dial();render('Time/watchface',840,0,0,1.004,12)
 if mode in ['slice','sites','cities','hero','icon']:
  exec((Path(__file__).parent/'town.py').read_text())
-if mode in ['slice','stable','buildings','team','models','aviation','warm']:
+if mode in ['slice','stable','buildings','team','cargo','gallop','models','aviation','warm']:
  exec((Path(__file__).parent/'miniatures.py').read_text())
 if mode in ('heirlooms','mitten','lid'):
  os.environ.setdefault('SANTA_ART_OUTPUT',str(root/'Echo/Christmas/Flight/Art'))

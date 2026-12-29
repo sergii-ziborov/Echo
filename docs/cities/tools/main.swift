@@ -52,7 +52,7 @@ func verifyAlternateHarborRoute() {
     var visited = [Int](), copies = [Int]()
     for house in [12, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 1, 13, 14, 15] {
         let target = city.houses[house - 1].position
-        while world.phase == .playing && world.player.distance(to: target) > 18 && world.tickIndex <= 1328 {
+        while world.phase == .playing && world.player.distance(to: target) > 18 && world.tickIndex <= 1302 {
             let previous = world.tickIndex
             for event in world.step(dt: FlightWorld.tickDuration, target: target) {
                 switch event {
@@ -67,6 +67,6 @@ func verifyAlternateHarborRoute() {
     }
     precondition(visited == [10, 3, 12, 2, 4, 5, 6, 7, 8, 9, 11, 1, 15, 13, 14])
     precondition(copies == [252, 504, 756, 1008, 1260])
-    precondition(world.phase == .won && world.tickIndex == 1328 && world.rewinds == 0)
+    precondition(world.phase == .won && world.tickIndex == 1302 && world.rewinds == 0)
 }
 verifyAlternateHarborRoute()

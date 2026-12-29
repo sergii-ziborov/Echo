@@ -22,7 +22,7 @@ def check_distribution_entitlements(binary, bundle):
 
 
 file=Path(sys.argv[1])
-expected_build = sys.argv[2] if len(sys.argv)>2 else "35"
+expected_build = sys.argv[2] if len(sys.argv)>2 else "36"
 with zipfile.ZipFile(file) as archive:
     assert archive.testzip() is None
     names=set(archive.namelist())
@@ -53,6 +53,10 @@ with zipfile.ZipFile(file) as archive:
         binary=archive.read(base+info["CFBundleExecutable"])
         if int(expected_build) >= 34:
             check_distribution_entitlements(binary, bundle)
+        if int(expected_build) >= 36:
+            frames = [f"leadDeer{i}" for i in range(8)] + [f"harnessDeer{i}" for i in range(1, 8)]
+            for sprite in ("sleighEmpty", "giftSack", "deer", "harnessDeer", *frames):
+                assert archive.getinfo(base + sprite + ".png").file_size > 10000, sprite
         for word in (b'GoogleMobileAds',b'UserMessagingPlatform',b'GADApplicationIdentifier',b'com.sergiiziborov.Echo.removeAds',b'monetization-policy.json',b'echo.rating.iphone',b'echo.rating.watch',b'-minuteIntro',b'-minuteBook',b'-minutePage',b'-citySheet',b'-beforeSheet',b'-watchPlates',b'-sampleAlbum',b'-pauseMenu',b'-flightTrace',b'-santa',b'-colliders',b'FlightDemo'):
             assert word not in binary,word
         assert not any(x in info for x in ('SKAdNetworkItems','NSUserTrackingUsageDescription','GADApplicationIdentifier'))

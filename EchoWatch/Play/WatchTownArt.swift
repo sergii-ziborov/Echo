@@ -7,30 +7,11 @@ final class WatchTownArt {
     let root = SKNode()
     private var lights = [(marker: SKNode, light: SKNode)]()
     private let gold = SKColor(red: 1, green: 0.81, blue: 0.35, alpha: 1)
-    private let ruby = SKColor(red: 0.87, green: 0.12, blue: 0.17, alpha: 1)
     private let reduced = WKAccessibilityIsReduceMotionEnabled()
 
     init(city: City) {
         landscape(city)
         let full = City.all[city.number - 1]
-        for tower in city.landmarks {
-            let p = Self.point(tower.position)
-            let ridge = circle(tower.radius, color: .white.withAlphaComponent(0.8), weight: 11)
-            ridge.position = p
-            ridge.zPosition = 3
-            root.addChild(ridge)
-            let stripes = CGMutablePath()
-            for j in 0..<8 {
-                let a = Double(j) * .pi / 4
-                stripes.addArc(center: p, radius: tower.radius, startAngle: a, endAngle: a + .pi / 8, clockwise: false)
-                stripes.move(to: CGPoint(x: p.x + cos(a + .pi / 4) * tower.radius, y: p.y + sin(a + .pi / 4) * tower.radius))
-            }
-            let edge = SKShapeNode(path: stripes)
-            edge.strokeColor = ruby
-            edge.lineWidth = 11
-            edge.zPosition = 3.1
-            root.addChild(edge)
-        }
         for house in full.houses.dropFirst(city.houses.count) {
             let building = Self.sprite("cottage\(house.id % 4 + 1)", width: 123)
             building.position = Self.point(house.position)
@@ -84,7 +65,7 @@ final class WatchTownArt {
 
         let marker = SKNode()
         marker.position = p
-        marker.zPosition = 4
+        marker.zPosition = 6
         marker.addChild(Self.sprite("parcel", width: 102))
         root.addChild(marker)
 

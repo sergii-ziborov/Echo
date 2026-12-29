@@ -163,6 +163,15 @@ private struct Workshop: View {
     let active: Bool
     let wide: Bool
 
+    private static func miniature(_ name: String) -> Image {
+        Image(uiImage: UIImage(named: name) ?? UIImage())
+    }
+    private static let team = [0, ReindeerFormation.leader].map { i in
+        (0..<8).map { miniature(ReindeerFormation.sprite(i, frame: $0)) }
+    }
+    private static let cargo = miniature("giftSack")
+    private static let hull = miniature("sleighEmpty")
+
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width, h = geo.size.height
@@ -239,18 +248,9 @@ private struct Workshop: View {
                            with: .color(.white.opacity(0.3 + Double(i % 5) * 0.12)))
                 }
                 let progress = (t / 25).truncatingRemainder(dividingBy: 1)
-                let x = -66 + progress * (w + 130)
+                let x = -104 + progress * (w + 168)
                 let y = h * (0.505 + 0.034 * sin(progress * 7))
-                let tip = CGPoint(x: x + 26, y: y + 16)
-                var traces = Path()
-                traces.move(to: tip)
-                traces.addQuadCurve(to: CGPoint(x: x + 40, y: y + 14),
-                                    control: CGPoint(x: x + 35, y: y + 19))
-                c.stroke(traces, with: .color(.winterGold.opacity(0.74)), lineWidth: 0.9)
-                c.draw(Image(uiImage: UIImage(named: "deer") ?? UIImage()),
-                       in: CGRect(x: x + 32, y: y + 3 + sin(t * 6) * 1.3, width: 23, height: 23))
-                c.draw(Image(uiImage: UIImage(named: "sleigh") ?? UIImage()),
-                       in: CGRect(x: x, y: y, width: 30, height: 30))
+                drawTeam(in: &c, center: CGPoint(x: x + 15, y: y + 15), phase: t * 11)
                 for i in 1...9 {
                     let left = x - Double(i * 5)
                     let diameter = i.isMultiple(of: 3) ? 5.0 : 2.5
@@ -259,6 +259,33 @@ private struct Workshop: View {
                 }
             }
         }
+    }
+
+    private func drawTeam(in canvas: inout GraphicsContext, center: CGPoint, phase: Double) {
+        let scale = 30.0 / 107
+        let positions = ReindeerFormation.indices.map { i in
+            let p = ReindeerFormation.position(i, phase: phase, motion: 1, bend: 0)
+            return CGPoint(x: center.x + scale * p.x, y: center.y - scale * p.y)
+        }
+        var traces = Path()
+        for side in 0...1 {
+            traces.move(to: CGPoint(x: center.x + 10, y: center.y + 3))
+            for i in stride(from: side, to: ReindeerFormation.leader, by: 2) {
+                traces.addLine(to: positions[i])
+            }
+            traces.addLine(to: positions[ReindeerFormation.leader])
+        }
+        canvas.stroke(traces, with: .color(.winterGold), lineWidth: 0.7)
+        for i in ReindeerFormation.indices {
+            let width = ReindeerFormation.width(i) * scale
+            let frame = ReindeerFormation.frame(i, phase: phase)
+            let rect = CGRect(x: positions[i].x - width / 2, y: positions[i].y - width / 2,
+                              width: width, height: width)
+            canvas.draw(Self.team[i == ReindeerFormation.leader ? 1 : 0][frame], in: rect)
+        }
+        let hull = CGRect(x: center.x - 15, y: center.y - 15, width: 30, height: 30)
+        canvas.draw(Self.cargo, in: hull)
+        canvas.draw(Self.hull, in: hull)
     }
 
     private var desk: some View {

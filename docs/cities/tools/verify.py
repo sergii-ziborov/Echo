@@ -2,10 +2,11 @@
 import argparse
 import json
 from pathlib import Path
-import re
 import subprocess
 import sys
 import tempfile
+
+from preflight import controls
 
 ROOT = Path(__file__).resolve().parents[3]
 DOCS = ROOT / "docs/cities"
@@ -31,25 +32,24 @@ with tempfile.TemporaryDirectory() as d:
                     TOOLS / 'main.swift', '-o', executable], check=True)
     records = json.loads(subprocess.check_output([executable]))
 
-controls = result.splitlines()[:-1]
-assert len(records) == len(controls) == 30
-for record, control in zip(records, controls):
-    match = re.fullmatch(r'(\w+) phone (\d+) watch (\d+) via (?:None|\((\d+), (\d+)\))', control)
-    key, phone, wrist, pickup, via = match.groups()
+rows = json.loads((DOCS / 'catalog-v3.json').read_text())
+assert len(records) == len(rows) == 30
+for record, (key, phone, wrist, via) in zip(records, controls(rows)):
     assert record['id'] == key
     for kind in ('normal', 'relaxed', 'wrist'):
-        assert record[kind]['ticks'] == int(wrist if kind == 'wrist' else phone), (key, kind, record[kind])
+        assert record[kind]['ticks'] == (wrist if kind == 'wrist' else phone), (key, kind, record[kind])
         assert not record[kind]['star']
         assert record[kind]['ticks'] == record[kind]['deliveries'][-1]
     if via:
-        assert record['via']['ticks'] == int(via) < int(phone), key
-        assert record['via']['star'] == [int(pickup)], key
-    print(control)
-assert records[0]['normal']['deliveries'] == [78, 243, 351, 462, 590]
+        pickup, finish = via
+        assert record['via']['ticks'] == finish < phone, key
+        assert record['via']['star'] == [pickup], key
+    print(key, 'phone', phone, 'watch', wrist, 'via', via)
+assert records[0]['normal']['deliveries'] == [78, 243, 350, 459, 586]
 assert records[0]['normal']['eaves'][0] < 78
 if args.write:
     REPORT.write_text('[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in records) + '\n]\n')
 else:
     assert json.loads(REPORT.read_text()) == records, 'Review changes in measured outcomes before --write'
 print('Swift verified 30 normal, 30 relaxed, 30 wrist, 20 star detours, exact finish ticks')
-print('Additional New York route, changed delivery order, five copies, no star, no rewind, tick 1328')
+print('Additional New York route, changed delivery order, five copies, no star, no rewind, tick 1302')

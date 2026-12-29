@@ -56,7 +56,7 @@ final class FlightWorldTests: XCTestCase {
         let targets = city.houses.map(\.position)
         // The same input breakpoints are fed to every display cadence, including
         // the odd tick at which a touch changes on a 30 Hz device.
-        let holds = [89, 165, 108, 110, 118]
+        let holds = [89, 164, 107, 109, 117]
         var reference: [Vec2]?, referenceEvents: [FlightEvent]?
         for cadence in [[2.0], [1], [0.5], [0.25, 0.75, 3.5, 1.5, 2]] {
             let w = FlightWorld(city: city)
@@ -71,7 +71,7 @@ final class FlightWorldTests: XCTestCase {
                 }
             }
             XCTAssertEqual(w.phase, .won)
-            XCTAssertEqual(w.tickIndex, 590)
+            XCTAssertEqual(w.tickIndex, 586)
             if let reference { XCTAssertEqual(w.path, reference) }
             if let referenceEvents { XCTAssertEqual(events, referenceEvents) }
             reference = w.path
@@ -86,6 +86,7 @@ final class FlightWorldTests: XCTestCase {
         run(w, 89, goals[0])
         run(w, 155, goals[1])
         XCTAssertEqual(w.tickIndex, 244)
+        XCTAssertEqual(w.velocity.length, city.speed * 1.006, accuracy: 1e-6)
         let original = w.path
         run(w, 200, goals[0])
         XCTAssertEqual(w.cause, .past)
@@ -101,6 +102,7 @@ final class FlightWorldTests: XCTestCase {
         XCTAssertEqual(w.tickIndex, 203)
         run(w, 30, goals[1])
         XCTAssertFalse(w.protected)
+        XCTAssertEqual(w.velocity.length, city.speed * 1.003, accuracy: 1e-6)
         var events = [FlightEvent]()
         for target in goals.dropFirst() {
             while w.player.distance(to: target) > 18 && w.phase == .playing && w.tickIndex < 700 {
@@ -111,7 +113,7 @@ final class FlightWorldTests: XCTestCase {
         XCTAssertEqual(w.delivered.count, 5)
         XCTAssertEqual(w.rewinds, 1)
         XCTAssertEqual(events.filter { $0 == .won }.count, 1)
-        XCTAssertEqual(w.tickIndex, 590)
+        XCTAssertEqual(w.tickIndex, 586)
         #if DEBUG
         let replay = try XCTUnwrap(w.replay.playback())
         XCTAssertEqual(w.path, replay.path)
@@ -199,6 +201,34 @@ final class FlightWorldTests: XCTestCase {
         XCTAssertTrue(w.aircraft.isEmpty)
     }
 
+    func testLighterLoadSpeedsUpNextTickAndStacksWithStar() {
+        var city = quietCity()
+        city.houses.append(House(id: 1, position: Vec2(x: 600, y: 110), radius: 64))
+        city.houses.append(House(id: 2, position: Vec2(x: 775, y: 110), radius: 64))
+        city.starTick = 58
+        city.starPosition = Vec2(x: 781, y: 110)
+        for route in [city, city.wrist] {
+            let w = FlightWorld(city: route)
+            XCTAssertEqual(run(w, 9, right), [.delivery(1)])
+            XCTAssertEqual(w.velocity.length, 260, accuracy: 1e-6)
+            run(w, 1, right)
+            XCTAssertEqual(w.velocity.length, 260.78, accuracy: 1e-6)
+            XCTAssertEqual(run(w, 48, right), [.delivery(2)])
+            XCTAssertEqual(w.velocity.length, 261.56, accuracy: 1e-6)
+            XCTAssertEqual(run(w, 1, right), route.miniature ? [] : [.star])
+            run(w, 15, right)
+            XCTAssertEqual(w.velocity.length, 261.56 * (route.miniature ? 1 : 1.25), accuracy: 1e-6)
+            run(w, 165, nil)
+            XCTAssertEqual(w.velocity, .zero)
+            run(w, 1, right)
+            XCTAssertEqual(w.velocity.length, 261.56, accuracy: 1e-6)
+
+            let retry = FlightWorld(city: route)
+            run(retry, 1, right)
+            XCTAssertEqual(retry.velocity.length, 260, accuracy: 1e-6)
+        }
+    }
+
     func testBoostRampsAndRewindStraddlesPickup() {
         var city = quietCity()
         city.starPosition = Vec2(x: 541, y: 110)
@@ -266,6 +296,7 @@ extension FlightWorldTests {
         XCTAssertEqual(events.filter { $0 == .delivery(1) }.count, 1)
         XCTAssertEqual(events.filter { $0 == .copy }.count, 1)
         XCTAssertEqual(world.echoes, [world.path[world.tickIndex - city.echoTicks]])
+        XCTAssertEqual(world.velocity.length, city.speed * 1.003, accuracy: 1e-6)
     }
 
     func testEaveRequiresASufficientlyFastTangentPass() {
@@ -295,6 +326,7 @@ extension FlightWorldTests {
         XCTAssertTrue(world.echoes.isEmpty)
         XCTAssertTrue(world.dangerousEchoes.isEmpty)
         XCTAssertEqual(run(world, 65, first).filter { $0 == .roof(city.houses[0].eave) }.count, 1)
+        XCTAssertEqual(world.velocity.length, city.speed, accuracy: 1e-6)
     }
 
     func testStarExpiresWhileFingerIsUpInStandardFlight() {

@@ -18,6 +18,8 @@ final class FlightWorld {
     static let tickDuration = 1.0 / 60
     static let coreRadius = 24.0
     static let stoppingDistance = 18.0
+    /// Each unique delivery adds 0.3% of the sleigh’s starting speed.
+    private static let gainPerGift = 0.003
 
     let city: City
     let relaxed: Bool
@@ -135,7 +137,9 @@ final class FlightWorld {
         let oldEchoes = echoes
         let delta = (target ?? origin) - origin
         state.tick += 1
-        let speed = city.speed * boostScale()
+        // Read the previous tick's set so a rewind restores the load exactly.
+        // Echoes replay recorded positions and never apply this multiplier again.
+        let speed = city.speed * (1 + Double(state.delivered.count) * Self.gainPerGift) * boostScale()
         let movement = delta.length > Self.stoppingDistance
             ? delta.normalized() * min(speed / 60, delta.length) : .zero
         let segments = FlightSegment.path(from: origin, by: movement, around: city.landmarks)

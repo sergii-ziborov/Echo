@@ -2,6 +2,8 @@
 
 Santa has one night, a pocket watch and a habit of crossing his own path. Steer the red sleigh close to each ribboned chimney. A silver sleigh soon follows the route you flew, including every pause and detour. The last gift winds the clock back and begins the next city.
 
+One lead reindeer and four pairs pull the sleigh. Each delivery lightens the sack and adds 0.3% of the starting speed for the rest of the city. Rewinding restores both the gifts and the corresponding speed. Steer by Santa’s seat. The reindeer and reins can pass over rooftops safely.
+
 Santa’s Time Loop is the 2.0 update to [ECHO](https://apps.apple.com/app/id6811673094). The 30-city journey replaces the space campaign. The game keeps one-finger steering, time-delayed copies and the paired Watch app. Earlier local results have a separate history in Settings. The old levels, research, shop, upgrades, daily challenges and story archive are retired. All 2.0 flights are ad-free and have no in-app purchases.
 
 ## Playing
@@ -48,6 +50,8 @@ The older media in `docs/app-store/iphone*`, `ipad`, `watch` and `achievements` 
 ## По-русски
 
 Ведите красные сани к крышам с бантом. Подарок падает в дымоход сам, а зажжённое окно отмечает пройденный дом. Через несколько секунд за вами отправятся серебряные сани. Они повторят каждый поворот, поэтому заранее оставьте себе путь между крышами. После последней доставки часы переведут вас в следующий город.
+
+Впереди летит вожак, за ним четыре пары оленей. С каждой доставкой мешок становится меньше, а сани прибавляют 0,3% от начальной скорости до конца города. Отмотка возвращает и подарки, и прежнюю скорость. При поворотах ориентируйтесь на самого Санту. Олени и вожжи могут свободно пролетать над крышами.
 
 В «Путешествии» можно один раз отмотать неудачный полёт. В режиме «Без спешки» при отпускании пальца время останавливается, а число отмоток не ограничено. В «Бесконечной ночи» серия длится до первого столкновения. Прежние результаты ECHO можно посмотреть в настройках, если они были на устройстве перед обновлением.
 

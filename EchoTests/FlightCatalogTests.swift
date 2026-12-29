@@ -65,7 +65,7 @@ final class FlightCatalogTests: XCTestCase {
         XCTAssertTrue(world.step(dt: 0.1, target: .zero).isEmpty)
         XCTAssertEqual(world.tickIndex, finish)
         if city.id == "rov" && !city.miniature {
-            XCTAssertEqual(deliveries, [78, 243, 351, 462, 590])
+            XCTAssertEqual(deliveries, [78, 243, 350, 459, 586])
             XCTAssertEqual(world.eaveHits[0], 64)
         }
         if city.id == "nyc" && !city.miniature {

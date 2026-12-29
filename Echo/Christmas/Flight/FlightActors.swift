@@ -93,7 +93,8 @@ final class ChristmasRoof {
         trim.fillColor=UIColor(winter:0xffe390,0.36)
         trim.lineWidth=2.4
         trim.name="trim"
-        ribbon=root.art("parcel",55,z:5)
+        // Keep an upcoming gift readable when the leader flies over its roof.
+        ribbon=root.art("parcel",55,z:27)
     }
     func set(_ on:Bool, animated:Bool) {
         guard delivered != on else { return }
@@ -114,8 +115,8 @@ final class Sleigh {
     private let turn = SKNode()
     private let shadow: SKSpriteNode
     let shell: SKSpriteNode
-    private let lead: SKSpriteNode
-    private let companion: SKSpriteNode?
+    private let team: SleighTeam
+    private let cargo: SleighCargo?
     private let light: SKSpriteNode
     private let wake: SleighWake
     var plume: SKNode { wake.root }
@@ -124,7 +125,6 @@ final class Sleigh {
     private let ghost: Bool
     private var heading = 0.0
     private var lastTick = -1
-    private var reins: [SKSpriteNode] = []
     private var side: Double = 1
 
     init(_ sky: SKNode, index: Int, decoration: Int) {
@@ -141,9 +141,11 @@ final class Sleigh {
         node.addChild(turn)
         light = turn.halo(radius: ghost ? 76 : 106, color: tint, at: Vec2(x: -21, y: -3), z: -1)
         light.alpha = 0.64
-        lead = turn.art(ghost ? "frostDeer" : "deer", ghost ? 51 : 61, at: Vec2(x: 73, y: 0), z: 1)
-        companion = ghost ? nil : turn.art("deer", 58, at: Vec2(x: 65, y: -18), z: 1.1)
-        shell = turn.art(ghost ? "past" : "sleigh", ghost ? 87 : 107, z: 2)
+        team = SleighTeam(ghost: ghost)
+        if !ghost { team.root.zPosition = -35 }
+        turn.addChild(team.root)
+        shell = turn.art(ghost ? "past" : "sleighEmpty", ghost ? 87 : 107, z: 2)
+        cargo = ghost ? nil : SleighCargo(on: shell)
         rim = turn.ring(ghost ? 19 : 34, ghost ? 0x174864 : 0xffedbc, 3.6, z: 4)
         if ghost {
             let hands = CGMutablePath()
@@ -159,23 +161,17 @@ final class Sleigh {
         }
         wake = SleighWake(ghost: ghost, decoration: decoration)
         sky.addChild(wake.root)
-        for _ in 0..<(ghost ? 1 : 2) {
-            let rein = SKSpriteNode(color: UIColor(winter: ghost ? 0xdafaff : 0x662015),
-                                    size: CGSize(width: 44, height: 4.6))
-            rein.zPosition = 0.4
-            let thread = SKSpriteNode(color: UIColor(winter: ghost ? 0x99ccf2 : 0xffdc79),
-                                      size: CGSize(width: 44, height: 2.4))
-            thread.position.y = 0.7
-            rein.addChild(thread)
-            reins.append(rein)
-            turn.addChild(rein)
-        }
         future.strokeColor = UIColor(winter: 0xffe1af)
         future.lineWidth = 6
         future.lineCap = .round
         future.zPosition = 44
         sky.addChild(future)
         future.isHidden = true
+    }
+
+    func giftOrigin(in effects: SKNode) -> Vec2 {
+        let point = cargo?.mouth(in: effects) ?? node.convert(.zero, to: effects)
+        return Vec2(x: point.x, y: point.y)
     }
 
     func update(at position: Vec2, tick: Int, index: Int, world: FlightWorld, clock: Double, reduced: Bool) {
@@ -203,29 +199,21 @@ final class Sleigh {
         // Hysteresis keeps a nearly vertical flight from flipping every frame.
         if abs(cos(heading)) > 0.16 { side = cos(heading) > 0 ? 1 : -1 }
         turn.yScale = side * (1 - 0.09 * abs(bank))
-        let gait = reduced ? 0 : (world.hasStarted ? Double(tick) / 60 : clock) * 14 + Double(index) * 1.7
+        // Drive the stride by distance so a lighter load or a star also speeds
+        // up the gallop. Holding still and rewinding preserve the frame.
+        let phase = ghost ? Double(tick) * 14 / 60 : world.distance * 14 / world.city.speed
+        let gait = reduced ? 0 : (world.hasStarted ? phase : clock * 2.2) + Double(index) * 1.7
         let bob = reduced ? 0 : sin(gait) * (0.6 + speed * 3.4)
         // Preserve the side profile of the toys even on north/south legs.
         // The hitch follows the complete heading, the body pitches only partly.
         let climb = asin(min(1, max(-1, sin(heading))))
         let pitch = (side > 0 ? climb * 0.38 : .pi - climb * 0.38) - heading
         let bodyAngle = side * atan2(sin(pitch), cos(pitch))
-        let offset = -bank * side * 8
         shadow.position = CGPoint(x: 8 + cos(heading) * 12, y: -23 - bob * 0.5)
         shadow.zRotation = heading
-        lead.position = CGPoint(x: (ghost ? 70 : 87) + 3 * speed * cos(gait), y: (ghost ? 0 : 20) + bob + offset)
-        lead.zRotation = bodyAngle * 0.81 + (reduced ? 0 : 0.13 * sin(gait - 0.6) + side * bank * 0.3)
-        companion?.position = CGPoint(x: 80 - 3 * speed * cos(gait), y: -20 - bob + offset)
-        companion?.zRotation = bodyAngle * 0.81 + (reduced ? 0 : -0.12 * sin(gait - 0.3) + side * bank * 0.3)
-        for (i, rein) in reins.enumerated() {
-            let anchor = Vec2(x: 23, y: ghost ? 0 : (i == 0 ? 9 : -9))
-            let p = i == 0 ? lead.position : (companion?.position ?? .zero)
-            let end = Vec2(x: p.x - 5, y: p.y)
-            let axis = end - anchor
-            rein.position = anchor.lerp(end, 0.5).cg
-            rein.zRotation = atan2(axis.y, axis.x)
-            rein.xScale = axis.length / 44
-        }
+        team.pose(phase: gait, motion: speed, pitch: bodyAngle, bend: side * bank, reduced: reduced)
+        cargo?.update(delivered: world.delivered.count, total: world.city.houses.count,
+                      animated: !reduced && steps > 0 && steps <= 8)
         node.alpha = ghost && !world.dangerousEchoes.contains(index - 1) ? 0.52 : 1
         if !ghost {
             light.alpha = world.boostRemaining > 0 ? 1 : 0.42 + speed * 0.30
