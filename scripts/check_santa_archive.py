@@ -22,7 +22,7 @@ def check_distribution_entitlements(binary, bundle):
 
 
 file=Path(sys.argv[1])
-expected_build = sys.argv[2] if len(sys.argv)>2 else "38"
+expected_build = sys.argv[2] if len(sys.argv)>2 else "39"
 with zipfile.ZipFile(file) as archive:
     assert archive.testzip() is None
     names=set(archive.namelist())
@@ -68,6 +68,15 @@ with zipfile.ZipFile(file) as archive:
                 assert int.from_bytes(header[offset:offset+4], "big") == 19 * cell, filename
                 assert int.from_bytes(header[offset+4:offset+8], "big") == rows * cell, filename
             assert b"-teamCamera" not in binary
+        if int(expected_build) >= 39:
+            side = 96 if base == watch else 192
+            for name in ("milk.png", "gingerbread.png"):
+                with archive.open(base + name) as sprite:
+                    header = sprite.read(64)
+                at = header.index(b"IHDR") + 4
+                assert header[at:at+8] == side.to_bytes(4, "big") * 2, base + name
+            assert b"-treatsDemo" not in binary
+            print(bundle, "milk and gingerbread sprites verified", side)
         if int(expected_build) >= 37:
             root = Path(__file__).resolve().parents[1]
             if base == ios:

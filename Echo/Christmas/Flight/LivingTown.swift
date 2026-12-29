@@ -112,10 +112,17 @@ struct TownLayout {
         self.crossing = principal
         let spans = decks + [principal].compactMap { $0 }
         let landmarks = [center] + city.landmarks.dropFirst().map(\.position) + Self.otherSites(n)
+        // The collision point is high on a tower. Leave the plaza below
+        // it free of trees, houses and lanterns, all the way to the steps.
+        let plazas = city.landmarks.enumerated().compactMap { index, tower -> Vec2? in
+            if index == 0 && principal != nil && n != 29 { return nil }
+            return tower.position - Vec2(x: 0, y: 105)
+        }
         func clear(_ p: Vec2, near r: Double) -> Bool {
             if p.distance(to: city.arrival) < 76 + r { return false }
             if let star = city.starPosition, p.distance(to: star) < 59 + r { return false }
             if landmarks.contains(where: { $0.distance(to: p) < 98 + r }) { return false }
+            if plazas.contains(where: { abs($0.x - p.x) < 98 + r && abs($0.y - p.y) < 54 + r }) { return false }
             for lane in spans {
                 for (a, b) in zip(lane.points, lane.points.dropFirst())
                     where p.distance(toSegmentFrom: a, to: b) < lane.width * 0.55 + r { return false }

@@ -88,7 +88,8 @@ final class WatchRun {
             case .delivery: WatchStore.shared.haptic(.click)
             case .copy: WatchStore.shared.haptic(.directionDown)
             case .roof: WatchStore.shared.haptic(.click)
-            case .star: WatchStore.shared.haptic(.directionUp)
+            case .star, .pickup: WatchStore.shared.haptic(.directionUp)
+            case .used: WatchStore.shared.haptic(.success)
             case .crash:
                 release()
                 WatchStore.shared.haptic(.retry)

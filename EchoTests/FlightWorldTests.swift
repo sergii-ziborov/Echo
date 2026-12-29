@@ -344,4 +344,77 @@ extension FlightWorldTests {
         XCTAssertNil(world.star)
         XCTAssertFalse(run(world, 60, right).contains(.star))
     }
+
+    private func treatCity() -> City {
+        City(2, "tll", "Test", "Тест", "", "", echoes: 0, every: 270,
+             start: (200, 200), houses: [(800, 200), (850, 800), (150, 800), (200, 1350)],
+             towers: [], airways: [], star: nil)
+    }
+
+    func testMilkCoversOverlappingHazardsOnceAndRewindsWithTheRoute() throws {
+        var city = treatCity()
+        let jet = Airway(.jet, at: 30, right: true, from: 200, to: 200)
+        city.airways = [jet, jet, Airway(.jet, at: 160, right: true, from: 200, to: 200)]
+        let w = FlightWorld(city: city)
+        let target = city.houses[0].position
+        let events = run(w, 180, target)
+        XCTAssertEqual(events.filter { $0 == .pickup(.milk) }.count, 1)
+        XCTAssertEqual(events.filter { $0 == .used(.milk) }.count, 1)
+        XCTAssertTrue(w.protected)
+        XCTAssertEqual(w.phase, .playing)
+        XCTAssertEqual(w.treats.milk, .spent)
+        XCTAssertTrue(run(w, 160, target).contains(.crash))
+        XCTAssertEqual(w.cause, .aircraft)
+        XCTAssertTrue(w.rewind())
+        XCTAssertEqual(w.treats.milk, .held)
+        XCTAssertTrue(run(w, 80, target).contains(.used(.milk)))
+        #if DEBUG
+        let replay = try XCTUnwrap(w.replay.playback())
+        XCTAssertEqual(w.treats, replay.treats)
+        XCTAssertEqual(w.path, replay.path)
+        #endif
+    }
+
+    func testGingerbreadOnlyRescuesAnAimedNearMissOnce() throws {
+        let city = treatCity()
+        let w = FlightWorld(city: city)
+        let spot = try XCTUnwrap(w.treatSpots.first { $0.kind == .gingerbread })
+        run(w, 150, city.houses[0].position)
+        run(w, 150, city.houses[1].position)
+        XCTAssertTrue(run(w, 100, spot.position).contains(.pickup(.gingerbread)))
+        let offTarget = city.houses[2].position + Vec2(x: 0, y: 90)
+        let events = run(w, 112, offTarget)
+        XCTAssertEqual(events.filter { $0 == .used(.gingerbread) }.count, 1)
+        XCTAssertEqual(events.filter { $0 == .delivery(2) }.count, 1)
+        XCTAssertGreaterThan(w.player.distance(to: city.houses[2].position), 64)
+        XCTAssertEqual(w.treats.gingerbread, .spent)
+        run(w, 160, city.houses[3].position + Vec2(x: 90, y: 0))
+        XCTAssertEqual(w.delivered, [0, 1, 2])
+        XCTAssertEqual(w.phase, .playing)
+    }
+
+    func testTreatsAreReachableAndKeepAllAccurateRoutesIntact() throws {
+        for city in City.all.flatMap({ [$0, $0.wrist] }) {
+            let w = FlightWorld(city: city)
+            XCTAssertEqual(w.treatSpots.count, city.number == 1 ? 1 : 2, city.id)
+            for spot in w.treatSpots {
+                XCTAssertTrue(City.movementBounds.contains(spot.position))
+                XCTAssertTrue(city.houses.allSatisfy { spot.position.distance(to: $0.position) > 132 })
+                XCTAssertTrue(city.landmarks.allSatisfy { spot.position.distance(to: $0.position) > $0.radius + 85 })
+            }
+            for house in city.houses {
+                while w.phase == .playing && w.player.distance(to: house.position) > 18 && w.tickIndex < 2000 {
+                    w.step(dt: dt, target: house.position)
+                }
+            }
+            XCTAssertEqual(w.phase, .won, city.id)
+            XCTAssertEqual(w.treats.gingerbread, .held, city.id)
+            XCTAssertEqual(w.treats.milk, city.number == 1 ? .available : .held, city.id)
+            if !city.miniature {
+                let frame = WristFrame(world: w, paused: false, run: 10, sequence: 7)
+                XCTAssertEqual(try XCTUnwrap(WristFrame(data: frame.data)).treats, w.treats)
+                XCTAssertLessThan(frame.data.count, 128)
+            }
+        }
+    }
 }

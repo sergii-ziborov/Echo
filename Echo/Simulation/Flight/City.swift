@@ -6,7 +6,7 @@ struct City: Identifiable, Equatable, Sendable {
     static let bounds = AABB(x: 0, y: 0, width: 1_000, height: 1_500)
     static let movementBounds = bounds.expanded(-52)
     static let catalogRevision = 3
-    static let rulesVersion = 2
+    static let rulesVersion = 3
 
     let number: Int
     let id: String
@@ -103,4 +103,48 @@ struct Landmark: Identifiable, Equatable, Sendable {
     let name: String
     let position: Vec2
     let radius: Double
+}
+
+enum FlightTreat: String, CaseIterable, Sendable {
+    case milk, gingerbread
+}
+
+struct TreatSpot: Equatable, Sendable {
+    let kind: FlightTreat
+    let position: Vec2
+    let after: Int
+}
+
+extension City {
+    /// Place treats along the existing route, outside the houses, clock,
+    /// spires and star. The phone and watch use the same route recipe.
+    var treatSpots: [TreatSpot] {
+        guard houses.count >= 4 else { return [] }
+        var spots = [TreatSpot]()
+        func place(_ kind: FlightTreat, from first: Int) {
+            for leg in first..<houses.count {
+                let start = leg == 0 ? arrival : houses[leg - 1].position
+                let end = houses[leg].position
+                let dir = (end - start).normalized()
+                let normal = Vec2(x: -dir.y, y: dir.x)
+                for t in [0.5, 0.38, 0.62, 0.27, 0.73] {
+                    for offset in [16.0, -16, 0, 35, -35] {
+                        let point = start.lerp(end, t) + normal * offset
+                        guard Self.movementBounds.contains(point),
+                              point.distance(to: arrival) > 130,
+                              houses.allSatisfy({ point.distance(to: $0.position) > 132 }),
+                              landmarks.allSatisfy({ point.distance(to: $0.position) > $0.radius + 85 }),
+                              starPosition.map({ point.distance(to: $0) > 126 }) ?? true,
+                              spots.allSatisfy({ point.distance(to: $0.position) > 165 }) else { continue }
+                        spots.append(TreatSpot(kind: kind, position: point, after: max(0, leg - 1)))
+                        return
+                    }
+                }
+            }
+        }
+        // Leave the introductory encounter and rewind lesson in Rovaniemi intact.
+        if number > 1 { place(.milk, from: 0) }
+        place(.gingerbread, from: number == 1 ? 1 : max(2, houses.count / 3))
+        return spots
+    }
 }

@@ -10,6 +10,7 @@ final class WatchArenaScene: SKScene {
     private let team = SleighTeam()
     private let houseCount: Int
     private let launch: WristMotion
+    private let echoLaunch: WristMotion
     private var motion: WristMotion
     private var idle = 0.0
     private var trails: [WristTrail] = []
@@ -18,6 +19,7 @@ final class WatchArenaScene: SKScene {
     private var echoes = [(node: SKNode, team: SleighTeam, motion: WristMotion)]()
     private var planes = [(plane: SKSpriteNode, heli: SKSpriteNode, jet: SKSpriteNode, seaplane: SKSpriteNode, warning: SKLabelNode)]()
     private let star = SKLabelNode(text: "★")
+    private var treats = [(spot: TreatSpot, item: SKSpriteNode)]()
     private let reduced = WKAccessibilityIsReduceMotionEnabled()
     private var previous: WristFrame?
     private let cityNumber: Int
@@ -30,7 +32,9 @@ final class WatchArenaScene: SKScene {
         cityNumber = city.number
         houseCount = city.houses.count
         let departure = (city.houses.first?.position ?? city.arrival) - city.arrival
-        launch = WristMotion(start: city.arrival, heading: atan2(departure.y, departure.x))
+        let heading = atan2(departure.y, departure.x)
+        launch = WristMotion(start: city.arrival, heading: heading, scale: WristMotion.teamScale)
+        echoLaunch = WristMotion(start: city.arrival, heading: heading, scale: WristMotion.echoScale)
         motion = launch
         echoDelay = city.echoTicks
         aircraftCount = city.airways.count
@@ -42,6 +46,14 @@ final class WatchArenaScene: SKScene {
         addChild(town.root)
         layoutTown()
         buildActors()
+        for spot in city.treatSpots {
+            let item = WatchTownArt.sprite(spot.kind.rawValue, width: 117)
+            item.position = WatchTownArt.point(spot.position)
+            item.zPosition = 6
+            item.isHidden = true
+            town.root.addChild(item)
+            treats.append((spot, item))
+        }
     }
 
     @available(*, unavailable)
@@ -72,17 +84,17 @@ final class WatchArenaScene: SKScene {
         for _ in 0..<echoCount {
             let echo = SKNode()
             let ghost = SleighTeam(ghost: true)
-            ghost.root.setScale(1.45)
+            ghost.root.setScale(WristMotion.echoScale)
             echo.addChild(ghost.root)
             echo.zPosition = 9
             echo.isHidden = true
-            let ring = SKShapeNode(circleOfRadius: 61)
+            let ring = SKShapeNode(circleOfRadius: 32)
             ring.strokeColor = .white
             ring.lineWidth = 7
             ring.zPosition = 3
             echo.addChild(ring)
             trails.append(WristTrail(map: town.root, silver: true))
-            echoes.append((echo, ghost, launch))
+            echoes.append((echo, ghost, echoLaunch))
             town.root.addChild(echo)
         }
         for _ in 0..<aircraftCount {
@@ -129,41 +141,51 @@ final class WatchArenaScene: SKScene {
         if newRun {
             idle = 0
             motion = launch
-            for i in echoes.indices { echoes[i].motion = launch }
+            for i in echoes.indices { echoes[i].motion = echoLaunch }
         }
         if reset {
-            sleigh.removeAction(forKey: "crash")
-            sleigh.zRotation = 0
+            team.shell.removeAction(forKey: "crash")
+            team.shell.zRotation = 0
         }
         sleigh.isPaused = frame.phase == .paused
         if waiting { idle += min(dt, 0.06) * 2.2 }
         if previous?.delivered != frame.delivered { town.illuminate(frame) }
-        if !reduced {
-            trails[0].update(frame.player, tick: frame.tick, reset: reset)
-        }
         motion.follow(frame.player, at: frame.tick)
+        if !reduced {
+            let seat = frame.player + motion.rig.seatOffset
+            trails[0].update(seat, tick: frame.tick, reset: reset)
+        }
         sleigh.position = WatchTownArt.point(frame.player)
         team.pose(motion.rig, idle: idle, reduced: reduced)
         team.cargo?.update(delivered: frame.delivered.nonzeroBitCount, total: houseCount,
                            animated: !reset && !reduced)
-        halo.isHidden = !frame.boosted && !frame.shielded
+        let milk = frame.treats.milk == .held
+        halo.isHidden = !frame.boosted && !frame.shielded && !milk
+        halo.strokeColor = milk ? SKColor(red: 0.55, green: 0.96, blue: 1, alpha: 1)
+                                : SKColor(red: 1, green: 0.8, blue: 0.35, alpha: 1)
+        for (spot, item) in treats {
+            item.isHidden = frame.delivered.nonzeroBitCount < spot.after || frame.treats[spot.kind] != .available
+            if !reduced && !item.isHidden { item.zRotation = 0.12 * cos(Double(frame.tick) * 0.055 + idle) }
+        }
         star.isHidden = frame.star == nil
         if let position = frame.star { star.position = WatchTownArt.point(position) }
         for id in echoes.indices {
             let echo = echoes[id].node
             echo.isHidden = !frame.echoes.indices.contains(id)
-            if !reduced {
-                trails[id + 1].update(echo.isHidden ? nil : frame.echoes[id], tick: frame.tick, reset: reset)
-            }
             if echo.isHidden {
-                if reset { echoes[id].motion = launch }
+                if !reduced { trails[id + 1].update(nil, tick: frame.tick, reset: reset) }
+                if reset { echoes[id].motion = echoLaunch }
                 continue
             }
-            echo.alpha = frame.dangerous & (1 << id) != 0 ? 1 : 0.44
+            echo.alpha = frame.dangerous & (1 << id) != 0 ? 1 : 0.42
             echo.position = WatchTownArt.point(frame.echoes[id])
             let age = max(0, frame.tick - (id + 1) * echoDelay)
             echoes[id].motion.follow(frame.echoes[id], at: age)
             echoes[id].team.pose(echoes[id].motion.rig, idle: idle, reduced: reduced)
+            if !reduced {
+                let seat = frame.echoes[id] + echoes[id].motion.rig.seatOffset
+                trails[id + 1].update(seat, tick: frame.tick, reset: reset)
+            }
         }
         for (id, pair) in planes.enumerated() {
             pair.plane.isHidden = true
@@ -185,7 +207,7 @@ final class WatchArenaScene: SKScene {
             }
         }
         if !reduced, !newRun, previous?.phase == .flying, frame.phase == .crashed {
-            sleigh.run(.sequence([.rotate(byAngle: 0.35, duration: 0.09), .rotate(toAngle: 0, duration: 0.24)]),
+            team.shell.run(.sequence([.rotate(byAngle: 0.35, duration: 0.09), .rotate(toAngle: 0, duration: 0.24)]),
                        withKey: "crash")
         }
         previous = frame
@@ -197,18 +219,21 @@ final class WatchArenaScene: SKScene {
 /// 60 Hz. Keep enough pose history for the world's three-second rewind and
 /// its fallback search, without retaining the entire flight on the watch.
 private struct WristMotion {
-    static let teamScale = 1.53
+    static let teamScale = FlightHarness.watchScale
+    static let echoScale = teamScale * FlightHarness.echoScale
     static let maxGap = 36  // 0.6 s, the remote disconnect interval
     private var history = [(tick: Int, rig: FlightHarness)?](repeating: nil, count: 362)
     private var tick = 0
     private var position: Vec2
     private let heading: Double
+    private let scale: Double
     private(set) var rig: FlightHarness
 
-    init(start: Vec2, heading: Double) {
+    init(start: Vec2, heading: Double, scale: Double) {
+        self.scale = scale
         self.heading = heading
         position = start
-        rig = FlightHarness(departure: heading)
+        rig = FlightHarness(departure: heading, origin: start, scale: scale)
     }
 
     mutating func follow(_ point: Vec2, at next: Int) {
@@ -221,12 +246,12 @@ private struct WristMotion {
             // synthesize a long flight or turn toward a discarded future.
             let delta = point - position
             let angle = gap > 0 && delta.length > 0.3 ? atan2(delta.y, delta.x) : heading
-            self = WristMotion(start: point, heading: heading)
-            rig = FlightHarness(departure: angle)
+            self = WristMotion(start: point, heading: heading, scale: scale)
+            rig = FlightHarness(departure: angle, origin: point, scale: scale)
         } else {
             let step = (point - position) / Double(gap)
             for t in (tick + 1)...next {
-                rig.advance(by: step, near: position + step * Double(t - tick), scale: Self.teamScale)
+                rig.advance(by: step, near: position + step * Double(t - tick))
                 history[t % history.count] = (t, rig)
             }
         }

@@ -95,10 +95,12 @@ struct FlightSegment {
 
 struct FlightContact {
     enum Kind: Equatable {
-        case house(Int), hazard(FlightCrash), star
+        case house(Int), hazard(FlightCrash), star, pickup(FlightTreat), rescue(Int)
         var priority: Int {
             switch self {
             case .house(let id): id
+            case .pickup: 61
+            case .rescue: 62
             case .hazard: 64
             case .star: 65
             }

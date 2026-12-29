@@ -82,6 +82,7 @@ struct WristFrame: Equatable, Sendable {
     var boostTicks: UInt16
     var boosted: Bool { boostTicks > 0 }
     var shielded: Bool
+    var treats: TreatPouch
     var dangerous: UInt8
     var star: Vec2?
     var echoes: [Vec2]
@@ -115,6 +116,7 @@ struct WristFrame: Equatable, Sendable {
         rewinds = UInt32(clamping: world.rewinds)
         boostTicks = UInt16(clamping: Int((world.boostRemaining * 60).rounded()))
         shielded = world.protected
+        treats = world.treats
         dangerous = world.dangerousEchoes.reduce(UInt8.zero) { $0 | (1 << $1) }
         star = world.star
         echoes = world.echoes
@@ -143,7 +145,8 @@ struct WristFrame: Equatable, Sendable {
         writer.u64(delivered)
         writer.u32(rewinds)
         writer.u16(boostTicks)
-        writer.u8((canRewind ? 1 : 0) | (shielded ? 2 : 0) | (star != nil ? 4 : 0))
+        let flags: UInt8 = (canRewind ? 1 : 0) | (shielded ? 2 : 0) | (star != nil ? 4 : 0)
+        writer.u8(flags | (treats.milk.rawValue << 3) | (treats.gingerbread.rawValue << 5))
         writer.u8(dangerous)
         if let star { writer.point(star) }
         writer.count(echoes.count)
@@ -181,7 +184,10 @@ struct WristFrame: Equatable, Sendable {
             rewinds = try reader.u32()
             boostTicks = try reader.u16()
             let flags = try reader.u8()
-            guard flags < 8, boostTicks <= 180 else { return nil }
+            guard flags < 128, boostTicks <= 180,
+                  let milk = TreatPouch.Status(rawValue: (flags >> 3) & 3),
+                  let gingerbread = TreatPouch.Status(rawValue: (flags >> 5) & 3) else { return nil }
+            treats = TreatPouch(milk: milk, gingerbread: gingerbread)
             canRewind = flags & 1 != 0
             shielded = flags & 2 != 0
             dangerous = try reader.u8()

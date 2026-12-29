@@ -41,7 +41,14 @@ final class SantaHarnessTests: XCTestCase {
         }
         var rig = reference[0]
         for tick in [1, 7, 39, 48, 48, 119, 120, 62, 0, 43] {
-            rig.follow(path, through: tick)
+            let start = tick < rig.tick ? 0 : rig.tick
+            var samples = 0
+            rig.follow(path, through: tick) { index, seat in
+                samples += 1
+                XCTAssertEqual(index, start + samples)
+                XCTAssertEqual(seat, reference[index].seat)
+            }
+            XCTAssertEqual(samples, tick - start)
             assertSamePose(rig, reference[tick])
         }
         // Branch during a turn. Even hidden inertia must rewind with the player.
@@ -55,20 +62,42 @@ final class SantaHarnessTests: XCTestCase {
         assertSamePose(rig, expected)
     }
 
+    func testEchoTrailRewindsToTheScaledSeatOnBothDevices() {
+        let path = (0...120).map { t in
+            City.bounds.center + step(Double(t) / 38, length: 155)
+        }
+        for size in [1.0, FlightHarness.watchScale] {
+            let scale = size * FlightHarness.echoScale
+            var echo = FlightHarness(departure: .pi / 2, origin: path[0], scale: scale)
+            var offsets = [echo.seatOffset]
+            echo.follow(path, through: 120) { _, offset in offsets.append(offset) }
+            XCTAssertEqual(offsets.count, path.count)
+            let original = echo
+            echo.follow(path, through: 54)
+            XCTAssertEqual(echo.seatOffset, echo.seat * scale)
+            XCTAssertEqual(echo.seatOffset, offsets[54])
+            echo.follow(path, through: 120) { tick, offset in
+                XCTAssertEqual(offset, offsets[tick])
+            }
+            assertSamePose(echo, original)
+        }
+    }
+
     func testLeaderEntersCornerBeforeEachPairAndTheDriver() {
         for sign in [-1.0, 1.0] {
             var rig = FlightHarness(departure: 0)
             for _ in 0..<30 { rig.advance(by: step(0)) }
             for _ in 0..<10 { rig.advance(by: step(sign * .pi / 2)) }
-            let angles = ([rig.heading] + rig.bearings).map { $0 * sign }
-            XCTAssertEqual(angles.count, 6)
-            for (trailing, leading) in zip(angles, angles.dropFirst()) {
-                XCTAssertGreaterThan(leading, trailing + 0.02)
-            }
-            XCTAssertGreaterThan(angles[5] - angles[0], 0.35)
+            XCTAssertGreaterThan(rig.heading * sign, rig.bearings[4] * sign + 0.45)
+            XCTAssertGreaterThan(rig.bearings[4] * sign, rig.bearings[3] * sign + 0.3)
+            XCTAssertEqual(rig.hullCourse, 0, accuracy: 0.04)
+            for _ in 0..<10 { rig.advance(by: step(sign * .pi / 2)) }
             XCTAssertGreaterThan(rig.bank * sign, 0.25)
-            for _ in 0..<65 { rig.advance(by: step(sign * .pi / 2)) }
+            XCTAssertGreaterThan(rig.bearings[3] * sign, rig.bearings[2] * sign)
+            XCTAssertGreaterThan(rig.bearings[2] * sign, rig.hullCourse * sign)
+            for _ in 0..<190 { rig.advance(by: step(sign * .pi / 2)) }
             XCTAssertEqual(rig.heading, sign * .pi / 2, accuracy: 0.01)
+            XCTAssertEqual(rig.hullCourse, sign * .pi / 2, accuracy: 0.01)
             XCTAssertEqual(rig.bank, 0, accuracy: 0.02)
         }
     }
@@ -80,14 +109,14 @@ final class SantaHarnessTests: XCTestCase {
             let before = rig.runners(phase: rig.phase, reduced: false)
             rig.advance(by: Vec2(x: -4.33, y: tick.isMultiple(of: 2) ? -0.04 : 0.04))
             let after = rig.runners(phase: rig.phase, reduced: false)
-            let lead = rig.bearings[4] - previous.bearings[4]
-            if tick < 28 { XCTAssertGreaterThan(lead, 0) }
-            XCTAssertLessThan(abs(lead), 0.11)
-            XCTAssertLessThan(abs(rig.heading - previous.heading), 0.11)
+            let turn = rig.heading - previous.heading
+            if tick < 15 { XCTAssertGreaterThan(turn, 0) }
+            XCTAssertLessThan(abs(turn), 0.201)
+            XCTAssertLessThan(rig.seat.distance(to: previous.seat), 20)
             XCTAssertLessThan(abs(rig.hullCourse - previous.hullCourse), 0.16)
             for (a, b) in zip(before, after) {
-                XCTAssertLessThan(abs(a.heading - b.heading), 0.18)
-                XCTAssertLessThan(a.center.distance(to: b.center), 30)
+                XCTAssertLessThan(abs(a.heading - b.heading), 0.21)
+                XCTAssertLessThan(a.center.distance(to: b.center), 20)
             }
         }
         XCTAssertEqual(rig.heading, .pi, accuracy: 0.01)
@@ -100,25 +129,33 @@ final class SantaHarnessTests: XCTestCase {
         for _ in 0..<30 { rig.advance(by: step(0)) }
         XCTAssertEqual(rig.lean, 0, accuracy: 0.01)
         for _ in 0..<20 { rig.advance(by: step(.pi)) }
-        XCTAssertGreaterThan(rig.hullCourse + rig.bank * 0.14, .pi / 2)
+        XCTAssertGreaterThan(rig.heading, .pi * 0.95)
+        XCTAssertGreaterThan(rig.bank, 0.4)
+        XCTAssertLessThan(abs(rig.hullCourse), .pi / 2)
+        let stoppedSeat = rig.seat
         for _ in 0..<4 { rig.advance(by: .zero) }
         XCTAssertLessThan(rig.lean, -0.4)
         for _ in 0..<60 { rig.advance(by: .zero) }
+        XCTAssertEqual(rig.seat, stoppedSeat)
+        for _ in 0..<200 { rig.advance(by: step(.pi)) }
         XCTAssertEqual(rig.hullCourse, .pi, accuracy: 0.015)
         XCTAssertEqual(rig.lean, 0, accuracy: 0.01)
     }
 
-    func testLeaderRoundsTheEdgeOnBothScreenScales() {
-        for scale in [1.0, 1.53] {
-            for heading in [0.0, Double.pi, Double.pi / 2, -Double.pi / 2] {
-                var rig = FlightHarness(departure: heading)
-                let delta = step(heading, length: 4.3)
-                let horizontal = abs(cos(heading)) > 0.5
-                for tick in 0...(horizontal ? 103 : 162) {
-                    let seat = City.bounds.center + delta * Double(tick)
-                    rig.advance(by: delta, near: seat, scale: scale)
-                    let lead = rig.runners(phase: rig.phase, reduced: false)[FlightHarness.leader]
-                    XCTAssertTrue(City.bounds.contains(seat + lead.center * scale))
+    func testLeadIsTheTouchAndContactPointOnAllCityStarts() {
+        for city in City.all {
+            let aim = city.houses[0].position - city.arrival
+            for scale in [1.0, FlightHarness.watchScale, FlightHarness.echoScale,
+                          FlightHarness.watchScale * FlightHarness.echoScale] {
+                var rig = FlightHarness(departure: atan2(aim.y, aim.x), origin: city.arrival, scale: scale)
+                XCTAssertTrue(City.bounds.contains(city.arrival + rig.seat * scale), city.id)
+                for deer in rig.runners(phase: 0, reduced: false) {
+                    XCTAssertTrue(City.bounds.contains(city.arrival + deer.center * scale), city.id)
+                }
+                for tick in 0..<75 {
+                    rig.advance(by: step(Double(tick) * 0.095))
+                    let deer = rig.runners(phase: rig.phase, reduced: tick.isMultiple(of: 2))
+                    XCTAssertEqual(deer[FlightHarness.leader].center, .zero)
                 }
             }
         }
@@ -144,10 +181,10 @@ final class SantaHarnessTests: XCTestCase {
             rig.advance(by: step(heading, length: tick % 120 < 38 ? 0 : 5.7))
             let deer = rig.runners(phase: rig.phase, reduced: false)
             XCTAssertEqual(deer.count, 9)
-            var last = Vec2.zero
+            var last = rig.seat
             for row in 0..<4 {
                 let a = deer[row * 2].center, b = deer[row * 2 + 1].center
-                let forward = step(rig.bearings[row], length: 1)
+                let forward = step((rig.bearings[row] + rig.bearings[row + 1]) / 2, length: 1)
                 let span = a - b
                 // Signed width catches a bridle that flips when facing west.
                 XCTAssertGreaterThan(forward.x * span.y - forward.y * span.x, 30)

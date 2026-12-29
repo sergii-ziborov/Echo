@@ -10,6 +10,7 @@ enum FlightCrash: Equatable, Sendable {
 
 enum FlightEvent: Equatable, Sendable {
     case delivery(Int), copy, roof(Vec2), star, crash, won
+    case pickup(FlightTreat), used(FlightTreat)
 }
 
 /// Deterministic 60 Hz simulation. There is no presentation, I/O or wall clock
@@ -22,6 +23,7 @@ final class FlightWorld {
     private static let gainPerGift = 0.003
 
     let city: City
+    let treatSpots: [TreatSpot]
     let relaxed: Bool
     let endless: Bool
     private(set) var phase: FlightPhase = .playing
@@ -51,6 +53,7 @@ final class FlightWorld {
     var distance: Double { state.distance }
     var delivered: Set<Int> { state.delivered }
     var dangerousEchoes: Set<Int> { state.dangerous }
+    var treats: TreatPouch { state.treats }
     var protected: Bool { tickIndex < state.protectedUntil }
     var eaveHits: [Int: Int] { state.eaveHits }
     var lastTumbleTick: Int? { state.tumbleTick }
@@ -81,6 +84,7 @@ final class FlightWorld {
 
     init(city: City, relaxed: Bool = false, endless: Bool = false) {
         self.city = city
+        treatSpots = city.treatSpots
         self.endless = endless
         self.relaxed = relaxed && !endless
         let ready = FlightSnapshot(player: city.arrival)
@@ -145,7 +149,7 @@ final class FlightWorld {
         let segments = FlightSegment.path(from: origin, by: movement, around: city.landmarks)
         updateTraffic()
         if oldEchoes.count < echoes.count { events.append(.copy) }
-        let hits = contacts(on: segments, from: oldEchoes)
+        let hits = contacts(on: segments, from: oldEchoes, aimingAt: target)
         let endTime = resolve(hits, events: &events)
         for segment in segments where segment.lower <= endTime {
             let end = segment.location(at: endTime)
@@ -180,7 +184,7 @@ final class FlightWorld {
         }
     }
 
-    private func contacts(on segments: [FlightSegment], from old: [Vec2]) -> [FlightContact] {
+    private func contacts(on segments: [FlightSegment], from old: [Vec2], aimingAt target: Vec2?) -> [FlightContact] {
         var hits: [FlightContact] = []
         func check(_ a: Vec2, _ b: Vec2, _ radius: Double, _ kind: FlightContact.Kind) {
             for segment in segments {
@@ -191,6 +195,24 @@ final class FlightWorld {
         }
         for house in city.houses where !state.delivered.contains(house.id) {
             check(house.position, house.position, house.radius, .house(house.id))
+        }
+        for spot in treatSpots where delivered.count >= spot.after && treats[spot.kind] == .available {
+            check(spot.position, spot.position, 59, .pickup(spot.kind))
+        }
+        // A gingerbread man catches one near miss. Wait for the closest
+        // approach so a direct hit never spends it or changes its timing.
+        if treats.gingerbread == .held, let end = segments.last?.end {
+            let miss = city.houses.filter { house in
+                let reach = house.radius + 54
+                // Passing a different roof on the way to a precise target
+                // must not consume a charge or shortcut that delivery.
+                guard !delivered.contains(house.id),
+                      (target ?? player).distance(to: house.position) <= reach else { return false }
+                let gap = player.distance(to: house.position)
+                return gap > house.radius && gap <= reach &&
+                    end.distance(to: house.position) >= gap
+            }.min { player.distance(to: $0.position) < player.distance(to: $1.position) }
+            if let miss { hits.append(FlightContact(time: 0, kind: .rescue(miss.id))) }
         }
         if tickIndex > state.protectedUntil {
             for i in old.indices where state.dangerous.contains(i) {
@@ -209,14 +231,31 @@ final class FlightWorld {
     private func resolve(_ contacts: [FlightContact], events: inout [FlightEvent]) -> Double {
         for contact in contacts {
             switch contact.kind {
-            case .house(let id):
-                if state.delivered.insert(id).inserted { events.append(.delivery(id)) }
+            case .house(let id), .rescue(let id):
+                guard state.delivered.insert(id).inserted else { continue }
+                if case .rescue = contact.kind {
+                    state.treats.gingerbread = .spent
+                    events.append(.used(.gingerbread))
+                }
+                events.append(.delivery(id))
                 if delivered.count == city.houses.count {
                     phase = .won
                     events.append(.won)
                     return contact.time
                 }
+            case .pickup(let kind):
+                state.treats[kind] = .held
+                events.append(.pickup(kind))
             case .hazard(let hazard):
+                // One charge covers the whole crossing, including simultaneous
+                // hazards. Give the lead time to get clear of the other team.
+                if tickIndex <= state.protectedUntil { continue }
+                if treats.milk == .held {
+                    state.treats.milk = .spent
+                    state.protectedUntil = tickIndex + 90
+                    events.append(.used(.milk))
+                    continue
+                }
                 cause = hazard
                 phase = .crashed
                 events.append(.crash)
@@ -276,7 +315,7 @@ final class FlightWorld {
         guard canRewind else { return false }
         state = history.rewind(to: max(0, tickIndex - 180))
         state.velocity = .zero
-        state.protectedUntil = tickIndex > 0 ? tickIndex + 30 : 0
+        state.protectedUntil = max(state.protectedUntil, tickIndex > 0 ? tickIndex + 30 : 0)
         path.removeSubrange((tickIndex + 1)..<path.count)
         history.save(state)
         updateTraffic()

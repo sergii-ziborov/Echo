@@ -66,6 +66,43 @@ final class SantaSleighTests: XCTestCase {
     }
 
     @MainActor
+    func testLeaderStaysAtTheHitPointAndTheSleighFollowsDuringTurns() {
+        let team = SleighTeam()
+        let echo = SleighTeam(ghost: true)
+        XCTAssertEqual(echo.deer.count, 9)
+        XCTAssertLessThan(echo.root.xScale, team.root.xScale)
+        XCTAssertGreaterThan(echo.deer[FlightHarness.leader].alpha, echo.deer[0].alpha)
+        XCTAssertNil(echo.cargo)
+        var echoRig = FlightHarness(departure: 0, scale: FlightHarness.echoScale)
+        var rig = FlightHarness(departure: 0)
+        for t in 0..<105 {
+            let heading = Double(t) * 0.047
+            let motion = Vec2(x: 4 * cos(heading), y: 4 * sin(heading))
+            rig.advance(by: motion)
+            echoRig.advance(by: motion)
+            team.pose(rig, reduced: false)
+            let reduced = t.isMultiple(of: 2)
+            echo.pose(echoRig, reduced: reduced)
+            XCTAssertEqual(team.deer[FlightHarness.leader].position, .zero)
+            XCTAssertEqual(team.shell.position.x, rig.seat.x, accuracy: 0.0001)
+            XCTAssertEqual(team.shell.position.y, rig.seat.y, accuracy: 0.0001)
+            XCTAssertEqual(echo.deer[FlightHarness.leader].position, .zero)
+            let poses = echoRig.runners(phase: reduced ? 0 : echoRig.phase, reduced: reduced)
+            for (animal, runner) in zip(echo.deer, poses) {
+                XCTAssertEqual(animal.position.x, runner.center.x, accuracy: 0.0001)
+                XCTAssertEqual(animal.position.y, runner.center.y, accuracy: 0.0001)
+            }
+            XCTAssertEqual(echo.shell.position.x * echo.root.xScale, echoRig.seatOffset.x, accuracy: 0.0001)
+            XCTAssertEqual(echo.shell.position.y * echo.root.yScale, echoRig.seatOffset.y, accuracy: 0.0001)
+            var arcs = 0
+            echo.traces.path?.applyWithBlock { ptr in
+                if ptr.pointee.type == .addQuadCurveToPoint { arcs += 1 }
+            }
+            XCTAssertEqual(arcs, 10)
+        }
+    }
+
+    @MainActor
     func testVerticalPassDoesNotSwapPairsAndTheSackStaysInTheSeat() throws {
         let team = SleighTeam()
         let cargo = try XCTUnwrap(team.cargo)

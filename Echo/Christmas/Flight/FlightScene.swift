@@ -17,6 +17,7 @@ final class FlightScene: SKScene {
     }
     private var life: SKNode?
     var onEvent: ((FlightEvent)->Void)?
+    var onTakeoff:(()->Void)?
     var onPause:(()->Void)?
     var onRetry:(()->Void)?
     var onRewind:(()->Void)?
@@ -27,6 +28,7 @@ final class FlightScene: SKScene {
     private let countdown=SKShapeNode()
     private let frost=SKNode()
     private let star=SKNode()
+    private var treats = [(spot: TreatSpot, node: SKNode)]()
     private let pointer=SKNode()
     private let spark=SKNode()
     private var sleds=[Sleigh]()
@@ -147,6 +149,25 @@ final class FlightScene: SKScene {
         effects.zPosition=30
         for i in 0...city.echoLimit {sleds.append(Sleigh(map,city:city,index:i,decoration:decoration))}
         for route in city.airways {let model=AirModel(route);traffic.append(model);map.addChild(model.root)}
+        for spot in world.treatSpots {
+            let item = SKNode()
+            item.position = spot.position.cg
+            item.zPosition = 29
+            item.isHidden = true
+            let milk = spot.kind == .milk
+            let tint = milk ? 0x6beafb : 0xffb333
+            _ = item.halo(radius: 88, color: tint, z: -2)
+            let backing = item.halo(radius: 51, color: 0x182239, z: -1)
+            backing.blendMode = .alpha
+            item.art(spot.kind.rawValue, milk ? 88 : 92)
+            for side in [-1.0, 1.0] {
+                let twinkle = SnowLight.point(milk ? 0xd7ffff : 0xffefaa, size: side < 0 ? 19 : 13, flare: true)
+                twinkle.position = CGPoint(x: side * 39, y: -side * 28)
+                item.addChild(twinkle)
+            }
+            map.addChild(item)
+            treats.append((spot, item))
+        }
         if let point=city.starPosition {
             map.addChild(star)
             star.position=point.cg
@@ -268,32 +289,67 @@ final class FlightScene: SKScene {
     }
 
     func handle(_ events:[FlightEvent]) {
+        var assisted = false
         for event in events {
             switch event {
             case .delivery(let i):
                 let house=roofs[i]
-                house.set(true,animated:true)
                 WinterSound.shared.play(.gift)
                 let origin = sleds[0].giftOrigin(in: effects)
+                let dst = house.house.position
+                let distance = origin.distance(to: dst)
+                let flight = reduce ? 0.18 : min(0.44, 0.23 + distance * 0.00056)
+                let arrival = flight * 0.91
+                house.set(true, animated: true, arrival: arrival)
                 let parcel=effects.art("parcel",55,at:origin,z:42)
+                if assisted && !reduce {
+                    let courier = parcel.art("gingerbread", 73, at: Vec2(x: 0, y: 40), z: -0.5)
+                    courier.run(.rotate(byAngle: -0.4, duration: flight))
+                }
+                assisted = false
                 if !reduce {
-                    SnowLight.burst(on: effects, at: house.house.position, tint: 0xffb633, radius: 95, delay: 0.215)
+                    SnowLight.burst(on: effects, at: house.house.position, tint: 0xffb633, radius: 95, delay: arrival)
                     let warmth = parcel.halo(radius: 58, color: 0xffb62a, z: -1)
                     warmth.alpha=0.68
                 }
                 let p=CGMutablePath()
                 p.move(to:origin.cg)
-                let dst = house.house.position
+                // Throw to the outside of the reins so the parcel stays
+                // visible when sleigh and chimney line up vertically.
+                let side = dst.x < origin.x ? 1.0 : -1.0
+                let lift = min(122, 64 + distance * 0.2)
                 let control = reduce ? origin.lerp(dst, 0.5) :
-                    Vec2(x: origin.x + (dst.x < origin.x ? 31 : -31), y: max(origin.y, dst.y) + 108)
-                p.addQuadCurve(to:dst.cg,control:control.cg)
-                parcel.run(.sequence([.group([.follow(p,asOffset:false,orientToPath:false,duration:0.24),
-                                                 .rotate(byAngle:reduce ? 0 : -0.76,duration:0.24),
-                                                 .sequence([.scale(to:1.15,duration:0.09),.scale(to:0.3,duration:0.15)])]),.removeFromParent()]))
+                    Vec2(x: origin.x + side * lift * 0.82, y: max(origin.y, dst.y) + lift)
+                p.addQuadCurve(to: dst.cg, control: control.cg)
+                let toss = SKAction.group([
+                    .follow(p, asOffset: false, orientToPath: false, duration: flight),
+                    .rotate(byAngle: reduce ? 0 : side * 0.76, duration: flight),
+                    .sequence([.scale(to: reduce ? 1 : 1.18, duration: flight * 0.36),
+                               .scale(to: 0.3, duration: flight * 0.64)])
+                ])
+                parcel.run(.sequence([toss, .removeFromParent()]))
                 if world.delivered.count==roofs.count-1 && world.city.number<30 {
                     SKTexture(imageNamed:String(format:"city%02da",world.city.number+1)).preload {}
                 }
             case .roof(let p):powder(at:p)
+            case .pickup(let kind):
+                WinterSound.shared.play(.glint, rate: kind == .milk ? 1.12 : 1.41)
+                if !reduce, let spot = world.treatSpots.first(where: { $0.kind == kind }) {
+                    let tint = kind == .milk ? 0x9fe9ff : 0xffbc55
+                    let pick = effects.art(kind.rawValue, 88, at: spot.position, z: 38)
+                    let pull = SKAction.move(to: world.player.cg, duration: 0.2)
+                    pull.timingMode = .easeIn
+                    pick.run(.sequence([.group([pull, .scale(to: 0.24, duration: 0.2),
+                                                .rotate(byAngle: -0.45, duration: 0.2)]), .removeFromParent()]))
+                    SnowLight.burst(on: effects, at: spot.position, tint: tint, radius: 115, count: 14, inward: true)
+                }
+            case .used(let kind):
+                assisted = kind == .gingerbread
+                WinterSound.shared.play(.glint, rate: kind == .milk ? 0.91 : 1.22)
+                if !reduce {
+                    SnowLight.burst(on: effects, at: world.player,
+                                    tint: kind == .milk ? 0x82edff : 0xffba40, radius: 153, count: 20)
+                }
             case .star, .copy:
                 WinterSound.shared.play(.glint,rate:event == .copy ? 0.82 : 1.3)
                 if !reduce {
@@ -356,6 +412,13 @@ final class FlightScene: SKScene {
         for roof in roofs {roof.snow.isHidden=world.eaveHits[roof.house.id] != nil}
         for model in traffic {model.root.isHidden=true}
         for plane in world.aircraft { traffic[plane.id].show(plane,clock:clock) }
+        for (spot, item) in treats {
+            item.isHidden = world.delivered.count < spot.after || world.treats[spot.kind] != .available
+            guard !item.isHidden else { continue }
+            let angle = (world.hasStarted ? world.time : readyTime) * 3.25 + Double(spot.after)
+            item.position.y = spot.position.y + (reduce ? 0 : 6 * sin(angle))
+            item.zRotation = reduce ? 0 : 0.12 * cos(angle)
+        }
         if let t=world.city.starTick,let p=world.city.starPosition {
             star.isHidden=world.star==nil && !(t-36...t).contains(tick)
             let delta=Double(max(0,t-tick))
@@ -363,6 +426,10 @@ final class FlightScene: SKScene {
             star.setScale(1-delta/52)
             star.alpha=min(1,Double(t+241-tick)/30)
             star.zRotation=reduce ? 0 : 0.22*sin(clock*3.5)
+        }
+        if world.hasStarted, let takeoff = onTakeoff {
+            onTakeoff = nil
+            takeoff()
         }
         pointer.isHidden=world.hasStarted || readyTime<2.5
         if !pointer.isHidden, let h=world.city.houses.first {

@@ -89,8 +89,18 @@ final class SleighTeam {
     let driver: SKSpriteNode
     let deer: [SKSpriteNode]
     let traces = SKShapeNode()
-    private let gold = SKShapeNode()
+    private let gold: SKShapeNode?
     private let ghost: Bool
+    // Reuse the original sheets and their shading. A simple colour
+    // multiplication would leave the red coats brown instead of silver.
+    private static let frost = SKShader(source: """
+        void main() {
+            vec4 pixel = SKDefaultShading();
+            float light = dot(pixel.rgb, vec3(0.36, 0.52, 0.12));
+            vec3 ice = pixel.a * vec3(0.05, 0.26, 0.50) + light * vec3(1.08, 1.20, 0.92);
+            gl_FragColor = vec4(min(ice, vec3(pixel.a)), pixel.a);
+        }
+        """)
     #if os(iOS)
     private var glints = [SKSpriteNode]()
     private var nose: SKSpriteNode?
@@ -98,7 +108,8 @@ final class SleighTeam {
 
     init(ghost: Bool = false) {
         self.ghost = ghost
-        let width = ghost ? 102.0 : 134.0
+        gold = ghost ? nil : SKShapeNode()
+        let width = 134.0
         let size = CGSize(width: width, height: width)
         hull = SKSpriteNode(texture: FlightFrames.chassis[9][0], size: size)
         driver = SKSpriteNode(texture: FlightFrames.driver[9][0], size: size)
@@ -108,33 +119,38 @@ final class SleighTeam {
         driver.zPosition = 0.4
         hull.addChild(driver)
         cargo = ghost ? nil : SleighCargo(on: hull)
-        deer = (0..<(ghost ? 1 : 9)).map { i in
-            let w = ghost ? 55.0 : FlightHarness.width(i)
+        deer = (0...FlightHarness.leader).map { i in
+            let w = FlightHarness.width(i)
             let sprite = SKSpriteNode(texture: FlightFrames.deer[9][0], size: CGSize(width: w, height: w))
             sprite.zPosition = 1
             return sprite
         }
         if ghost {
-            for sprite in deer + [driver, hull] {
-                sprite.color = SKColor(red: 0.66, green: 0.91, blue: 1, alpha: 1)
-                sprite.colorBlendFactor = 0.76
-            }
+            root.setScale(FlightHarness.echoScale)
+            for sprite in deer + [driver, hull] { sprite.shader = Self.frost }
+            for animal in deer.dropLast() { animal.alpha = 0.72 }
+            shell.alpha = 0.83
+            traces.alpha = 0.70
         }
-        traces.strokeColor = ghost ? SKColor(red: 0.3, green: 0.61, blue: 0.82, alpha: 1)
+        traces.strokeColor = ghost ? SKColor(red: 0.75, green: 0.96, blue: 1, alpha: 1)
             : SKColor(red: 0.34, green: 0.11, blue: 0.04, alpha: 1)
-        gold.strokeColor = ghost ? .white : SKColor(red: 1, green: 0.83, blue: 0.41, alpha: 1)
-        traces.lineWidth = 3.5
-        gold.lineWidth = 1.55
-        for path in [traces, gold] {
-            path.lineCap = .round
-            path.lineJoin = .round
-            path.zPosition = path === gold ? -0.9 : -1
-            root.addChild(path)
+        traces.lineWidth = ghost ? 2.8 : 3.5
+        traces.zPosition = -1
+        traces.lineCap = .round
+        traces.lineJoin = .round
+        root.addChild(traces)
+        if let gold {
+            gold.strokeColor = SKColor(red: 1, green: 0.83, blue: 0.41, alpha: 1)
+            gold.lineWidth = 1.55
+            gold.lineCap = .round
+            gold.lineJoin = .round
+            gold.zPosition = -0.9
+            root.addChild(gold)
         }
         for animal in deer { root.addChild(animal) }
         #if os(iOS)
         if !ghost {
-            let light = SnowLight.point(0xff461c, size: 35)
+            let light = SnowLight.point(0xff461c, size: 42)
             light.zPosition = 0.2
             deer[FlightHarness.leader].addChild(light)
             nose = light
@@ -155,6 +171,8 @@ final class SleighTeam {
         let phase = reduced ? 0 : rig.phase + idle
         let bank = reduced ? 0 : rig.bank
         let pace = reduced ? 0 : rig.speed
+        let seat = rig.seat
+        shell.position = CGPoint(x: seat.x, y: seat.y)
         let view = FlightViewAngle(rig.hullCourse)
         let beat = phase * 0.52
         let frame = FlightFrames.frame(beat, count: 10)
@@ -179,7 +197,7 @@ final class SleighTeam {
             let frames = i == FlightHarness.leader ? FlightFrames.lead : FlightFrames.deer
             let step = FlightFrames.frame(runner.stride, count: 12)
             animal.texture = frames[direction.column][step]
-            let p = ghost ? (runner.center + runners[1].center) * 0.4 : runner.center
+            let p = runner.center
             animal.position = CGPoint(x: p.x, y: p.y)
             animal.xScale = direction.mirror
             animal.zRotation = direction.residual + runner.roll
@@ -210,12 +228,12 @@ final class SleighTeam {
             #endif
         }
         let path = CGMutablePath()
-        for side in 0..<(ghost ? 1 : 2) {
+        for side in 0..<2 {
             let lateral = (side == 0 ? 1.0 : -1.0) * view.mirror
             let hitch = view.project(1.53, lateral * 0.46, 1.26 - 1.42, scale: hull.size.width / 4.65)
             var start = hull.convert(CGPoint(x: hitch.x, y: hitch.y), to: root)
             path.move(to: start)
-            for row in 0..<(ghost ? 1 : 5) {
+            for row in 0..<5 {
                 let end = collars[min(collars.count - 1, row * 2 + side)]
                 let dx = end.x - start.x, dy = end.y - start.y
                 let length = max(1, hypot(dx, dy))
@@ -233,6 +251,6 @@ final class SleighTeam {
             }
         }
         traces.path = path
-        gold.path = path
+        gold?.path = path
     }
 }

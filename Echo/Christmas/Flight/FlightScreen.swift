@@ -10,6 +10,10 @@ struct FlightScreen:View {
     @Environment(\.accessibilityReduceMotion) private var reduce
     @State private var scene:FlightScene
     @State private var count=0
+    @State private var guiding=true
+    @State private var pouch = TreatPouch()
+    @State private var notice: String?
+    @State private var noticeTimer: Task<Void, Never>?
     @State private var paused=false
     @State private var crashed=false
     @State private var settings=false
@@ -63,6 +67,7 @@ struct FlightScreen:View {
             }
             #endif
             scene.onEvent=receive
+            scene.onTakeoff={ guiding=false }
             scene.onPause={ togglePause() }
             scene.onRetry={ retry() }
             scene.onRewind={ rewind() }
@@ -89,7 +94,9 @@ struct FlightScreen:View {
         .onDisappear {
             live=false
             timer?.cancel()
+            noticeTimer?.cancel()
             scene.detach()
+            scene.onTakeoff=nil
             scene.onEvent=nil;scene.onPause=nil;scene.onRetry=nil;scene.onRewind=nil
         }
         .onChange(of:appPhase) {
@@ -127,12 +134,55 @@ struct FlightScreen:View {
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel(text("Gifts delivered", "Подарков доставлено"))
                 .accessibilityValue("\(count) / \(request.city.houses.count)")
-                Spacer()
+                ForEach(FlightTreat.allCases, id: \.self) { kind in
+                    if pouch[kind] == .held {
+                        StoryArt(kind.rawValue)
+                            .frame(width: 29, height: 29).padding(4)
+                            .background(LinearGradient.velvet, in: Circle())
+                            .overlay(Circle().strokeBorder(LinearGradient.brass, lineWidth: 1))
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(benefit(kind))
+                            .transition(reduce ? .opacity : .scale.combined(with: .opacity))
+                    }
+                }
+                Spacer(minLength: 2)
                 Button(action: togglePause) { StoryCoin(symbol: "pause.fill", size: 46) }
                     .buttonStyle(.plain).accessibilityLabel(text("Pause", "Пауза"))
             }.padding(.horizontal, 17).padding(.top, 6)
+            if let tip = notice ?? firstTip {
+                Text(tip)
+                    .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 14).padding(.vertical, 8)
+                    .background(LinearGradient.velvet, in: Capsule())
+                    .overlay(Capsule().strokeBorder(LinearGradient.brass, lineWidth: 1))
+                    .padding(.horizontal, 12)
+                    .allowsHitTesting(false)
+            }
             Spacer()
         }.foregroundStyle(Color.winterCream)
+    }
+
+    private var firstTip: String? {
+        guard guiding && request.city.number == 1 && !request.replay && !request.endless else { return nil }
+        return text("Guide the red-nosed reindeer to each gift", "Веди оленя с красным носом к подаркам")
+    }
+
+    private func benefit(_ kind: FlightTreat) -> String {
+        switch kind {
+        case .milk: text("Milk blocks one collision", "Молоко защитит от одного удара")
+        case .gingerbread: text("Gingerbread catches one near miss", "Пряник поможет, если чуть промахнёшься")
+        }
+    }
+
+    private func announce(_ message: String) {
+        noticeTimer?.cancel()
+        withAnimation(reduce ? nil : .easeOut(duration: 0.15)) { notice = message }
+        noticeTimer = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(2.1))
+            guard !Task.isCancelled else { return }
+            withAnimation(reduce ? nil : .easeOut(duration: 0.22)) { notice = nil }
+        }
     }
 
     private var sheet: some View {
@@ -184,6 +234,23 @@ struct FlightScreen:View {
                     Button(action: retry) {
                         Label(text("Retry", "Заново"), systemImage: "arrow.clockwise")
                     }.buttonStyle(StoryButtonStyle(secondary: paused || scene.world.canRewind))
+                    if paused {
+                        VStack(alignment: .leading, spacing: 7) {
+                            Label(text("Avoid the reindeer with the clock. The rest of its team is safe.",
+                                       "Опасен только вожак с часами. Над остальными можно пролетать."),
+                                  systemImage: "clock.fill")
+                                .foregroundStyle(Color.winterCream)
+                            ForEach(scene.world.treatSpots, id: \.kind) { spot in
+                                HStack(spacing: 7) {
+                                    StoryArt(spot.kind.rawValue).frame(width: 24, height: 24)
+                                    Text(benefit(spot.kind))
+                                }
+                            }
+                        }
+                        .font(.system(.footnote, design: .rounded, weight: .medium))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                     if paused && request.city.number == 1 && encounters >= 2 {
                         Button(text("Follow the trail", "Как летят копии")) { showingHelp = true }
                             .font(.system(.callout, design: .rounded, weight: .bold))
@@ -221,6 +288,13 @@ struct FlightScreen:View {
         guard live,!departed else{return}
         switch event {
         case .delivery: withAnimation(reduce ? nil : .spring(duration:0.23)){count=scene.world.delivered.count}
+        case .pickup(let kind):
+            withAnimation(reduce ? nil : .spring(duration: 0.32)) { pouch = scene.world.treats }
+            if request.city.number <= 3 { announce(benefit(kind)) }
+        case .used(let kind):
+            withAnimation(reduce ? nil : .easeOut(duration: 0.16)) { pouch = scene.world.treats }
+            announce(kind == .milk ? text("Shield saved the team!", "Щит спас упряжку!")
+                                  : text("Gingerbread delivered the gift!", "Пряник донёс подарок!"))
         case .crash:
             if request.city.number==1 && scene.world.cause == .past {encounters+=1}
             if request.endless {finish()}
@@ -263,6 +337,9 @@ struct FlightScreen:View {
     }
     private func rewind(){
         guard live,!departed,!failed,scene.rewind() else{return}
+        noticeTimer?.cancel()
+        notice = nil
+        pouch = scene.world.treats
         timer?.cancel();crashed=false;count=scene.world.delivered.count
     }
     private func retry() {
@@ -287,31 +364,80 @@ struct FlightScreen:View {
 private struct FlightLesson:View {
     let book:FlightBook
     @Environment(\.dismiss) private var dismiss
-    @State private var start=Date()
+    @Environment(\.accessibilityReduceMotion) private var reduced
+    @State private var preview = EchoLessonScene()
     var body:some View {
         VStack(spacing:28) {
             Text(book.text("Those sleighs follow your earlier path.","Эти сани повторяют твой путь")).font(.title2.bold()).multilineTextAlignment(.center)
-            TimelineView(.animation) { c in
-                let t=min(6,c.date.timeIntervalSince(start))
-                Canvas { ctx,s in
-                    func position(_ t:Double) -> CGPoint {
-                        CGPoint(x:s.width*(0.11+0.78*t/6),y:s.height*(0.52+0.32*cos(t)))
-                    }
-                    var path=Path()
-                    path.move(to:position(0))
-                    for j in 0...Int(t*40) {path.addLine(to:position(Double(j)/40))}
-                    ctx.stroke(path,with:.color(.winterGold),style:StrokeStyle(lineWidth:4,dash:[6,5]))
-                    for i in 0...1 where t>Double(i)*1.8 {
-                        let p=position(t-Double(i)*1.8)
-                        ctx.draw(Image(uiImage:UIImage(named:i==0 ? "sleigh":"past") ?? UIImage()),
-                                 in:CGRect(x:p.x-24,y:p.y-24,width:48,height:48))
-                    }
-                }
-            }.frame(height:240)
+            SpriteView(scene: preview, preferredFramesPerSecond: 30, options: [.allowsTransparency])
+                .frame(height: 240)
+                .onChange(of: reduced, initial: true) { _, value in preview.reduced = value }
+                .allowsHitTesting(false)
+            Text(book.text("Steer clear of the reindeer with the clock.",
+                           "Облетай вожака с часами."))
+                .font(.system(.headline, design: .rounded)).multilineTextAlignment(.center)
             Button(book.text("Done","Готово")){dismiss()}.buttonStyle(StoryButtonStyle())
         }.padding(28).frame(maxWidth: 510)
             .foregroundStyle(Color.winterCream)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background { StoryLandscape() }
+    }
+}
+
+/// Show the same two teams and steering points used in a real flight.
+@MainActor
+private final class EchoLessonScene: SKScene {
+    var reduced = false
+    private let player = SleighTeam()
+    private let echo = SleighTeam(ghost: true)
+    private var lead = FlightHarness(departure: 0)
+    private var past = FlightHarness(departure: 0, scale: FlightHarness.echoScale)
+    private var start: TimeInterval?
+    private let route: [Vec2] = (0...360).map { tick in
+        let t = Double(tick) / 360.0
+        let lift = sin(Double.pi * t)
+        return Vec2(x: 346 + t * 598, y: 174 + 364 * lift * lift)
+    }
+
+    override init() {
+        super.init(size: CGSize(width: 1000, height: 720))
+        scaleMode = .aspectFit
+        backgroundColor = .clear
+        let path = CGMutablePath()
+        path.addLines(between: route.map(\.cg))
+        let trail = SKShapeNode(path: path.copy(dashingWithPhase: 0, lengths: [14, 13]))
+        trail.strokeColor = UIColor(winter: 0xffda79, 0.75)
+        trail.lineWidth = 5
+        addChild(trail)
+        let clock = echo.root.disc(34, 0xbef6ff, at: Vec2(x: -10, y: 59), z: 4)
+        clock.strokeColor = UIColor(winter: 0x12354d)
+        clock.lineWidth = 5
+        let hand = CGMutablePath()
+        hand.addLines(between: [CGPoint(x: 0, y: 20), .zero, CGPoint(x: 15, y: -7)])
+        let hands = SKShapeNode(path: hand)
+        hands.strokeColor = clock.strokeColor
+        hands.lineWidth = 6
+        clock.addChild(hands)
+        addChild(echo.root)
+        addChild(player.root)
+        player.cargo?.update(delivered: 0, total: 5, animated: false)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { nil }
+
+    override func update(_ currentTime: TimeInterval) {
+        if start == nil { start = currentTime }
+        let tick = reduced ? 247 : Int((currentTime - (start ?? currentTime)) * 60) % 512
+        let now = min(360, tick)
+        let then = min(360, max(0, tick - 126))
+        lead.follow(route, through: now)
+        past.follow(route, through: then)
+        player.root.position = route[now].cg
+        echo.root.position = route[then].cg
+        player.root.alpha = max(0, min(1, Double(390 - tick) / 30))
+        echo.root.alpha = min(1, Double(then) / 20, Double(512 - tick) / 26)
+        player.pose(lead, reduced: reduced)
+        echo.pose(past, reduced: reduced)
     }
 }

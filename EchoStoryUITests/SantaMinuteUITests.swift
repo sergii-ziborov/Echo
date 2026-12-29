@@ -33,4 +33,28 @@ final class SantaMinuteUITests: XCTestCase {
         XCTAssertEqual(counter.value as? String, "0 / 5")
         XCTAssertFalse(app.buttons["Пропустить"].exists)
     }
+
+    @MainActor
+    func testFirstDeliveryWithTouchSteering() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-santa", "rov", "-russian"]
+        app.launch()
+        let hint = app.staticTexts["Веди оленя с красным носом к подаркам"]
+        XCTAssertTrue(hint.waitForExistence(timeout: 15))
+        let count = app.descendants(matching: .any)["Подарков доставлено"]
+        XCTAssertEqual(count.value as? String, "0 / 5")
+
+        // Rovaniemi's first chimney is at (180, 350) on the 1000 × 1500
+        // map. The pause button gives us the top inset on any iPhone.
+        let screen = app.frame
+        let top = app.buttons["Пауза"].frame.midY + 27
+        let bottom = screen.maxY - 30
+        let scale = min(screen.width / 1000, (bottom - top) / 1500)
+        let target = app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: screen.width / 2 - 320 * scale,
+                                 dy: (top + bottom) / 2 - screen.minY + 400 * scale))
+        target.press(forDuration: 2.4)
+        XCTAssertFalse(hint.exists)
+        XCTAssertEqual(count.value as? String, "1 / 5")
+    }
 }

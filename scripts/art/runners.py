@@ -1,6 +1,7 @@
 """Multi-angle reindeer gallop, in the same flight plane as driver.py.
 
-blender -b -t 4 -P scripts/art/runners.py -- all
+SANTA_RUNNERS=build/39/runners blender -b -t 3 -P scripts/art/runners.py -- all
+swift scripts/art/pack_flight.swift build/39 runners
 Use 'preview' to render selected views first. Strip packing is a separate step.
 """
 from pathlib import Path
@@ -17,143 +18,210 @@ outdir.mkdir(parents=True, exist_ok=True)
 s.render.resolution_x = s.render.resolution_y = 96
 s.render.resolution_percentage = 100
 s.render.image_settings.file_format = 'PNG'
-s.cycles.samples = 10
+s.cycles.samples = 14
 s.cycles.max_bounces = 3
 s.cycles.diffuse_bounces = 1
-s.view_settings.exposure = -0.12
+s.view_settings.exposure = -0.21
 camera.data.ortho_scale = 4.45
 camera.rotation_euler = (rad(44), 0, 0)
 camera.location = Vector((0, 0, 1.1)) + camera.rotation_euler.to_matrix() @ Vector((0, 0, 16))
 
-# A suspended gallop has two very different silhouettes. After the long
-# reach the fore hooves fold underneath the chest and the hind feet swing
-# under the belly. The hocks extend again on the following push-off.
+# At full reach the animal floats. The first forehoof lands and sweeps
+# back, the hind feet gather underneath it, then fire on the next leap.
+# Each key is a set of joint angles relative to the ground in degrees.
 front_angles = [
-    (4, 10, 21), (21, 29, 40), (49, 56, 64), (73, 78, 82),
-    (97, 104, 93), (88, 137, 144), (53, 150, 190), (23, 134, 205),
-    (5, 112, 189), (-7, 73, 152), (-13, 33, 97), (-7, 11, 50),
+    (8, 12, 18), (27, 17, 26), (47, 38, 53), (65, 65, 80),
+    (95, 96, 108), (108, 133, 160), (70, 145, 185), (35, 144, 202),
+    (15, 120, 191), (-6, 80, 160), (-8, 45, 94), (-3, 20, 39),
 ]
 hind_angles = [
-    (43, 2, 3, 9), (68, 5, 10, 33), (100, 13, 56, 99), (128, 23, 98, 145),
-    (143, 34, 126, 149), (141, 47, 129, 150), (131, 53, 114, 139), (120, 46, 99, 114),
-    (98, 35, 71, 87), (75, 24, 48, 58), (60, 17, 33, 36), (47, 7, 12, 20),
+    (51, 2, 7, 22), (79, 13, 16, 49), (113, 23, 49, 100), (132, 34, 87, 138),
+    (153, 54, 115, 153), (147, 62, 125, 152), (134, 58, 112, 127), (121, 45, 92, 108),
+    (100, 31, 72, 91), (79, 17, 46, 62), (63, 8, 30, 41), (50, 2, 15, 24),
 ]
 
 
 def cyclic(keys, phase):
-    # C1 interpolation of joint angles across both the lead change and seam.
+    # C1 interpolation for the staggered left and right legs across the seam.
     i = math.floor(phase)
     t = phase - i
     for a, c, d, e in zip(*(keys[(i + j) % len(keys)] for j in (-1, 0, 1, 2))):
         yield rad(c + 0.5*t*((d-a) + t*((2*a-5*c+4*d-e) + t*(-a+3*c-3*d+e))))
 
 
-def deer_model(lead, phase):
-    t = phase * pi / 6
-    coat, shadow = ('BE6030', '994221') if lead else ('974422', '743720')
-    stockings, ivory, dark = 'F0AF66', 'FFE6BF', '3B2226'
-    horns = 'FFD482' if lead else 'E9B370'
-    metal, strap = ('FFCA45', 'B91937') if lead else ('FAC062', 'A61532')
-    # Opposite rotation of the pelvis and shoulder girdle opens the spine
-    # in extension. The head lags the shoulders, the ear tips lag the head.
-    reach = cos(t)
-    pitch = sin(t - .20)
-    fore_x, fore_z = .334 + .077*reach, .875 - .111*pitch
-    hip_x, hip_z = -.638 - .087*reach, .863 + .103*pitch
-    for side in (1, -1):
-        for fore in (False, True):
-            lead_time = phase + side * (.86 if fore else -.74)
-            phase_angle = lead_time*pi/6
-            if fore:
-                x, z = fore_x + .048*cos(phase_angle), fore_z
-                sign = 1
-                angles = cyclic(front_angles, lead_time)
-                lengths = (.46, .415, .265)
-                radii = (.185, .122, .076, .063)
-            else:
-                x, z = hip_x - .048*cos(phase_angle), hip_z
-                sign = -1
-                angles = cyclic(hind_angles, lead_time)
-                lengths = (.327, .389, .29, .149)
-                radii = (.217, .173, .11, .075, .063)
-            y = side*(.25 if fore else .282)
-            leg = [(x, y, z, radii[0])]
-            for j, (angle, length) in enumerate(zip(angles, lengths)):
-                x += sign*length*cos(angle)
-                z -= length*sin(angle)
-                y += side*(.021 + .01*cos(phase_angle))
-                leg.append((x, y, z, radii[j+1]))
-            # The upper muscle rolls with the joint rather than pivoting a
-            # rigid branch at the animal's side.
-            ball(leg[0][0], leg[0][1]*.72, leg[0][2],
-                 .56 if fore else .69, .49, .65 if fore else .73, coat)
-            sweep(leg, coat if side < 0 else shadow, n=10, steps=4)
-            x0, y0, z0, _ = leg[-2]
-            sweep([(x0*.64+x*.36, y0*.64+y*.36, z0*.64+z*.36, .087),
-                   (x, y, z, .076)], stockings, n=10, steps=2)
-            hoof = ball(x, y, z, .251, .19, .184, dark)
-            hoof.rotation_euler.y = math.atan2(z0-z, x-x0) - sign*.49
+def running_leg(phase, side, fore, pivot, coat):
+    # A foreleg and its diagonal hind leg gather together. The two hooves
+    # in each pair touch down about one sixth of a cycle apart.
+    beat = phase + side * (.92 if fore else -.81)
+    reach = cos(beat * pi / 6)
+    x, z = pivot
+    if fore:
+        x += .061*reach
+        sign = 1
+        angles = cyclic(front_angles, beat)
+        lengths = (.475, .485, .258)
+        radii = (.222, .128, .091, .075)
+    else:
+        x -= .045*reach
+        sign = -1
+        angles = cyclic(hind_angles, beat)
+        lengths = (.372, .414, .352, .158)
+        radii = (.267, .183, .128, .092, .079)
+    y = side * (.304 if fore else .337)
+    leg = [(x, y, z, radii[0])]
+    for j, (angle, length) in enumerate(zip(angles, lengths)):
+        x += sign*length*cos(angle)
+        z -= length*sin(angle)
+        # The hind legs pass just outside the folded front knees.
+        y += side * (.018 + .021*reach + (.022 if not fore else 0))
+        leg.append((x, y, z, radii[j+1]))
+    skin = coat if side < 0 else '793726'
+    ball(leg[0][0], leg[0][1]*.69, leg[0][2],
+         .634 if fore else .784, .556, .741 if fore else .823, skin)
+    sweep(leg, skin, n=12)
+    # Dark hocks, white fetlocks and a glossy hoof are separate pieces,
+    # so the kick survives the high camera angle and reduction to Watch size.
+    hock = leg[-3]
+    ankle = leg[-2]
+    sweep([(*hock[:3], .122), (*ankle[:3], .098), (x, y, z, .082)], '60312A', n=10)
+    x0, y0, z0, _ = ankle
+    sweep([(x0*.68+x*.32, y0*.68+y*.32, z0*.68+z*.32, .106),
+           (x, y, z, .088)], 'FFDE9B', n=10, steps=2)
+    hoof = ball(x, y, z, .278, .218, .197, '271D2B')
+    hoof.rotation_euler.y = math.atan2(z0-z, x-x0) - sign*.39
 
-    body = ball(-.225, 0, .873, 1.737+.151*reach, .826, .793+.056*cos(t+.55), coat)
-    body.rotation_euler.y = .105*pitch
-    ball(-.21, 0, .677, 1.34, .705, .476, ivory)
-    # A pale patch at the rump and a soft flag-like tail read from behind.
-    ball(hip_x-.228, 0, hip_z+.008, .504, .561, .518, ivory)
-    flick = .159*sin(t-.77)
-    sweep([(hip_x-.206, 0, hip_z+.082, .134),
-           (hip_x-.428, .04*sin(t), hip_z+.206+.45*flick, .164),
-           (hip_x-.702, .104*sin(t-.5), hip_z+.236+flick, .023)], ivory)
-    neck = (fore_x+.184+.085*reach, 0, fore_z+.345)
-    head = (fore_x+.47+.092*reach, .024*sin(t+.45), 1.503-.106*sin(t-.49)-.048*reach)
-    sweep([(fore_x, 0, fore_z, .373), (*neck, .33), (*head, .278)], coat, n=16)
-    ball(fore_x+.271, 0, fore_z+.132, .56, .725, .664, ivory)
-    for side in (-1, 1):
-        # Breast collar, jingle bell and saddle trace. Near-vertical view
-        # directions still show the gold buckle and the contrasting red.
-        y = side*.406
-        sweep([(hip_x-.145, y*.74, hip_z+.155, .038), (-.25, y*1.054, .901, .046),
-               (fore_x+.13, y*.995, fore_z+.122, .042)], dark)
-        sweep([(-.223, 0, 1.276+.029*reach, .084), (-.23, y*.76, 1.155, .085),
-               (-.189, y*1.11, .912, .083), (-.084, y*.853, .596, .078),
-               (-.039, 0, .497, .051)], strap)
-        ball(-.20, side*.449, .91, .194, .111, .184, metal)
-        sweep([(fore_x-.015, 0, fore_z+.542, .078), (fore_x+.117, y*.846, fore_z+.434, .093),
-               (fore_x+.391, y*.947, fore_z+.292, .097), (fore_x+.582, 0, fore_z+.217, .082)], strap)
-        ball(fore_x+.351, y*1.026, fore_z+.221, .244, .199, .242, metal)
-        ball(fore_x+.362, y*1.263, fore_z+.193, .055, .059, .052, dark)
-    ball(-.215, 0, 1.31+.026*reach, .218, .262, .108, metal)
 
+def rack(side, lead):
+    # Main beams kick outwards, then back in towards the crown. A brow
+    # tine points forwards, separating the fork from the ears in profile.
+    gold = 'F6B545' if lead else 'C78540'
+    tips = 'FFF2AD' if lead else 'FFDC93'
+    def branch(points, color):
+        stem = []
+        for x, y, z, r in points:
+            # Above the pedicle the crown curves upwards and forward.
+            # This clears the near ear when the camera sees a profile.
+            curl = max(0, z - .42)
+            stem.append((x + .16*curl*curl, side*(y - .17*curl), z + .25*curl, r*1.07))
+        sweep(stem, color, n=10)
+    beam = [(-.115,.241,.296,.12),(-.21,.34,.506,.105),
+            (-.48,.554,.672,.098),(-.767,.806,.822,.083),
+            (-.914,1.034,.964,.064),(-.921,1.094,1.116,.024)]
+    branch(beam, gold)
+    for fork in [
+        [(-.21,.347,.487,.088),(.021,.50,.680,.078),(.185,.59,.877,.029)],
+        [(-.464,.548,.666,.088),(-.426,.662,.907,.073),(-.277,.763,1.069,.031)],
+        [(-.755,.802,.814,.079),(-.699,.895,1.029,.066),(-.614,.973,1.176,.023)],
+        [(-.895,.998,.933,.058),(-1.095,1.06,1.035,.043),(-1.157,1.097,1.132,.018)],
+    ]:
+        branch(fork, gold)
+        x0,y0,z0,r0 = fork[1]
+        x1,y1,z1,r1 = fork[-1]
+        branch([(x0,y0,z0,r0+.004), (x1,y1,z1,r1+.004)], tips)
+    ball(-.128, .27*side, .374, .243,.226,.182, gilt)
+
+
+def face(t, lead, coat, ivory, origin):
     start = len(parts)
     for side in (-1, 1):
         ear_start = len(parts)
-        ear = ball(-.163, side*.413, .211, .549, .245, .272, coat)
-        ear.rotation_euler = (0,.232,-side*.687)
-        lining = ball(-.212, side*.496, .269, .375, .159, .184, stockings)
-        lining.rotation_euler = (0,.204,-side*.687)
-        group(ear_start, (0,0,0), yaw=rad(9)*side*sin(t-.89), pitch=side*rad(12)*cos(t+.14))
-        y = side*.245
-        sweep([(-.072,y,.251,.102),(-.28,y*1.54,.515,.087),
-               (-.634,y*2.58,.665,.076),(-.93,y*3.87,.917,.046)], horns, n=10)
-        for px,py,pz,qx,qy,qz in [(-.238,1.44,.466,-.147,1.56,.837),
-                                  (-.47,2.11,.613,-.382,2.55,1.036),
-                                  (-.731,2.93,.736,-.717,3.5,1.078)]:
-            sweep([(px, y*py, pz, .067), (qx, y*qy, qz, .048)], horns, n=10)
-            ball(qx, y*qy, qz, .075, .075, .074, horns)
-    ball(.066, 0, .035, 1.057, .947, .967, coat)
-    ball(.439, 0, -.032, .778, .721, .524, ivory)
+        # The pinna opens forwards. The soft tip lags behind each nod.
+        tip = .41 + .086*sin(t-.81+side*.27)
+        sweep([(-.01,.31*side,.154,.095),(-.152,.559*side,.264,.182),
+               (-.336,.821*side,tip,.023)], coat, n=14, flat=.72)
+        sweep([(.037,.367*side,.21,.045),(-.068,.583*side,.317,.106),
+               (-.262,.771*side,tip+.015,.016)], 'F5A56A', flat=.65)
+        group(ear_start, (0,0,0), yaw=rad(8)*side*sin(t-.89), pitch=side*rad(8)*cos(t+.14))
+        rack(side, lead)
+    ball(.026, 0, .024, 1.061, 1.012, 1.006, coat)
+    # A cream blaze, broad cheek patches and dark glassy eyes read from
+    # the front and both three-quarter views even on the tiny leader.
+    ball(.454, 0, -.062, .807, .79, .567, ivory)
+    sweep([(.181,0,.47,.054),(.352,0,.36,.11),(.511,0,.167,.078)], 'FFD08B', flat=.66)
     for side in (-1, 1):
-        ball(.34, .337*side, .19, .19, .173, .22, ink)
-        ball(.39, .391*side, .251, .067, .063, .072, pearl)
-        ball(.237, .30*side, .37, .205, .122, .077, stockings)
-    nose = 'E20516+' if lead else '43212A'
+        ball(.304,.335*side,.041,.345,.233,.271,'F9B675')
+        eye = ball(.324, .382*side, .19, .232, .205, .263, '241727')
+        eye.rotation_euler.y = -.19
+        ball(.363, .445*side, .255, .091, .082, .094, pearl)
+        brow = ball(.19, .307*side, .366, .231, .126, .091, 'FFD785')
+        brow.rotation_euler.y = .24
+    nose = 'F00015+' if lead else '331A22'
+    shader = paint(nose).node_tree.nodes.get('Principled BSDF')
+    shader.inputs['Roughness'].default_value = .23
     if lead:
-        paint(nose).node_tree.nodes.get('Principled BSDF').inputs['Emission Strength'].default_value = 0.65
-    ball(.732, 0, .049, .395 if lead else .353, .436, .381, nose)
-    ball(.795, -.104, .18, .097, .085, .085, pearl)
-    nod = Matrix.Rotation(rad(8.4)*sin(t-.18)-rad(4.5), 4, 'Y')
+        shader.inputs['Emission Strength'].default_value = .73
+    ball(.731, 0, .055, .433 if lead else .352, .515 if lead else .433, .423 if lead else .345, nose)
+    ball(.80, -.106, .21 if lead else .17, .115, .101, .098, pearl)
+    nod = Matrix.Rotation(rad(8.1)*sin(t-.18)-rad(3.1), 4, 'Y')
     for part in parts[start:]:
         part.matrix_world = nod @ part.matrix_basis
-    group(start, head, 1, rad(3)*sin(t-.63)-rad(2), rad(3)*cos(t-.19))
+    group(start, origin, 1, rad(3.6)*sin(t-.63)-rad(2), rad(4.2)*cos(t-.19))
+
+
+def deer_model(lead, phase):
+    t = phase * pi / 6
+    coat = 'C8652E' if lead else 'A64823'
+    ivory = 'FFEBCC'
+    metal = 'FFD358' if lead else 'FFC76B'
+    strap = 'CF0928' if lead else 'B71030'
+    fur = paint(coat).node_tree.nodes.get('Principled BSDF')
+    fur.inputs['Roughness'].default_value = .72
+    fur.inputs['Sheen Weight'].default_value = .16
+    # The chest sinks into the foreleg catch while the hindquarters lift.
+    # On push-off the rotation reverses, with a smaller head movement.
+    reach = cos(t)
+    pitch = sin(t - .22)
+    spine = 1.003 + .046*cos(2*t-.23) + .035*reach
+    fore_x, fore_z = .321 + .076*reach, spine - .14*pitch
+    hip_x, hip_z = -.627 - .079*reach, spine + .133*pitch
+    for side in (1, -1):
+        running_leg(phase, side, False, (hip_x, hip_z), coat)
+        running_leg(phase, side, True, (fore_x, fore_z), coat)
+
+    body = ball(-.204, 0, spine, 1.795+.147*reach, .945, .929+.044*cos(t+.55), coat)
+    body.rotation_euler.y = .153*pitch
+    belly = ball(-.162, 0, spine-.244, 1.396, .776, .543, ivory)
+    belly.rotation_euler.y = .14*pitch
+    ball(hip_x-.232, 0, hip_z, .563, .726, .582, ivory)
+    flick = .153*sin(t-.87)
+    sweep([(hip_x-.226, 0, hip_z+.1, .139),
+           (hip_x-.459, .041*sin(t), hip_z+.245+.47*flick, .177),
+           (hip_x-.723, .119*sin(t-.5), hip_z+.308+flick, .033)], ivory)
+    neck = (fore_x+.171+.081*reach, 0, fore_z+.344)
+    head = (fore_x+.487+.082*reach, .029*sin(t+.45), 1.547-.103*sin(t-.49)-.043*reach)
+    sweep([(fore_x, 0, fore_z, .422), (*neck, .387), (*head, .33)], coat, n=16)
+    # The winter ruff fans down from the jaw and moves with the brisket.
+    sweep([(fore_x+.321,0,fore_z+.484,.23),(fore_x+.417,0,fore_z+.213,.373),
+           (fore_x+.504,0,fore_z-.066,.239),(fore_x+.387,0,fore_z-.421,.048)], ivory, n=16)
+    for side in (-1, 1):
+        y = side*.487
+        for off, depth, height in [(-.07,.411,.267),(.12,.415,.283),(.009,.465,.18)]:
+            ball(hip_x+off,side*depth,hip_z+height,.12,.089,.095,'FFD68E')
+        # Two tufts from the bib curl around the outside of the brisket.
+        sweep([(fore_x+.351,y*.46,fore_z+.37,.16),
+               (fore_x+.468,y*.575,fore_z+.089,.142),
+               (fore_x+.421,y*.594,fore_z-.202,.018)], ivory, n=10)
+        # Curved chest strap and a gold-edged girth with a broad saddle
+        # buckle, around the same trace anchor as the game rig.
+        sweep([(hip_x-.147, y*.74, hip_z+.174, .048), (-.264, y*1.023, spine-.042, .049),
+               (fore_x+.162, y*.988, fore_z+.098, .054)], '502534')
+        girth = [(-.217, 0, spine+.464, .104), (-.23, y*.772, spine+.329, .108),
+                 (-.198, y*1.021, spine-.032, .103), (-.114, y*.783, spine-.313, .098),
+                 (-.067, 0, spine-.451, .07)]
+        sweep(girth, strap)
+        for shift in (-.081,.081):
+            sweep([(x+shift, v*1.016, h+.01, .034) for x,v,h,r in girth], metal, n=8)
+        ball(-.20, side*.558, spine-.06, .259, .138, .254, metal)
+        ball(-.20, side*.618, spine-.06, .12, .045, .111, '742230')
+        sweep([(fore_x-.057, 0, fore_z+.526, .092), (fore_x+.044, y*.81, fore_z+.431, .112),
+               (fore_x+.284, y*.971, fore_z+.222, .121), (fore_x+.573, 0, fore_z+.118, .092)], strap)
+        chime = fore_z+.137+.047*sin(t-.61)
+        ball(fore_x+.321, y*1.027, chime, .277, .234, .293, metal)
+        ball(fore_x+.322, y*1.247, chime-.039, .069,.062,.073, '582428')
+    ball(-.215, 0, spine+.513, .288, .332, .144, metal)
+    if lead:
+        ball(-.214, 0, spine+.571, .155, .161, .088, 'DB1535')
+    face(t, lead, coat, ivory, head)
 
 
 for lead in (False, True):

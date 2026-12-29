@@ -530,13 +530,13 @@ private final class TownPainter {
         let breadth = max(n == 1 ? 298 : n == 29 ? 125 : 207, abs(delta.x) * 1.09)
         let baseline: (height: Double, incline: Double)
         switch n {
-        case 1:  baseline = (0.23, 0.08)
-        case 7:  baseline = (0.18, -0.04)
-        case 8:  baseline = (0.13, -0.14)
-        case 14: baseline = (0.18, -0.06)
-        case 18: baseline = (0.16, -0.07)
-        case 19: baseline = (0.22, 0.08)
-        default: baseline = (0.15, -0.12)
+        case 1:  baseline = (0.2108, 0.0863)
+        case 7:  baseline = (0.1734, -0.0502)
+        case 8:  baseline = (0.1000, -0.1430)
+        case 14: baseline = (0.1406, -0.0603)
+        case 18: baseline = (0.1297, -0.0603)
+        case 19: baseline = (0.2596, 0.0704)
+        default: baseline = (0.1314, -0.1358)
         }
         let slope = delta.y / delta.x
         c.translateBy(x: center.x, y: center.y)
@@ -574,11 +574,18 @@ private final class TownPainter {
         if n == 29 { paint("city29d", extra[0], 220) }
         if layout.crossing != nil && n != 29 { return }
         let anchor = String(format: "city%02da", n)
-        let span: Double = n == 29 ? 234 : city.landmarks.isEmpty ? 244 : 216
+        let span: Double = n == 29 ? 234 : city.landmarks.isEmpty ? 244 : 230
         let baseY = center.y - (city.landmarks.isEmpty ? 0 : n == 29 ? 76 : 55)
-        let groundPoint = Vec2(x: center.x, y: baseY - span * 0.18)
+        // The plinth sits near the bottom of the orthographic image. Cast
+        // the shadow and pools of light on the square at its feet.
+        let groundPoint = Vec2(x: center.x, y: baseY - span * 0.34)
+        c.saveGState()
+        clipToLand()
         glow(groundPoint + Vec2(x: 14, y: -10), span * 0.60, ink, 0.87, aspect: 0.45)
         glow(groundPoint, span * 0.56, layout.tint, 0.33, aspect: 0.57)
+        glow(groundPoint + Vec2(x: 0, y: -14), span * 0.41, ink, 0.85, aspect: 0.28)
+        glow(groundPoint + Vec2(x: -8, y: -24), span * 0.29, 0xffbf61, 0.48, aspect: 0.35)
+        c.restoreGState()
         paint(anchor, Vec2(x: center.x, y: baseY), span)
         if city.landmarks.count == 2 {
             let p = city.landmarks[1].position

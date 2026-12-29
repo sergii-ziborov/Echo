@@ -96,15 +96,15 @@ final class ChristmasRoof {
         // Keep an upcoming gift readable when the leader flies over its roof.
         ribbon=root.art("parcel",55,z:27)
     }
-    func set(_ on:Bool, animated:Bool) {
+    func set(_ on:Bool, animated:Bool, arrival:TimeInterval = 0) {
         guard delivered != on else { return }
         delivered=on
         root.childNode(withName:"trim")?.isHidden=on
         ribbon.isHidden=on
         for node in [lit,warmth] {node.removeAllActions()}
         if on && animated {
-            lit.run(.sequence([.wait(forDuration:0.21),.fadeIn(withDuration:0.22)]))
-            warmth.run(.sequence([.wait(forDuration:0.31),.fadeAlpha(to:0.67,duration:0.28)]))
+            lit.run(.sequence([.wait(forDuration:arrival),.fadeIn(withDuration:0.22)]))
+            warmth.run(.sequence([.wait(forDuration:arrival + 0.1),.fadeAlpha(to:0.67,duration:0.28)]))
         } else {lit.alpha=on ? 1 : 0; warmth.alpha=on ? 0.67 : 0}
     }
 }
@@ -122,6 +122,7 @@ final class Sleigh {
     private let rim: SKShapeNode
     private let ghost: Bool
     private var rig: FlightHarness
+    private var seatPath: [Vec2]
     private var lastTick = -1
     private var previousMode = false
     private var idle = 0.0
@@ -130,15 +131,18 @@ final class Sleigh {
 
     #if DEBUG
     var teamFocus: CGPoint {
-        let lead = team.deer[FlightHarness.leader].position
-        return CGPoint(x: node.position.x + lead.x * 0.42, y: node.position.y + lead.y * 0.42)
+        let seat = team.shell.position
+        return CGPoint(x: node.position.x + seat.x * 0.52, y: node.position.y + seat.y * 0.52)
     }
     #endif
 
     init(_ sky: SKNode, city: City, index: Int, decoration: Int) {
         ghost = index > 0
         let direction = (city.houses.first?.position ?? city.arrival) - city.arrival
-        rig = FlightHarness(departure: atan2(direction.y, direction.x))
+        let harness = FlightHarness(departure: atan2(direction.y, direction.x), origin: city.arrival,
+                                    scale: ghost ? FlightHarness.echoScale : 1)
+        rig = harness
+        seatPath = [city.arrival + harness.seatOffset]
         let tint = ghost ? 0xa5edff : 0xffb33d
         node.zPosition = ghost ? 50 : 60
         sky.addChild(node)
@@ -191,7 +195,12 @@ final class Sleigh {
         let steps = tick - lastTick
         let first = lastTick < 0
         if first || steps != 0 || previousMode != reduced || (tick == 0 && !reduced) {
-            rig.follow(world.path, through: tick)
+            // The warm trail comes from the runners of the sleigh, never
+            // from the reindeer at the touch point. Replay skipped samples.
+            if tick < rig.tick { seatPath.removeSubrange(1...) }
+            rig.follow(world.path, through: tick) { index, seat in
+                self.seatPath.append(world.path[index] + seat)
+            }
             if !world.hasStarted {
                 idle += max(0, min(0.06, clock - (idleTime ?? clock))) * 2.35
                 idleTime = clock
@@ -206,20 +215,26 @@ final class Sleigh {
             previousMode = reduced
             lastTick = tick
         }
-        let forward = Vec2(x: cos(rig.hullCourse), y: sin(rig.hullCourse))
-        shadow.position = (Vec2(x: 7, y: -24) + forward * 8).cg
-        shadow.zRotation = rig.hullCourse
-        light.position = (forward * -23).cg
+        let seat = rig.seatOffset
+        positionLights(at: seat)
         light.alpha = world.boostRemaining > 0 && !ghost ? 1 : 0.42 + rig.speed * 0.30
-        node.alpha = ghost && !world.dangerousEchoes.contains(index - 1) ? 0.52 : 1
-        if !ghost {
-            rim.isHidden = !world.protected
-            rim.alpha = reduced ? 0.9 : 0.75 + sin(clock * 13) * 0.24
+        if ghost {
+            // The clock marks the only dangerous point on the copy.
+            let armed = world.dangerousEchoes.contains(index - 1)
+            node.alpha = armed ? 1 : 0.42
+            rim.isHidden = !armed
+            plume.alpha = armed ? (world.echoes.count > 3 ? 0.44 : 0.66) : 0.25
+        } else {
+            let milk = world.treats.milk == .held
+            rim.isHidden = !world.protected && !milk
+            rim.strokeColor = UIColor(winter: milk ? 0x95edff : 0xffedbc)
+            rim.alpha = reduced || milk ? 0.83 : 0.75 + sin(clock * 13) * 0.24
         }
-        wake.draw(path: world.path, tick: tick, head: position, boost: !ghost && world.boostRemaining > 0,
+        wake.draw(path: seatPath, tick: tick, head: position + seat, boost: !ghost && world.boostRemaining > 0,
                   busy: world.echoes.count > 3, reduced: reduced)
         if ghost {
             let preview = world.prediction(for: index - 1)
+            rim.fillColor = UIColor(winter: preview.isEmpty ? 0xdaffff : 0xffc667, 0.96)
             if preview.count > 1 {
                 let path = CGMutablePath()
                 for (i, p) in preview.enumerated() {
@@ -229,6 +244,14 @@ final class Sleigh {
                 future.isHidden = false
             }
         }
+    }
+
+    private func positionLights(at seat: Vec2) {
+        let course = rig.hullCourse
+        let forward = Vec2(x: cos(course), y: sin(course))
+        shadow.position = (seat + Vec2(x: 7, y: -24) + forward * 8).cg
+        shadow.zRotation = course
+        light.position = (seat - forward * 23).cg
     }
 
     /// Once the last parcel lands there is no more steering input. Keep the
@@ -251,6 +274,7 @@ final class Sleigh {
                     node.position = CGPoint(x: node.position.x + step.x, y: node.position.y + step.y)
                 }
                 self.team.pose(self.rig, idle: self.idle, reduced: false)
+                self.positionLights(at: self.rig.seatOffset)
                 node.setScale(1 - 0.82 * progress * progress)
                 node.alpha = min(1, (1 - progress) * 3)
             }

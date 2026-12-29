@@ -31,6 +31,7 @@
 		0ACA839323746CD2E7987C9C /* flightDeer.png in Resources */ = {isa = PBXBuildFile; fileRef = 637DB47E86CCFC80F521B585 /* flightDeer.png */; };
 		0B48850CEA1E590B9654EDDF /* flightDriver.png in Resources */ = {isa = PBXBuildFile; fileRef = D08CC21A882008D8B73C391E /* flightDriver.png */; };
 		0C4ED2A10035B2D792596D31 /* city09a.png in Resources */ = {isa = PBXBuildFile; fileRef = 0B1F4F92818DACAF22B8D1D4 /* city09a.png */; };
+		0C7A43C636135FD58F5C47AE /* milk.png in Resources */ = {isa = PBXBuildFile; fileRef = 6EF5A231FF44CAAFF4E77791 /* milk.png */; };
 		0CB84FE142F948CAB862F063 /* sleigh.png in Resources */ = {isa = PBXBuildFile; fileRef = 8FC2EB7DA1F88046CE9FE91B /* sleigh.png */; };
 		0CDD0590633BAE34FC49118F /* ProgressCampaign.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9EA584CD649517E60179389 /* ProgressCampaign.swift */; };
 		0D53990140F72D5C81982985 /* SupportRows.swift in Sources */ = {isa = PBXBuildFile; fileRef = B019EEFC6CF91C5EF319E46C /* SupportRows.swift */; };
@@ -374,6 +375,7 @@
 		C5F9866B9BA65000797E11FD /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37AA03B1D00D39F06FEE1882 /* SplashView.swift */; };
 		C742C9DA75D71B7A6584F724 /* city08a.png in Resources */ = {isa = PBXBuildFile; fileRef = AAA416DE1D04EDD7A5B9BAB1 /* city08a.png */; };
 		C79AA6688B8DDA58FB3A3DE7 /* town-rom.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 7F523DCB92AA86AE02CE7FCE /* town-rom.jpg */; };
+		C840398D294F6C25FC71E6CE /* gingerbread.png in Resources */ = {isa = PBXBuildFile; fileRef = D9EF7970AFEB98C95F96AF1B /* gingerbread.png */; };
 		C90AF045DC03792544A7A955 /* deer.png in Resources */ = {isa = PBXBuildFile; fileRef = D8E2AE3912A0CA8363138301 /* deer.png */; };
 		CA140A62B780DD4DE728C629 /* FlightLedger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 980CBFE333B97DB3E9F6CE57 /* FlightLedger.swift */; };
 		CA8012D4865655CFB90B8BCF /* harnessDeer6.png in Resources */ = {isa = PBXBuildFile; fileRef = 7FBF3ACE80BE4630A57FED2F /* harnessDeer6.png */; };
@@ -423,6 +425,7 @@
 		D991BE1EA6FA30C9B4FF1EF5 /* leadDeer6.png in Resources */ = {isa = PBXBuildFile; fileRef = CC1956FCC8DD4218CD080C6B /* leadDeer6.png */; };
 		DA06A20AC38050AEF9696A8E /* WristJourney.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFCC29B5820F629AB9AAA939 /* WristJourney.swift */; };
 		DA2BB4C4E167588C332D023E /* leadDeer4.png in Resources */ = {isa = PBXBuildFile; fileRef = F52096F69C177C5321FD759A /* leadDeer4.png */; };
+		DA5774710668373B94874E77 /* gingerbread.png in Resources */ = {isa = PBXBuildFile; fileRef = 97D4D1B05E838E629BFF36AD /* gingerbread.png */; };
 		DB84AE645E02B74711E85997 /* TechnologyPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA08B8518A2930C7816535CE /* TechnologyPreviewView.swift */; };
 		DBE68FC1BA8509082174C457 /* tick.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1BE2ABB3D589FBCE17A24FE9 /* tick.wav */; };
 		DBED79F99175AE78686D8ECA /* WikiCoverageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CFF98DC5F7F30DEC21B48FF /* WikiCoverageTests.swift */; };
@@ -459,6 +462,7 @@
 		EABEF2A9189A076FFF029990 /* flightChassis.png in Resources */ = {isa = PBXBuildFile; fileRef = 9640497A70640FF4364F73A4 /* flightChassis.png */; };
 		EB33FE57996BA834DD590F80 /* FlightPhoneLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3575AB43A78BC323BEEE9579 /* FlightPhoneLink.swift */; };
 		EB36D377987D5D148E98794F /* timeLid.png in Resources */ = {isa = PBXBuildFile; fileRef = 48F08C06993547D568AB14B4 /* timeLid.png */; };
+		EB89C601C31D8A2F694C9ACF /* milk.png in Resources */ = {isa = PBXBuildFile; fileRef = 670DF691659A88B8EF7EF8FE /* milk.png */; };
 		EB95A49C66B98D263CA25CB1 /* flightCargo.png in Resources */ = {isa = PBXBuildFile; fileRef = B684DCA350966744F6419473 /* flightCargo.png */; };
 		ED905DE4733105BEC26BE526 /* city13a.png in Resources */ = {isa = PBXBuildFile; fileRef = 560B79EAF7B049BC9E3CAF09 /* city13a.png */; };
 		EDF4E1ECC65FC23817A1F6BD /* PhoneWatchLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = C19A0C00FB40E9F9FB766ACC /* PhoneWatchLink.swift */; };
@@ -706,6 +710,7 @@
 		66B894A2EBA821E301871F6A /* flightChassis.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = flightChassis.png; sourceTree = "<group>"; };
 		66BA858F8CB54C8C8E698CE0 /* plane.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = plane.png; sourceTree = "<group>"; };
 		670764E71B349A566399CD8F /* town-nue.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "town-nue.jpg"; sourceTree = "<group>"; };
+		670DF691659A88B8EF7EF8FE /* milk.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = milk.png; sourceTree = "<group>"; };
 		67BF69656B3D59CC3AC08D22 /* SleighWake.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleighWake.swift; sourceTree = "<group>"; };
 		688D33B2090ABF4EEB18424E /* city06a.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = city06a.png; sourceTree = "<group>"; };
 		68D8A11DBDF53926A3CDCA18 /* ArenaHazardSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArenaHazardSync.swift; sourceTree = "<group>"; };
@@ -717,6 +722,7 @@
 		6D98E68568DF09F0D49D2609 /* town-yqb.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "town-yqb.jpg"; sourceTree = "<group>"; };
 		6E3EC00ACCB76B153B0BC11B /* city01a.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = city01a.png; sourceTree = "<group>"; };
 		6E7E4A5D1D6C6CA87E7DF00E /* flightLeader.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = flightLeader.png; sourceTree = "<group>"; };
+		6EF5A231FF44CAAFF4E77791 /* milk.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = milk.png; sourceTree = "<group>"; };
 		6F308A1BD37FDF59FE84C7B8 /* Vec2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vec2.swift; sourceTree = "<group>"; };
 		6FF81401EE8B689E21F3DF29 /* town-inn.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "town-inn.jpg"; sourceTree = "<group>"; };
 		7026465B1D7C23E44C44018F /* GameSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameSession.swift; sourceTree = "<group>"; };
@@ -792,6 +798,7 @@
 		9740D1BCE9319217DB7E2979 /* WorldSimulationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldSimulationTests.swift; sourceTree = "<group>"; };
 		97696FFCBF8755B6D306340E /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		978BAC3DC169AB74457BF4E7 /* WinterSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WinterSettings.swift; sourceTree = "<group>"; };
+		97D4D1B05E838E629BFF36AD /* gingerbread.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = gingerbread.png; sourceTree = "<group>"; };
 		97E6AAFB23A189B8228228B2 /* cottage3.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = cottage3.png; sourceTree = "<group>"; };
 		980CBFE333B97DB3E9F6CE57 /* FlightLedger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightLedger.swift; sourceTree = "<group>"; };
 		981CCA047AF7242B95F7A630 /* town-kyo.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "town-kyo.jpg"; sourceTree = "<group>"; };
@@ -896,6 +903,7 @@
 		D8E2AE3912A0CA8363138301 /* deer.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = deer.png; sourceTree = "<group>"; };
 		D934F43C78DA5C9BE503E67C /* MinuteCinema.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MinuteCinema.swift; sourceTree = "<group>"; };
 		D9978C3F37CBA8D257461A3E /* EndlessReach.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EndlessReach.swift; sourceTree = "<group>"; };
+		D9EF7970AFEB98C95F96AF1B /* gingerbread.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = gingerbread.png; sourceTree = "<group>"; };
 		DC5924108C5B874313935282 /* RemoteFrame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteFrame.swift; sourceTree = "<group>"; };
 		DCB737470513894636D60017 /* town-yvr.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "town-yvr.jpg"; sourceTree = "<group>"; };
 		DD101603746F700D0003BD92 /* RockPainter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RockPainter.swift; sourceTree = "<group>"; };
@@ -1390,6 +1398,8 @@
 				637DB47E86CCFC80F521B585 /* flightDeer.png */,
 				D08CC21A882008D8B73C391E /* flightDriver.png */,
 				2A75616E44702CDC1AB1119B /* flightLeader.png */,
+				D9EF7970AFEB98C95F96AF1B /* gingerbread.png */,
+				6EF5A231FF44CAAFF4E77791 /* milk.png */,
 				52832FAFF24E6B42BFF9077C /* mitten.png */,
 				48F08C06993547D568AB14B4 /* timeLid.png */,
 			);
@@ -1919,6 +1929,8 @@
 				19F315FEDDB3C5D4F4D00688 /* flightDeer.png */,
 				E80612C852D0AB3F3A4F2AD8 /* flightDriver.png */,
 				6E7E4A5D1D6C6CA87E7DF00E /* flightLeader.png */,
+				97D4D1B05E838E629BFF36AD /* gingerbread.png */,
+				670DF691659A88B8EF7EF8FE /* milk.png */,
 			);
 			path = FlightArt;
 			sourceTree = "<group>";
@@ -2324,6 +2336,7 @@
 				400F3752ADD94CD324332943 /* float.png in Resources */,
 				A7EE503925EC52ABF9AD44F6 /* frostDeer.png in Resources */,
 				7FEFA08585A2DD70657D8579 /* giftSack.png in Resources */,
+				DA5774710668373B94874E77 /* gingerbread.png in Resources */,
 				E9273B45A8B5D7E85FC387A1 /* harnessDeer.png in Resources */,
 				3F870CBE34C15B7B098A06C2 /* harnessDeer1.png in Resources */,
 				02A5114922E0343F96432BAB /* harnessDeer2.png in Resources */,
@@ -2346,6 +2359,7 @@
 				A45593CC33901E9F6E7F5AA5 /* lit2.png in Resources */,
 				179E498CFCB0604E1907FFFA /* lit3.png in Resources */,
 				9D1414BBBF5694A1ED4CD71A /* lit4.png in Resources */,
+				EB89C601C31D8A2F694C9ACF /* milk.png in Resources */,
 				7414FF73084A5AD94F1795B8 /* parcel.png in Resources */,
 				86DE0E44CFAB235AEBD84659 /* past.png in Resources */,
 				53621B9C0048EEB1539895D5 /* pine.png in Resources */,
@@ -2452,6 +2466,7 @@
 				292AA1BE890D0FA48805C545 /* frostDeer.png in Resources */,
 				5EBEDA02C29B1F0CCA1A55C5 /* gift.wav in Resources */,
 				11B5696D89727ADC569129BE /* giftSack.png in Resources */,
+				C840398D294F6C25FC71E6CE /* gingerbread.png in Resources */,
 				455297D37D68367537F3F59B /* glint.wav in Resources */,
 				570E2E002A02E16CA0A22B2D /* harnessDeer.png in Resources */,
 				BF1E09CE3927C5FFF6D7C8C9 /* harnessDeer1.png in Resources */,
@@ -2477,6 +2492,7 @@
 				D6C5F3F726869DD2079DF37E /* lit3.png in Resources */,
 				54CEDB48131A349ED38636AF /* lit4.png in Resources */,
 				02A38350C356A87B9850B6AC /* midnight.wav in Resources */,
+				0C7A43C636135FD58F5C47AE /* milk.png in Resources */,
 				9AB4B116524F3DA7EEBB9EA6 /* minute-effects.m4a in Resources */,
 				A204B7694D5E5FA914CB6B56 /* minute-music.m4a in Resources */,
 				0FF3E0AD88D0ABECCD5CFACC /* mitten.png in Resources */,
@@ -2964,7 +2980,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 38;
+				CURRENT_PROJECT_VERSION = 39;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = XMS5ZC28UJ;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -3086,7 +3102,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 38;
+				CURRENT_PROJECT_VERSION = 39;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = XMS5ZC28UJ;
 				ENABLE_NS_ASSERTIONS = NO;

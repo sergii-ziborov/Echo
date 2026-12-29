@@ -1,5 +1,18 @@
 import Foundation
 
+struct TreatPouch: Equatable, Sendable {
+    enum Status: UInt8, Sendable { case available, held, spent }
+    var milk: Status = .available
+    var gingerbread: Status = .available
+
+    subscript(kind: FlightTreat) -> Status {
+        get { kind == .milk ? milk : gingerbread }
+        set {
+            if kind == .milk { milk = newValue } else { gingerbread = newValue }
+        }
+    }
+}
+
 /// A rewind snapshot does not copy the trajectory, commands or charge budget.
 struct FlightSnapshot {
     var tick = 0
@@ -12,6 +25,7 @@ struct FlightSnapshot {
     var touching: Set<Int> = []
     var tumbleTick: Int?
     var pickupTick: Int?
+    var treats = TreatPouch()
     var protectedUntil = 0
 }
 
