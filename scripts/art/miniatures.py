@@ -130,7 +130,7 @@ def package(center, size, wrapping, ribbon, angle=0, elegant=False):
     group(i,center,size,angle)
 
 
-def sleigh(old, loaded=True):
+def sleigh(old, loaded=True, hull_only=False):
     scarlet, velvet, lining = (frost, '4786B4', steel) if old else (redcoat, ruby, maroon)
     metal, snowfur = (pearl, pearl) if old else (gilt, wool)
     wood = '285780' if old else '782230'
@@ -146,7 +146,7 @@ def sleigh(old, loaded=True):
         for x in [-1.06,.8]:
             sweep([(x-.18,y,.12,.052),(x,y,.2,.066),(x+.106,y,.45,.087)], metal)
         # A lowered rail on the far side leaves room for the separate sack.
-        low = side == 1 and not loaded
+        low = not loaded and (side == 1 or hull_only)
         stern = [(-.839,.776),(-1.15,.784),(-1.392,.824)] if low else [
             (-.839,.887),(-1.15,1.228),(-1.392,1.408)]
         plank([(-1.63,.83 if low else 1.37),(-1.43,.55),(-1.16,.36),(1.088,.36),(1.35,.64),
@@ -170,6 +170,8 @@ def sleigh(old, loaded=True):
         ball(-1.014,.04,1.24,1.27,1.118,1.188,'648CB0' if old else '955023')
         package((-1.27,-.216,1.45),.606,steel if old else '176054',metal,-.134)
         package((-.937,.192,1.624),.582,metal if old else 'F6B348',velvet,.162)
+    if hull_only:
+        return
     # Seat, coat, boots and driving mitts.
     ball(.023,0,1.249,1.293,1.21,1.353,scarlet)
     ball(.13,0,.99,1.31,1.245,.329,leather)

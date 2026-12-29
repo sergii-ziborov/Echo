@@ -46,6 +46,7 @@ final class FlightScene: SKScene {
     private let link=FlightPhoneLink.shared
     #if DEBUG
     let demo:FlightDemo?
+    private let teamCamera = CommandLine.arguments.contains("-teamCamera")
     #endif
     init(request:FlightRequest, decoration:Int) {
         self.request=request
@@ -144,7 +145,7 @@ final class FlightScene: SKScene {
         }
         map.addChild(effects)
         effects.zPosition=30
-        for i in 0...city.echoLimit {sleds.append(Sleigh(map,index:i,decoration:decoration))}
+        for i in 0...city.echoLimit {sleds.append(Sleigh(map,city:city,index:i,decoration:decoration))}
         for route in city.airways {let model=AirModel(route);traffic.append(model);map.addChild(model.root)}
         if let point=city.starPosition {
             map.addChild(star)
@@ -371,6 +372,13 @@ final class FlightScene: SKScene {
         }
         #if DEBUG
         if let hit=map.childNode(withName:"hit") {hit.position=world.player.cg}
+        if teamCamera, demo?.enabled == true {
+            let focus = sleds[0].teamFocus
+            let scale = size.width / 504
+            sky.setScale(scale)
+            sky.position = CGPoint(x: size.width / 2 - (focus.x - 500) * scale,
+                                   y: size.height / 2 - (focus.y - 750) * scale)
+        }
         #endif
     }
     private func powder(at p:Vec2) {
@@ -396,16 +404,7 @@ final class FlightScene: SKScene {
         sky.run(.sequence([.wait(forDuration:0.4),.scale(by:0.96,duration:0.6)]))
         CityFinale.animate(city,in:spark,center:p)
         SnowLight.burst(on: effects, at: p, tint: 0xffcd5e, radius: 206, delay: 0.45, count: 22)
-        for sled in sleds {
-            sled.plume.run(.sequence([.wait(forDuration:2.32),.fadeOut(withDuration:0.45)]))
-            let index=sleds.firstIndex{$0===sled} ?? 0
-            let end=max(0,world.tickIndex-index*city.echoTicks)
-            let line=CGMutablePath()
-            line.move(to:sled.node.position)
-            for k in stride(from:end,through:0,by:-3) { line.addLine(to:world.path[k].cg) }
-            line.addLine(to:city.arrival.cg)
-            sled.node.run(.sequence([.wait(forDuration:2.35),.follow(line,asOffset:false,orientToPath:false,duration:0.56),.fadeOut(withDuration:0.08)]))
-        }
+        for sled in sleds where !sled.node.isHidden { sled.depart() }
         for child in map.children {if let snow=child as? SKEmitterNode {snow.yAcceleration=170}}
     }
     #if DEBUG

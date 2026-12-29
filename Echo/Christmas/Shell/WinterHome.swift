@@ -163,14 +163,28 @@ private struct Workshop: View {
     let active: Bool
     let wide: Bool
 
-    private static func miniature(_ name: String) -> Image {
-        Image(uiImage: UIImage(named: name) ?? UIImage())
+    // The workshop sees the team in profile. Crop this column only once,
+    // outside the animation callback, and reuse its frames for every pair.
+    private static func profile(_ name: String, frames: Int) -> [Image] {
+        guard let atlas = UIImage(named: name)?.cgImage else {
+            assertionFailure("Missing flight atlas \(name)")
+            return Array(repeating: Image(uiImage: UIImage()), count: frames)
+        }
+        let cell = atlas.width / 19
+        return (0..<frames).map { frame in
+            let rect = CGRect(x: 9 * cell, y: frame * cell, width: cell, height: cell)
+            guard let image = atlas.cropping(to: rect) else {
+                assertionFailure("Invalid flight frame \(name) \(frame)")
+                return Image(uiImage: UIImage())
+            }
+            return Image(decorative: image, scale: 1)
+        }
     }
-    private static let team = [0, ReindeerFormation.leader].map { i in
-        (0..<8).map { miniature(ReindeerFormation.sprite(i, frame: $0)) }
-    }
-    private static let cargo = miniature("giftSack")
-    private static let hull = miniature("sleighEmpty")
+    private static let deer = profile("flightDeer", frames: 12)
+    private static let leader = profile("flightLeader", frames: 12)
+    private static let chassis = profile("flightChassis", frames: 1)[0]
+    private static let cargo = profile("flightCargo", frames: 1)[0]
+    private static let driver = profile("flightDriver", frames: 10)
 
     var body: some View {
         GeometryReader { geo in
@@ -238,7 +252,7 @@ private struct Workshop: View {
     private func outdoor(w: CGFloat, h: CGFloat) -> some View {
         TimelineView(.animation(minimumInterval: 1 / 20, paused: !active)) { frame in
             let t = frame.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1000)
-            Canvas { c, canvas in
+            Canvas { c, _ in
                 for i in 0..<90 {
                     let speed = Double((i * 13) % 23 + 7)
                     let x = (Double(i * 113) + t * 7 + 4 * sin(t + Double(i))).truncatingRemainder(dividingBy: w + 8)
@@ -247,45 +261,67 @@ private struct Workshop: View {
                     c.fill(Path(ellipseIn: CGRect(x: x, y: y, width: diameter, height: diameter)),
                            with: .color(.white.opacity(0.3 + Double(i % 5) * 0.12)))
                 }
-                let progress = (t / 25).truncatingRemainder(dividingBy: 1)
-                let x = -104 + progress * (w + 168)
-                let y = h * (0.505 + 0.034 * sin(progress * 7))
-                drawTeam(in: &c, center: CGPoint(x: x + 15, y: y + 15), phase: t * 11)
+                let scale = min(0.44, max(0.26, min(w / 1220, h / 1120)))
+                let progress = (t / 20).truncatingRemainder(dividingBy: 1)
+                let x = active ? -336 * scale + progress * (w + 460 * scale) : w * 0.3
+                let phase = active ? t * 3 * .pi : 0
+                let y = Self.altitude(x: x, w: w, h: h) + scale * 2.8 * sin(phase - 0.7)
                 for i in 1...9 {
-                    let left = x - Double(i * 5)
+                    let left = x - scale * (44 + Double(i * 14))
                     let diameter = i.isMultiple(of: 3) ? 5.0 : 2.5
-                    let box = CGRect(x: left, y: y + 16 + sin(Double(i) + t) * 2, width: diameter, height: diameter)
+                    let trail = Self.altitude(x: left, w: w, h: h) + scale * 19
+                    let box = CGRect(x: left, y: trail + sin(Double(i) + t) * 2, width: diameter, height: diameter)
                     c.fill(Glimmer().path(in: box), with: .color(.winterGold.opacity(1 - Double(i) * 0.085)))
                 }
+                drawTeam(in: &c, center: CGPoint(x: x, y: y), scale: scale, phase: phase,
+                         size: CGSize(width: w, height: h))
             }
         }
     }
 
-    private func drawTeam(in canvas: inout GraphicsContext, center: CGPoint, phase: Double) {
-        let scale = 30.0 / 107
-        let positions = ReindeerFormation.indices.map { i in
-            let p = ReindeerFormation.position(i, phase: phase, motion: 1, bend: 0)
-            return CGPoint(x: center.x + scale * p.x, y: center.y - scale * p.y)
+    private static func altitude(x: CGFloat, w: CGFloat, h: CGFloat) -> CGFloat {
+        h * (0.533 + 0.032 * sin(2 * .pi * x / max(1, w) - 0.7))
+    }
+
+    private func drawTeam(in canvas: inout GraphicsContext, center: CGPoint, scale: CGFloat,
+                          phase: Double, size: CGSize) {
+        func pose(_ frames: [Image], _ angle: Double) -> Image {
+            let cycle = angle / (2 * .pi)
+            return frames[Int((cycle - floor(cycle)) * Double(frames.count)) % frames.count]
+        }
+        // Every row passes through the same rise in the sky in turn.
+        // The staggered stride adds a short, independent suspension phase.
+        let strides = (0...8).map { FlightHarness.stride($0, phase: phase) }
+        let positions: [CGPoint] = strides.enumerated().map { i, step in
+            let side = i == 8 ? 0.0 : (i.isMultiple(of: 2) ? -1.0 : 1.0)
+            let x = center.x + scale * (87 + Double(i / 2) * 49 + side * 3 + 2 * sin(step))
+            let y = Self.altitude(x: x, w: size.width, h: size.height)
+            return CGPoint(x: x, y: y + scale * (side * 21 - 4.1 * cos(step)))
         }
         var traces = Path()
         for side in 0...1 {
-            traces.move(to: CGPoint(x: center.x + 10, y: center.y + 3))
-            for i in stride(from: side, to: ReindeerFormation.leader, by: 2) {
-                traces.addLine(to: positions[i])
+            var a = CGPoint(x: center.x + scale * 44, y: center.y + scale * (side == 0 ? -6.3 : 12.7))
+            traces.move(to: a)
+            for row in 0...4 {
+                let i = min(8, row * 2 + side)
+                let b = CGPoint(x: positions[i].x + 6 * scale, y: positions[i].y + 2 * scale)
+                let sag = scale * (5 + 2 * sin(strides[i] - 0.6))
+                traces.addQuadCurve(to: b, control: CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + sag))
+                a = b
             }
-            traces.addLine(to: positions[ReindeerFormation.leader])
         }
-        canvas.stroke(traces, with: .color(.winterGold), lineWidth: 0.7)
-        for i in ReindeerFormation.indices {
-            let width = ReindeerFormation.width(i) * scale
-            let frame = ReindeerFormation.frame(i, phase: phase)
+        canvas.stroke(traces, with: .color(.brown), lineWidth: 3.7 * scale)
+        canvas.stroke(traces, with: .color(.winterGold), lineWidth: 2.1 * scale)
+        for i in positions.indices {
+            let width = FlightHarness.width(i) * scale
             let rect = CGRect(x: positions[i].x - width / 2, y: positions[i].y - width / 2,
                               width: width, height: width)
-            canvas.draw(Self.team[i == ReindeerFormation.leader ? 1 : 0][frame], in: rect)
+            canvas.draw(pose(i == 8 ? Self.leader : Self.deer, strides[i]), in: rect)
         }
-        let hull = CGRect(x: center.x - 15, y: center.y - 15, width: 30, height: 30)
+        let hull = CGRect(x: center.x - 67 * scale, y: center.y - 67 * scale, width: 134 * scale, height: 134 * scale)
+        canvas.draw(Self.chassis, in: hull)
         canvas.draw(Self.cargo, in: hull)
-        canvas.draw(Self.hull, in: hull)
+        canvas.draw(pose(Self.driver, phase - 0.7), in: hull)
     }
 
     private var desk: some View {

@@ -22,7 +22,7 @@ def check_distribution_entitlements(binary, bundle):
 
 
 file=Path(sys.argv[1])
-expected_build = sys.argv[2] if len(sys.argv)>2 else "37"
+expected_build = sys.argv[2] if len(sys.argv)>2 else "38"
 with zipfile.ZipFile(file) as archive:
     assert archive.testzip() is None
     names=set(archive.namelist())
@@ -57,6 +57,17 @@ with zipfile.ZipFile(file) as archive:
             frames = [f"leadDeer{i}" for i in range(8)] + [f"harnessDeer{i}" for i in range(1, 8)]
             for sprite in ("sleighEmpty", "giftSack", "deer", "harnessDeer", *frames):
                 assert archive.getinfo(base + sprite + ".png").file_size > 10000, sprite
+        if int(expected_build) >= 38 or base + "flightDriver.png" in names:
+            for sprite, rows, pixels in (("Driver", 10, 192), ("Chassis", 1, 192), ("Cargo", 1, 192),
+                                         ("Deer", 12, 96), ("Leader", 12, 96)):
+                filename = base + "flight" + sprite + ".png"
+                cell = pixels // 2 if base == watch else pixels
+                with archive.open(filename) as image:
+                    header = image.read(64)
+                offset = header.index(b"IHDR") + 4
+                assert int.from_bytes(header[offset:offset+4], "big") == 19 * cell, filename
+                assert int.from_bytes(header[offset+4:offset+8], "big") == rows * cell, filename
+            assert b"-teamCamera" not in binary
         if int(expected_build) >= 37:
             root = Path(__file__).resolve().parents[1]
             if base == ios:

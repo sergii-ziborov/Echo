@@ -5,7 +5,7 @@ import SpriteKit
 final class SantaSleighTests: XCTestCase {
     @MainActor
     func testSackStaysAtSeatAndRewindRestoresItsSize() {
-        let hull = SKSpriteNode(imageNamed: "sleighEmpty")
+        let hull = SKSpriteNode(texture: FlightFrames.chassis[9][0])
         hull.size = CGSize(width: 107, height: 107)
         let cargo = SleighCargo(on: hull)
         let seat = cargo.sack.position
@@ -33,25 +33,56 @@ final class SantaSleighTests: XCTestCase {
     }
 
     @MainActor
-    func testNineDeerTwoReinsAndAllStrideFrames() {
+    func testNineDeerTwoFlexibleTracesAndCompleteSheets() throws {
         let team = SleighTeam()
-        let sprites = team.root.children.compactMap { $0 as? SKSpriteNode }
-        let deer = sprites.filter { $0.texture != nil }
-        XCTAssertEqual(deer.count, 9)
-        XCTAssertEqual(sprites.count - deer.count, 10)
-        for i in 0..<8 {
-            for id in [0, ReindeerFormation.leader] {
-                let key = ReindeerFormation.sprite(id, frame: i)
-                XCTAssertNotNil(UIImage(named: key), key)
+        XCTAssertEqual(team.deer.count, 9)
+        for (name, side, rows) in [("flightDriver", 192, 10), ("flightCargo", 192, 1),
+                                   ("flightChassis", 192, 1), ("flightDeer", 96, 12),
+                                   ("flightLeader", 96, 12)] {
+            let image = try XCTUnwrap(UIImage(named: name)?.cgImage, name)
+            XCTAssertEqual(image.width, side * 19)
+            XCTAssertEqual(image.height, side * rows)
+        }
+        var rig = FlightHarness(departure: 0)
+        var strides = Set<ObjectIdentifier>()
+        var santa = Set<ObjectIdentifier>()
+        for tick in 0..<150 {
+            rig.advance(by: Vec2(x: 4.3, y: 0))
+            team.pose(rig, reduced: false)
+            strides.insert(ObjectIdentifier(try XCTUnwrap(team.deer[0].texture)))
+            santa.insert(ObjectIdentifier(try XCTUnwrap(team.driver.texture)))
+            if tick == 0 {
+                var moves = 0, arcs = 0
+                team.traces.path?.applyWithBlock { ptr in
+                    if ptr.pointee.type == .moveToPoint { moves += 1 }
+                    if ptr.pointee.type == .addQuadCurveToPoint { arcs += 1 }
+                }
+                XCTAssertEqual(moves, 2)
+                XCTAssertEqual(arcs, 10)
             }
         }
-        for key in ["sleighEmpty", "giftSack"] { XCTAssertNotNil(UIImage(named: key), key) }
-        for step in 0..<24 {
-            let phase = Double(step) * .pi / 12
-            team.pose(phase: phase, motion: 1, pitch: 0.55, bend: sin(phase), reduced: false)
-            for i in stride(from: 0, to: 8, by: 2) {
-                XCTAssertGreaterThan(deer[i].position.y - deer[i+1].position.y, 28)
-                XCTAssertGreaterThan(deer[i+2].position.x - deer[i].position.x, 32)
+        XCTAssertEqual(strides.count, 12)
+        XCTAssertEqual(santa.count, 10)
+    }
+
+    @MainActor
+    func testVerticalPassDoesNotSwapPairsAndTheSackStaysInTheSeat() throws {
+        let team = SleighTeam()
+        let cargo = try XCTUnwrap(team.cargo)
+        for i in 0...36 {
+            let heading = Double(i) * .pi / 18
+            let rig = FlightHarness(departure: heading)
+            team.pose(rig, reduced: true)
+            let delta = CGPoint(x: team.deer[0].position.x - team.deer[1].position.x,
+                                y: team.deer[0].position.y - team.deer[1].position.y)
+            XCTAssertGreaterThan(-sin(heading) * delta.x + cos(heading) * delta.y, 40)
+            XCTAssertEqual(team.root.xScale, 1)
+            let pin = cargo.sack.position
+            for count in 0...9 {
+                cargo.update(delivered: count, total: 9, animated: false)
+                XCTAssertEqual(cargo.sack.position, pin)
+                let mouth = cargo.mouth(in: team.root)
+                XCTAssertTrue(mouth.x.isFinite && mouth.y.isFinite)
             }
         }
     }

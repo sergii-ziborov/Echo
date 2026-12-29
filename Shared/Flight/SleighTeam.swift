@@ -1,22 +1,57 @@
 import SpriteKit
 
-/// The two renders share a camera. Pin the bottom of the sack to the seat so
-/// it can settle independently of the runners, including during a tumble.
+/// Frames are packed from a fixed camera, with phase zero at the top of
+/// each sheet. SpriteKit's texture rectangles start at the lower left.
+@MainActor
+enum FlightFrames {
+    static let deer = frames("flightDeer", rows: 12)
+    static let lead = frames("flightLeader", rows: 12)
+    static let driver = frames("flightDriver", rows: 10)
+    static let chassis = frames("flightChassis", rows: 1)
+    static let load = frames("flightCargo", rows: 1)
+
+    private static func frames(_ name: String, rows: Int) -> [[SKTexture]] {
+        let atlas = SKTexture(imageNamed: name)
+        return (0..<19).map { x in
+            (0..<rows).map { y in
+                let cell = CGRect(x: Double(x)/19, y: Double(rows-y-1)/Double(rows),
+                                  width: 1.0/19, height: 1.0/Double(rows))
+                return SKTexture(rect: cell, in: atlas)
+            }
+        }
+    }
+
+    static func frame(_ phase: Double, count: Int) -> Int {
+        let cycles = phase / (2 * .pi)
+        return Int((cycles - floor(cycles)) * Double(count)) % count
+    }
+}
+
 @MainActor
 final class SleighCargo {
-    let sack = SKSpriteNode(imageNamed: "giftSack")
+    let sack = SKSpriteNode(texture: FlightFrames.load[9][0])
     private var delivered: Int?
+    private var column = -1
 
     init(on sleigh: SKSpriteNode) {
         sack.size = sleigh.size
-        sack.anchorPoint = CGPoint(x: 0.22, y: 0.33)
-        sack.position = CGPoint(x: -0.28 * sleigh.size.width, y: -0.17 * sleigh.size.height)
-        sack.zPosition = -0.2
         sleigh.addChild(sack)
+        orient(FlightViewAngle(0))
+    }
+
+    func orient(_ view: FlightViewAngle) {
+        guard column != view.column else { return }
+        column = view.column
+        sack.texture = FlightFrames.load[column][0]
+        let seat = view.project(-1.023, 0.018, 0.91 - 1.42, scale: 1 / 4.65)
+        sack.anchorPoint = CGPoint(x: 0.5 + seat.x, y: 0.5 + seat.y)
+        sack.position = CGPoint(x: seat.x * sack.size.width, y: seat.y * sack.size.height)
+        sack.zPosition = column < 12 ? 0.2 : 0.6
     }
 
     func mouth(in parent: SKNode) -> CGPoint {
-        sack.convert(CGPoint(x: 0, y: sack.size.height * 0.39), to: parent)
+        let height = sack.size.height * (2.13 - 0.91) / 4.65 * FlightViewAngle.height
+        return sack.convert(CGPoint(x: 0, y: height), to: parent)
     }
 
     func update(delivered count: Int, total: Int, animated: Bool) {
@@ -43,89 +78,161 @@ final class SleighCargo {
     }
 }
 
-/// Four pairs and a single leader. All offsets are cosmetic, in the sleigh's
-/// local +X direction. The reins connect successive collars on the same side.
-struct ReindeerFormation {
-    static let leader = 8
-    static let indices = 0...leader
-
-    static func width(_ i: Int) -> CGFloat { i == leader ? 48 : 41 }
-
-    static func position(_ i: Int, phase: Double, motion: Double, bend: Double) -> CGPoint {
-        let row = Double(i / 2)
-        let side = i == leader ? 0.0 : (i.isMultiple(of: 2) ? 1.0 : -1.0)
-        let step = phase - row * 0.84 + side * 0.98
-        let lift = sin(step) * (0.75 + motion * 2.2)
-        return CGPoint(x: 74 + row * 40 + side * 3 + motion * 1.5 * cos(step),
-                       y: side * (21 - row * 0.7) + lift + bend * (1.9 * row * row - 6))
-    }
-
-    static func frame(_ i: Int, phase: Double) -> Int {
-        let offset = i == leader ? 0 : (i.isMultiple(of: 2) ? 0.98 : -0.98)
-        let stride = phase - Double(i / 2) * 0.84 + offset
-        return Int(floor(stride * 4 / .pi)) & 7
-    }
-
-    static func sprite(_ i: Int, frame: Int) -> String {
-        if i == leader { return "leadDeer\(frame)" }
-        return frame == 0 ? "harnessDeer" : "harnessDeer\(frame)"
-    }
-}
-
+/// All pivots stay in map space. A turn changes each animal's view, never
+/// the handedness of the entire harness or the order of the two traces.
 @MainActor
 final class SleighTeam {
     let root = SKNode()
-    private let deer: [SKSpriteNode]
-    private let reins: [SKSpriteNode]
-    private static let pairs = (0..<8).map { SKTexture(imageNamed: ReindeerFormation.sprite(0, frame: $0)) }
-    private static let leader = (0..<8).map { SKTexture(imageNamed: ReindeerFormation.sprite(8, frame: $0)) }
+    let shell = SKNode()
+    let cargo: SleighCargo?
+    let hull: SKSpriteNode
+    let driver: SKSpriteNode
+    let deer: [SKSpriteNode]
+    let traces = SKShapeNode()
+    private let gold = SKShapeNode()
+    private let ghost: Bool
+    #if os(iOS)
+    private var glints = [SKSpriteNode]()
+    private var nose: SKSpriteNode?
+    #endif
 
     init(ghost: Bool = false) {
-        let count = ghost ? 1 : ReindeerFormation.indices.count
-        deer = (0..<count).map { i in
-            let animal = SKSpriteNode(imageNamed: ghost ? "frostDeer" : ReindeerFormation.sprite(i, frame: 0))
-            let width = ghost ? 51 : ReindeerFormation.width(i)
-            animal.size = CGSize(width: width, height: width)
-            animal.zPosition = 1
-            return animal
+        self.ghost = ghost
+        let width = ghost ? 102.0 : 134.0
+        let size = CGSize(width: width, height: width)
+        hull = SKSpriteNode(texture: FlightFrames.chassis[9][0], size: size)
+        driver = SKSpriteNode(texture: FlightFrames.driver[9][0], size: size)
+        // Pivot the rider at the hips. The runners of the sleigh remain fixed.
+        driver.anchorPoint = CGPoint(x: 0.5, y: 0.43)
+        driver.position.y = -0.07 * width
+        driver.zPosition = 0.4
+        hull.addChild(driver)
+        cargo = ghost ? nil : SleighCargo(on: hull)
+        deer = (0..<(ghost ? 1 : 9)).map { i in
+            let w = ghost ? 55.0 : FlightHarness.width(i)
+            let sprite = SKSpriteNode(texture: FlightFrames.deer[9][0], size: CGSize(width: w, height: w))
+            sprite.zPosition = 1
+            return sprite
         }
-        let leather = SKColor(red: 0.36, green: 0.11, blue: 0.06, alpha: 1)
-        let gold = SKColor(red: 1, green: 0.86, blue: 0.44, alpha: 1)
-        let ice = SKColor(red: 0.65, green: 0.9, blue: 1, alpha: 1)
-        reins = (0..<(ghost ? 1 : count + 1)).map { _ in
-            let rein = SKSpriteNode(color: ghost ? ice : leather, size: CGSize(width: 1, height: 3.4))
-            let thread = SKSpriteNode(color: ghost ? .white : gold, size: CGSize(width: 1, height: 1.65))
-            thread.position.y = 0.65
-            rein.addChild(thread)
-            return rein
+        if ghost {
+            for sprite in deer + [driver, hull] {
+                sprite.color = SKColor(red: 0.66, green: 0.91, blue: 1, alpha: 1)
+                sprite.colorBlendFactor = 0.76
+            }
         }
-        for node in reins + deer { root.addChild(node) }
+        traces.strokeColor = ghost ? SKColor(red: 0.3, green: 0.61, blue: 0.82, alpha: 1)
+            : SKColor(red: 0.34, green: 0.11, blue: 0.04, alpha: 1)
+        gold.strokeColor = ghost ? .white : SKColor(red: 1, green: 0.83, blue: 0.41, alpha: 1)
+        traces.lineWidth = 3.5
+        gold.lineWidth = 1.55
+        for path in [traces, gold] {
+            path.lineCap = .round
+            path.lineJoin = .round
+            path.zPosition = path === gold ? -0.9 : -1
+            root.addChild(path)
+        }
+        for animal in deer { root.addChild(animal) }
+        #if os(iOS)
+        if !ghost {
+            let light = SnowLight.point(0xff461c, size: 35)
+            light.zPosition = 0.2
+            deer[FlightHarness.leader].addChild(light)
+            nose = light
+            for animal in deer {
+                let spark = SnowLight.point(0xffe8a4, size: 15, flare: true)
+                spark.zPosition = -0.25
+                animal.addChild(spark)
+                glints.append(spark)
+            }
+        }
+        #endif
+        shell.zPosition = 2
+        shell.addChild(hull)
+        root.addChild(shell)
     }
 
-    func pose(phase: Double, motion: Double, pitch: Double, bend: Double, reduced: Bool) {
+    func pose(_ rig: FlightHarness, idle: Double = 0, reduced: Bool, bump: Double = 0) {
+        let phase = reduced ? 0 : rig.phase + idle
+        let bank = reduced ? 0 : rig.bank
+        let pace = reduced ? 0 : rig.speed
+        let view = FlightViewAngle(rig.hullCourse)
+        let beat = phase * 0.52
+        let frame = FlightFrames.frame(beat, count: 10)
+        hull.texture = FlightFrames.chassis[view.column][0]
+        driver.texture = FlightFrames.driver[view.column][frame]
+        hull.xScale = view.mirror
+        hull.zRotation = view.residual + bank * 0.14 + (reduced ? 0 :
+            (0.021 * sin(beat - 0.55) * pace + bump * 0.19) * view.mirror)
+        hull.position.y = reduced ? 0 : (1.7 + 2.25 * pace) * cos(beat - 0.65) + bump * 13
+        let shift = reduced ? 0 : (rig.lean * cos(rig.hullCourse) - bank * sin(rig.hullCourse))
+        driver.zRotation = -0.15 * shift * view.mirror
+        driver.position.x = 0.013 * hull.size.width * shift * view.mirror
+        cargo?.orient(view)
+        cargo?.sack.zRotation = view.mirror * (-0.105 * bank + 0.035 * sin(beat - 1.05) * pace)
+
+        let runners = rig.runners(phase: phase, reduced: reduced)
+        var collars = [CGPoint]()
+        collars.reserveCapacity(deer.count)
         for (i, animal) in deer.enumerated() {
-            if deer.count == 1 {
-                animal.position = CGPoint(x: 70, y: reduced ? 0 : sin(phase) * 3)
-            } else {
-                animal.position = ReindeerFormation.position(i, phase: phase, motion: motion, bend: bend)
-                let frames = i == ReindeerFormation.leader ? Self.leader : Self.pairs
-                let stride = ReindeerFormation.frame(i, phase: reduced ? 0 : phase)
-                if animal.texture !== frames[stride] { animal.texture = frames[stride] }
+            let runner = runners[i]
+            let direction = FlightViewAngle(runner.heading)
+            let frames = i == FlightHarness.leader ? FlightFrames.lead : FlightFrames.deer
+            let step = FlightFrames.frame(runner.stride, count: 12)
+            animal.texture = frames[direction.column][step]
+            let p = ghost ? (runner.center + runners[1].center) * 0.4 : runner.center
+            animal.position = CGPoint(x: p.x, y: p.y)
+            animal.xScale = direction.mirror
+            animal.zRotation = direction.residual + runner.roll
+            let collar = direction.project(-0.20, 0, 0.91 - 1.1, scale: animal.size.width / 4.45)
+            collars.append(animal.convert(CGPoint(x: collar.x, y: collar.y), to: root))
+            #if os(iOS)
+            if !ghost {
+                // A glint leaves the hind hoof on push-off. Sampling the
+                // stride keeps every spark in sync through pauses and rewinds.
+                let cycle = runner.stride / (2 * .pi) + 0.26
+                let age = (cycle - floor(cycle)) * 3.8
+                let spark = glints[i]
+                spark.isHidden = age >= 1 || pace < 0.2
+                if !spark.isHidden {
+                    let foot = direction.project(-1.15 - age * 1.8, -0.25, -1.1 - age * 0.8,
+                                                 scale: animal.size.width / 4.45)
+                    spark.position = foot.cg
+                    spark.alpha = sin(age * .pi) * min(0.86, pace)
+                    spark.zRotation = age * 0.85
+                }
+                if i == FlightHarness.leader {
+                    nose?.position = direction.project(1.55 + 0.14 * cos(runner.stride), 0,
+                                                       0.46 - 0.14 * sin(runner.stride),
+                                                       scale: animal.size.width / 4.45).cg
+                    nose?.alpha = reduced ? 0.5 : 0.58 + 0.15 * cos(beat)
+                }
             }
-            let gait = phase - Double(i / 2) * 0.84 + (i.isMultiple(of: 2) ? 0.98 : -0.98)
-            animal.zRotation = pitch * 0.58 + (reduced ? 0 : 0.10 * sin(gait - 0.6) + bend * 0.22)
+            #endif
         }
-        for (i, rein) in reins.enumerated() {
-            let side = i.isMultiple(of: 2) ? 1.0 : -1.0
-            // Both reins leave the bow even on steep climbs, when Santa stays upright.
-            let yoke = -12 + side * 4
-            let start = i < 2 ? CGPoint(x: 36 * cos(pitch) - yoke * sin(pitch),
-                                        y: 36 * sin(pitch) + yoke * cos(pitch)) : deer[i-2].position
-            let end = deer[min(i, deer.count-1)].position
-            let x = end.x - start.x, y = end.y - start.y
-            rein.position = CGPoint(x: start.x + x / 2, y: start.y + y / 2)
-            rein.zRotation = atan2(y, x)
-            rein.xScale = hypot(x, y)
+        let path = CGMutablePath()
+        for side in 0..<(ghost ? 1 : 2) {
+            let lateral = (side == 0 ? 1.0 : -1.0) * view.mirror
+            let hitch = view.project(1.53, lateral * 0.46, 1.26 - 1.42, scale: hull.size.width / 4.65)
+            var start = hull.convert(CGPoint(x: hitch.x, y: hitch.y), to: root)
+            path.move(to: start)
+            for row in 0..<(ghost ? 1 : 5) {
+                let end = collars[min(collars.count - 1, row * 2 + side)]
+                let dx = end.x - start.x, dy = end.y - start.y
+                let length = max(1, hypot(dx, dy))
+                // A taut outside rein, a little slack on the inside of a
+                // turn. Both hang more when the team comes to a hover.
+                let sideSign = side == 0 ? 1.0 : -1.0
+                let tension = min(1, max(0, pace - sideSign * bank * 0.38))
+                let flutter = reduced ? 0 : 1.8 * sin(phase - Double(row) * 0.82 + sideSign)
+                let sag = 2 + (1 - tension) * 6.5 + flutter
+                let curve = min(4, length * 0.09) * bank
+                let control = CGPoint(x: start.x + 0.5 * dx + dy / length * curve,
+                                      y: start.y + 0.5 * dy - dx / length * curve - sag)
+                path.addQuadCurve(to: end, control: control)
+                start = end
+            }
         }
+        traces.path = path
+        gold.path = path
     }
 }

@@ -28,6 +28,8 @@
 		0A3A1ED2D176C0B5054A0B4A /* city01c.png in Resources */ = {isa = PBXBuildFile; fileRef = 92A236AD050C3BD2144C6284 /* city01c.png */; };
 		0A6F9DF64BF14296CFBEAD5D /* town-tll.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 8CD20124E71A50A6B500ABB1 /* town-tll.jpg */; };
 		0ABE1707E4C15688290454CB /* town-luz.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 4AD77CDBFA48C6131BF33853 /* town-luz.jpg */; };
+		0ACA839323746CD2E7987C9C /* flightDeer.png in Resources */ = {isa = PBXBuildFile; fileRef = 637DB47E86CCFC80F521B585 /* flightDeer.png */; };
+		0B48850CEA1E590B9654EDDF /* flightDriver.png in Resources */ = {isa = PBXBuildFile; fileRef = D08CC21A882008D8B73C391E /* flightDriver.png */; };
 		0C4ED2A10035B2D792596D31 /* city09a.png in Resources */ = {isa = PBXBuildFile; fileRef = 0B1F4F92818DACAF22B8D1D4 /* city09a.png */; };
 		0CB84FE142F948CAB862F063 /* sleigh.png in Resources */ = {isa = PBXBuildFile; fileRef = 8FC2EB7DA1F88046CE9FE91B /* sleigh.png */; };
 		0CDD0590633BAE34FC49118F /* ProgressCampaign.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9EA584CD649517E60179389 /* ProgressCampaign.swift */; };
@@ -142,6 +144,7 @@
 		4B7B6DE712E99B053520323A /* leadDeer7.png in Resources */ = {isa = PBXBuildFile; fileRef = 1FD3535989BB57FBF918001A /* leadDeer7.png */; };
 		4D7790FA839DC6E8754FCA4B /* HUDChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53544675A08D1C4DACBF72AF /* HUDChrome.swift */; };
 		4D9FA34C727162A46883F6C2 /* LevelFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41C1412C5BED8201B14E0DC9 /* LevelFactory.swift */; };
+		4E164C03E416A0EBFFCE3D47 /* FlightHarness.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E001C9C9DAF6FDB231C64B3 /* FlightHarness.swift */; };
 		4E94652EA57A9032BC5883E7 /* city29a.png in Resources */ = {isa = PBXBuildFile; fileRef = 8F68D226C93ABFE003F54C97 /* city29a.png */; };
 		4F41CF6C5EE192F9D7338401 /* AsteroidScaleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EA87C83674C75BFA109F5C9 /* AsteroidScaleTests.swift */; };
 		4F70678884997F05C419B07E /* VisualStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = C57D107E34C022C855BA62A6 /* VisualStyle.swift */; };
@@ -149,6 +152,7 @@
 		4FD28090D99D4189DC08FC54 /* city14a.png in Resources */ = {isa = PBXBuildFile; fileRef = A87136340F39995872E6B282 /* city14a.png */; };
 		4FEE1A555A7ED16DDDE4F047 /* city14a.png in Resources */ = {isa = PBXBuildFile; fileRef = A87136340F39995872E6B282 /* city14a.png */; };
 		500464DDAAC5B469CCACA8C3 /* GlowTextureDrawing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 099AA9444D83881806E130C7 /* GlowTextureDrawing.swift */; };
+		5054AC30FEDBF8B502D27DB0 /* SantaHarnessTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4E23046C3193F8CE6242296 /* SantaHarnessTests.swift */; };
 		5087EB57413FE3F28599C137 /* leadDeer3.png in Resources */ = {isa = PBXBuildFile; fileRef = 4044CBF0F71383E2ECAB2EA6 /* leadDeer3.png */; };
 		50EB7863D9FD1F80D0588876 /* past.png in Resources */ = {isa = PBXBuildFile; fileRef = F0CD386766E11A150643E346 /* past.png */; };
 		51CD9D7CE17AE92202C5D773 /* WatchArenaScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BDE228AA12F95F77CC9BC95 /* WatchArenaScene.swift */; };
@@ -158,6 +162,7 @@
 		54CEDB48131A349ED38636AF /* lit4.png in Resources */ = {isa = PBXBuildFile; fileRef = 3D262A57038AE0BACD015470 /* lit4.png */; };
 		562267F498C648949D270CB0 /* town-yqb.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 6D98E68568DF09F0D49D2609 /* town-yqb.jpg */; };
 		56841C8A096DB3B191B43B33 /* ProgressStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA04E64E2D54305E24EFDAD4 /* ProgressStore.swift */; };
+		5695AD81B48DC3810DC63B95 /* flightLeader.png in Resources */ = {isa = PBXBuildFile; fileRef = 2A75616E44702CDC1AB1119B /* flightLeader.png */; };
 		570E2E002A02E16CA0A22B2D /* harnessDeer.png in Resources */ = {isa = PBXBuildFile; fileRef = D03D681E6C1E460A5D6CEF90 /* harnessDeer.png */; };
 		5785AF8F88D75B089A4A3CA6 /* ArenaFXCoverageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F2B33CC7E41404A49EF12BA /* ArenaFXCoverageTests.swift */; };
 		57A7134D62458B784BBA72C6 /* SantaBookTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37D0BF88A722C242652CA88A /* SantaBookTests.swift */; };
@@ -322,6 +327,7 @@
 		AE102896C20FC100D6C864A2 /* MechanicDemoScenario.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1023225E50EDD60963331457 /* MechanicDemoScenario.swift */; };
 		AFF2D58BFB6F2D83720BA882 /* SleighTeam.swift in Sources */ = {isa = PBXBuildFile; fileRef = 806C9A2BEB19F716BD6A496E /* SleighTeam.swift */; };
 		B0D647EF29E3C35606FEFEC4 /* LevelBlueprint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07D9450C2F1C69A7165C2AD4 /* LevelBlueprint.swift */; };
+		B0D7F59BB6EB31B48CEEBA90 /* FlightHarness.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E001C9C9DAF6FDB231C64B3 /* FlightHarness.swift */; };
 		B233F337324F175EC15FFD18 /* WikiGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2587703AF3B71F993AF1070C /* WikiGuide.swift */; };
 		B25832FD8D94F5D73E183124 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F0CA734C52C9F53B6659873 /* RootView.swift */; };
 		B299CB86B66BE7530C1573AE /* WatchStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EB79EFAAC7E2F87E520913F /* WatchStore.swift */; };
@@ -330,6 +336,7 @@
 		B2FCD35E808B98A43312B5B0 /* FlightWire.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83312BA93EE4A126D6744835 /* FlightWire.swift */; };
 		B30AFD88D6181E914EB56446 /* town-nyc.jpg in Resources */ = {isa = PBXBuildFile; fileRef = EDA97156602CF06B52A60DAB /* town-nyc.jpg */; };
 		B30D432C7731294FDC7AE9C4 /* CityFinale.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32968396A45D8F17281780F4 /* CityFinale.swift */; };
+		B4B9BA93715AABD5434CA4FD /* flightChassis.png in Resources */ = {isa = PBXBuildFile; fileRef = 66B894A2EBA821E301871F6A /* flightChassis.png */; };
 		B5EBD9692A08D4A965FEBB63 /* ShopView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 354EBB57B4313E203FE67AAD /* ShopView.swift */; };
 		B63E32E17E06B49C1C84A23F /* WinterRecords.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4E4AFCF1370EEEA120D6BDB /* WinterRecords.swift */; };
 		B646FD251C42F8DEF09EB5B6 /* city11a.png in Resources */ = {isa = PBXBuildFile; fileRef = BEE76A39ABD36EFBCFB4F3E6 /* city11a.png */; };
@@ -338,6 +345,7 @@
 		B75EE3C6EABD03C0D15AC6DD /* FlightWorldTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5C7ADEA91BBEC76C62D8FA8 /* FlightWorldTests.swift */; };
 		B98A7666D20DA9828010C979 /* ArenaTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2A40A6505EC86386FF2BA23 /* ArenaTheme.swift */; };
 		BA7044C57FF929E20B7D1458 /* sunlit.png in Resources */ = {isa = PBXBuildFile; fileRef = DF87460886D9BC7CDBE31136 /* sunlit.png */; };
+		BB197E7A2D75EA114CD3AD11 /* flightCargo.png in Resources */ = {isa = PBXBuildFile; fileRef = 85B147018898CD4778BB5157 /* flightCargo.png */; };
 		BB8412A20CCD9AE32A6977BD /* SimulationEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57DAF1CFE5BFE48F1E490145 /* SimulationEffects.swift */; };
 		BC98001BAEBA482AD7869B2C /* WinterSound.swift in Sources */ = {isa = PBXBuildFile; fileRef = 333F61A443D26DC334BE47CE /* WinterSound.swift */; };
 		BCB49F3F58960937F170ED1C /* WorldsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18EFF3329D5260EDDFC05BE8 /* WorldsView.swift */; };
@@ -357,6 +365,7 @@
 		C12FF6215171D2D4E2650AEA /* PocketWatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F84CBCCD11EA4AA4CC3C811 /* PocketWatch.swift */; };
 		C1C351A26832735C704C8581 /* powder.wav in Resources */ = {isa = PBXBuildFile; fileRef = CA1F6733E14C655D692DB2C8 /* powder.wav */; };
 		C25397B9476EDAB2FEB43E65 /* CityAtlas.swift in Sources */ = {isa = PBXBuildFile; fileRef = 406395D92EA22B58E6F12053 /* CityAtlas.swift */; };
+		C25A6546999795A5AB104F92 /* flightDeer.png in Resources */ = {isa = PBXBuildFile; fileRef = 19F315FEDDB3C5D4F4D00688 /* flightDeer.png */; };
 		C291BBB1EEB24F6E1718FCBC /* leadDeer5.png in Resources */ = {isa = PBXBuildFile; fileRef = 06A9CB3F55DA17215A1378DE /* leadDeer5.png */; };
 		C3F249F6FA52E712EA2DAD0C /* FlightCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94E3E59CFF1368A21E6C5BB3 /* FlightCatalogTests.swift */; };
 		C4C97EA5BBB14C6D4724CE11 /* ArenaRockBuild.swift in Sources */ = {isa = PBXBuildFile; fileRef = 359089611FDBDE265B760D7B /* ArenaRockBuild.swift */; };
@@ -433,6 +442,7 @@
 		E4BF64D745FE3E749457FBDD /* town-sto.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 36B0C82C91CE1F19242FAAD6 /* town-sto.jpg */; };
 		E4E8B89C5D747E776AE15DDB /* SpriteTextures.swift in Sources */ = {isa = PBXBuildFile; fileRef = E608F41D23605EE08078031E /* SpriteTextures.swift */; };
 		E50D5AE5A5E0B3A9E1040497 /* harnessDeer4.png in Resources */ = {isa = PBXBuildFile; fileRef = 68FCFF9F6D50D0DD5A4C4E19 /* harnessDeer4.png */; };
+		E535D56E275B0EE4EF18C133 /* flightDriver.png in Resources */ = {isa = PBXBuildFile; fileRef = E80612C852D0AB3F3A4F2AD8 /* flightDriver.png */; };
 		E5780C9B635B71DEBF0784F3 /* PauseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99917F4C6A4C28E610E18779 /* PauseView.swift */; };
 		E58ACEA718ABF31759636FF1 /* ArenaHudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75B170F5955A9497EA739886 /* ArenaHudSync.swift */; };
 		E66E0E56B8F4B3A7FB52B0C9 /* LevelSeals.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C14A82EE315B6F4C339ACA /* LevelSeals.swift */; };
@@ -446,8 +456,10 @@
 		EA605BB2DE8894AECA3EB0B8 /* City.swift in Sources */ = {isa = PBXBuildFile; fileRef = 999D3ADD335B3FDB9783977B /* City.swift */; };
 		EAB2BB7A5DCCB3273E7C925D /* SantaProjectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC52B5802223E73F1BABBE4C /* SantaProjectionTests.swift */; };
 		EAB816DAF8BEAA856D411B5B /* ArenaMoverSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C67DA3D474EC6C7D838373C /* ArenaMoverSync.swift */; };
+		EABEF2A9189A076FFF029990 /* flightChassis.png in Resources */ = {isa = PBXBuildFile; fileRef = 9640497A70640FF4364F73A4 /* flightChassis.png */; };
 		EB33FE57996BA834DD590F80 /* FlightPhoneLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3575AB43A78BC323BEEE9579 /* FlightPhoneLink.swift */; };
 		EB36D377987D5D148E98794F /* timeLid.png in Resources */ = {isa = PBXBuildFile; fileRef = 48F08C06993547D568AB14B4 /* timeLid.png */; };
+		EB95A49C66B98D263CA25CB1 /* flightCargo.png in Resources */ = {isa = PBXBuildFile; fileRef = B684DCA350966744F6419473 /* flightCargo.png */; };
 		ED905DE4733105BEC26BE526 /* city13a.png in Resources */ = {isa = PBXBuildFile; fileRef = 560B79EAF7B049BC9E3CAF09 /* city13a.png */; };
 		EDF4E1ECC65FC23817A1F6BD /* PhoneWatchLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = C19A0C00FB40E9F9FB766ACC /* PhoneWatchLink.swift */; };
 		EE73E050F4BA05F368B33C2E /* city04a.png in Resources */ = {isa = PBXBuildFile; fileRef = 95B56E56A2A52BED9B3AC44A /* city04a.png */; };
@@ -477,6 +489,7 @@
 		F96C13A50D94CB8F67081F37 /* harnessDeer2.png in Resources */ = {isa = PBXBuildFile; fileRef = 0B7FB6F57AD95D840D8F4DFC /* harnessDeer2.png */; };
 		F99DC72F8FFA5B3E94C78060 /* cottage2.png in Resources */ = {isa = PBXBuildFile; fileRef = 5B8DF0DDD896AF8F207A9D65 /* cottage2.png */; };
 		F9EAC9656C8576AE0644D37E /* WinterApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7383692CF058E168F9216133 /* WinterApp.swift */; };
+		FB63245F42AF0A724A55E78D /* flightLeader.png in Resources */ = {isa = PBXBuildFile; fileRef = 6E7E4A5D1D6C6CA87E7DF00E /* flightLeader.png */; };
 		FD1050289EC36E8743FFF023 /* AtlasChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = A60910B41D7257B0BDAC3CCE /* AtlasChrome.swift */; };
 		FDC089568324DCECC2C7FED4 /* TownPainting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50FA511C17522334CEBAEDC0 /* TownPainting.swift */; };
 		FDD494EDFA20DB0C6016622F /* LabCoverageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2956A36EA492FC6EA80661C1 /* LabCoverageTests.swift */; };
@@ -578,6 +591,7 @@
 		17FEB5A044C7338F0383C2CE /* HandcraftedCoreMaps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandcraftedCoreMaps.swift; sourceTree = "<group>"; };
 		18EFF3329D5260EDDFC05BE8 /* WorldsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldsView.swift; sourceTree = "<group>"; };
 		194EA970BDA85C19DC061F34 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		19F315FEDDB3C5D4F4D00688 /* flightDeer.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = flightDeer.png; sourceTree = "<group>"; };
 		1A681C76BA1D848C2345267C /* RenderFrame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderFrame.swift; sourceTree = "<group>"; };
 		1ACA31FB7AA5C25F9891317E /* ArenaDebrisFX.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArenaDebrisFX.swift; sourceTree = "<group>"; };
 		1B46F657ABB0B8315E62BD93 /* ArenaProjection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArenaProjection.swift; sourceTree = "<group>"; };
@@ -601,6 +615,7 @@
 		2956A36EA492FC6EA80661C1 /* LabCoverageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabCoverageTests.swift; sourceTree = "<group>"; };
 		29CC365DC22AADC4AEC241C4 /* midnight.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = midnight.wav; sourceTree = "<group>"; };
 		2A6F3235C33B80E97825FB1A /* sleighEmpty.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = sleighEmpty.png; sourceTree = "<group>"; };
+		2A75616E44702CDC1AB1119B /* flightLeader.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = flightLeader.png; sourceTree = "<group>"; };
 		2B483B6D1C012B0DEFD44E10 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		2C155CA4430C5F512C247CF0 /* GlowTextures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlowTextures.swift; sourceTree = "<group>"; };
 		2DB537A4616C84D5E90EC346 /* SimulationTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimulationTypes.swift; sourceTree = "<group>"; };
@@ -662,6 +677,7 @@
 		4B5F14F948E059FBE944142D /* WristRegulation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WristRegulation.swift; sourceTree = "<group>"; };
 		4C86251C17AA042908909645 /* watchface.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = watchface.png; sourceTree = "<group>"; };
 		4CCF4CB87B3D77D94E3F32C8 /* float.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = float.png; sourceTree = "<group>"; };
+		4E001C9C9DAF6FDB231C64B3 /* FlightHarness.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightHarness.swift; sourceTree = "<group>"; };
 		4F6F0CC039E3C2F8D3307012 /* BonusKind.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BonusKind.swift; sourceTree = "<group>"; };
 		50575DF7875024C2A3B96C74 /* town-par.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "town-par.jpg"; sourceTree = "<group>"; };
 		50FA511C17522334CEBAEDC0 /* TownPainting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TownPainting.swift; sourceTree = "<group>"; };
@@ -681,11 +697,13 @@
 		5BEEDCF5213C02CD32406043 /* town-ist.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "town-ist.jpg"; sourceTree = "<group>"; };
 		5D5DA97EE0EC1A7E3BA9EF8A /* ArenaShapeKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArenaShapeKit.swift; sourceTree = "<group>"; };
 		608712F54276C6D6A8FDA612 /* leadDeer1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = leadDeer1.png; sourceTree = "<group>"; };
+		637DB47E86CCFC80F521B585 /* flightDeer.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = flightDeer.png; sourceTree = "<group>"; };
 		649C211D21651F5462C6427B /* TillyWrist.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = TillyWrist.jpg; sourceTree = "<group>"; };
 		655296264A5EF4FAE83D1834 /* CoverageHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoverageHost.swift; sourceTree = "<group>"; };
 		6575D44A19953377E6B616FB /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		65B57005EF5BCA88448350A9 /* town-jer.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "town-jer.jpg"; sourceTree = "<group>"; };
 		66B598BFC3C199C1A21450A8 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		66B894A2EBA821E301871F6A /* flightChassis.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = flightChassis.png; sourceTree = "<group>"; };
 		66BA858F8CB54C8C8E698CE0 /* plane.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = plane.png; sourceTree = "<group>"; };
 		670764E71B349A566399CD8F /* town-nue.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "town-nue.jpg"; sourceTree = "<group>"; };
 		67BF69656B3D59CC3AC08D22 /* SleighWake.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleighWake.swift; sourceTree = "<group>"; };
@@ -698,6 +716,7 @@
 		6A6132E5A3512A794727D559 /* LegacyArt.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = LegacyArt.xcassets; sourceTree = "<group>"; };
 		6D98E68568DF09F0D49D2609 /* town-yqb.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "town-yqb.jpg"; sourceTree = "<group>"; };
 		6E3EC00ACCB76B153B0BC11B /* city01a.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = city01a.png; sourceTree = "<group>"; };
+		6E7E4A5D1D6C6CA87E7DF00E /* flightLeader.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = flightLeader.png; sourceTree = "<group>"; };
 		6F308A1BD37FDF59FE84C7B8 /* Vec2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vec2.swift; sourceTree = "<group>"; };
 		6FF81401EE8B689E21F3DF29 /* town-inn.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "town-inn.jpg"; sourceTree = "<group>"; };
 		7026465B1D7C23E44C44018F /* GameSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameSession.swift; sourceTree = "<group>"; };
@@ -735,6 +754,7 @@
 		83312BA93EE4A126D6744835 /* FlightWire.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightWire.swift; sourceTree = "<group>"; };
 		83A1A5A43E194A00658568BE /* Airway.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Airway.swift; sourceTree = "<group>"; };
 		844264196A1E2E2706C7214E /* UpgradeTree.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpgradeTree.swift; sourceTree = "<group>"; };
+		85B147018898CD4778BB5157 /* flightCargo.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = flightCargo.png; sourceTree = "<group>"; };
 		85E407E9EB58F04F3B8785C3 /* WatchFlightMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchFlightMenu.swift; sourceTree = "<group>"; };
 		8635FB36141D37484880AA16 /* ArenaCombatFX.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArenaCombatFX.swift; sourceTree = "<group>"; };
 		86F39031729D042A590BC8A5 /* death.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = death.wav; sourceTree = "<group>"; };
@@ -767,6 +787,7 @@
 		94FFA48A30ECDD31D80A5D09 /* MinuteDial.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = MinuteDial.png; sourceTree = "<group>"; };
 		95B56E56A2A52BED9B3AC44A /* city04a.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = city04a.png; sourceTree = "<group>"; };
 		96017F67FF285A4400EE8F71 /* city22a.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = city22a.png; sourceTree = "<group>"; };
+		9640497A70640FF4364F73A4 /* flightChassis.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = flightChassis.png; sourceTree = "<group>"; };
 		96711535532DF734AEF806EE /* ShopInspectors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShopInspectors.swift; sourceTree = "<group>"; };
 		9740D1BCE9319217DB7E2979 /* WorldSimulationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldSimulationTests.swift; sourceTree = "<group>"; };
 		97696FFCBF8755B6D306340E /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -822,6 +843,7 @@
 		B3C72B518D24FD1F057BF3F1 /* spawn.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = spawn.wav; sourceTree = "<group>"; };
 		B4E4AFCF1370EEEA120D6BDB /* WinterRecords.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WinterRecords.swift; sourceTree = "<group>"; };
 		B5B3631ED2D35E519C0249CA /* SimulationMovers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimulationMovers.swift; sourceTree = "<group>"; };
+		B684DCA350966744F6419473 /* flightCargo.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = flightCargo.png; sourceTree = "<group>"; };
 		B79D7B046833830F8A448D1F /* EndlessGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EndlessGenerator.swift; sourceTree = "<group>"; };
 		B8E07917D365C6D0E7E09C7D /* town-vie.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "town-vie.jpg"; sourceTree = "<group>"; };
 		B8EFDB3B471C2B17D0EFD057 /* ResultsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultsView.swift; sourceTree = "<group>"; };
@@ -858,6 +880,7 @@
 		CFC4F340749076839C7DE13D /* ArenaDebrisTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArenaDebrisTests.swift; sourceTree = "<group>"; };
 		CFCC29B5820F629AB9AAA939 /* WristJourney.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WristJourney.swift; sourceTree = "<group>"; };
 		D03D681E6C1E460A5D6CEF90 /* harnessDeer.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = harnessDeer.png; sourceTree = "<group>"; };
+		D08CC21A882008D8B73C391E /* flightDriver.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = flightDriver.png; sourceTree = "<group>"; };
 		D09FFFA30794C939184CC161 /* HandcraftedEarlyMaps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandcraftedEarlyMaps.swift; sourceTree = "<group>"; };
 		D13465C2CB20C70957DF5817 /* city07a.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = city07a.png; sourceTree = "<group>"; };
 		D1915ED1424B87B71EE762D1 /* ArenaPickupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArenaPickupTests.swift; sourceTree = "<group>"; };
@@ -888,6 +911,7 @@
 		E535E3F797B7DD5BF9B9305F /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		E5C7ADEA91BBEC76C62D8FA8 /* FlightWorldTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightWorldTests.swift; sourceTree = "<group>"; };
 		E608F41D23605EE08078031E /* SpriteTextures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpriteTextures.swift; sourceTree = "<group>"; };
+		E80612C852D0AB3F3A4F2AD8 /* flightDriver.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = flightDriver.png; sourceTree = "<group>"; };
 		E8F82A4D86452ECE7BF83428 /* AtlasMobius.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AtlasMobius.swift; sourceTree = "<group>"; };
 		E923C6ADA1A967DE95FB9236 /* leadDeer0.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = leadDeer0.png; sourceTree = "<group>"; };
 		E9418282F22A74AA5C49EE99 /* SimulationClock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimulationClock.swift; sourceTree = "<group>"; };
@@ -907,6 +931,7 @@
 		F1E629412D14789B950FF9CF /* ActorFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActorFactory.swift; sourceTree = "<group>"; };
 		F1F382707B17E73A4923C1E5 /* RemoteHUD.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteHUD.swift; sourceTree = "<group>"; };
 		F2661C784D226E1326CA7E24 /* EchoWatch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = EchoWatch.entitlements; sourceTree = "<group>"; };
+		F4E23046C3193F8CE6242296 /* SantaHarnessTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SantaHarnessTests.swift; sourceTree = "<group>"; };
 		F52096F69C177C5321FD759A /* leadDeer4.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = leadDeer4.png; sourceTree = "<group>"; };
 		F768272D77830DEA4DA75922 /* FlightHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightHistory.swift; sourceTree = "<group>"; };
 		F77FDFB6FA0A364BE0A349A3 /* AppModelCoverageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModelCoverageTests.swift; sourceTree = "<group>"; };
@@ -980,6 +1005,7 @@
 				6575D44A19953377E6B616FB /* PrivacyInfo.xcprivacy */,
 				649C211D21651F5462C6427B /* TillyWrist.jpg */,
 				1FAFAB436D2D69028107B4D9 /* App */,
+				DE6B5A253F1E3C55CF431B4D /* FlightArt */,
 				5DD6B4BA303D7E38F566A36C /* Play */,
 				28DBC4B3CC5B6E3813EDEB83 /* Remote */,
 				3ACD901AB467E6202187B169 /* Towns */,
@@ -1359,6 +1385,11 @@
 		636E6A94F83B981251DBEABC /* Art */ = {
 			isa = PBXGroup;
 			children = (
+				85B147018898CD4778BB5157 /* flightCargo.png */,
+				9640497A70640FF4364F73A4 /* flightChassis.png */,
+				637DB47E86CCFC80F521B585 /* flightDeer.png */,
+				D08CC21A882008D8B73C391E /* flightDriver.png */,
+				2A75616E44702CDC1AB1119B /* flightLeader.png */,
 				52832FAFF24E6B42BFF9077C /* mitten.png */,
 				48F08C06993547D568AB14B4 /* timeLid.png */,
 			);
@@ -1435,6 +1466,7 @@
 		6E7AFC65B039865D4CE34C13 /* Flight */ = {
 			isa = PBXGroup;
 			children = (
+				4E001C9C9DAF6FDB231C64B3 /* FlightHarness.swift */,
 				83312BA93EE4A126D6744835 /* FlightWire.swift */,
 				806C9A2BEB19F716BD6A496E /* SleighTeam.swift */,
 				CFCC29B5820F629AB9AAA939 /* WristJourney.swift */,
@@ -1449,6 +1481,7 @@
 				EC24CAB055F391F6F84E5741 /* FlightRouteFixtures.swift */,
 				E5C7ADEA91BBEC76C62D8FA8 /* FlightWorldTests.swift */,
 				37D0BF88A722C242652CA88A /* SantaBookTests.swift */,
+				F4E23046C3193F8CE6242296 /* SantaHarnessTests.swift */,
 				230F8D55D106534CD624DFBA /* SantaMinuteTests.swift */,
 				BC52B5802223E73F1BABBE4C /* SantaProjectionTests.swift */,
 				AC394259A231A53305C643BB /* SantaSleighTests.swift */,
@@ -1878,6 +1911,18 @@
 			path = Chrome;
 			sourceTree = "<group>";
 		};
+		DE6B5A253F1E3C55CF431B4D /* FlightArt */ = {
+			isa = PBXGroup;
+			children = (
+				B684DCA350966744F6419473 /* flightCargo.png */,
+				66B894A2EBA821E301871F6A /* flightChassis.png */,
+				19F315FEDDB3C5D4F4D00688 /* flightDeer.png */,
+				E80612C852D0AB3F3A4F2AD8 /* flightDriver.png */,
+				6E7E4A5D1D6C6CA87E7DF00E /* flightLeader.png */,
+			);
+			path = FlightArt;
+			sourceTree = "<group>";
+		};
 		DE921BF36107B9745DA2233F /* Towns */ = {
 			isa = PBXGroup;
 			children = (
@@ -2271,6 +2316,11 @@
 				8427C95F4D2BEAA7C56AF731 /* cottage3.png in Resources */,
 				BDEFBBEE5E4BD14048521475 /* cottage4.png in Resources */,
 				C048BF8D1C4AA5657FE4AE5E /* deer.png in Resources */,
+				EB95A49C66B98D263CA25CB1 /* flightCargo.png in Resources */,
+				B4B9BA93715AABD5434CA4FD /* flightChassis.png in Resources */,
+				C25A6546999795A5AB104F92 /* flightDeer.png in Resources */,
+				E535D56E275B0EE4EF18C133 /* flightDriver.png in Resources */,
+				FB63245F42AF0A724A55E78D /* flightLeader.png in Resources */,
 				400F3752ADD94CD324332943 /* float.png in Resources */,
 				A7EE503925EC52ABF9AD44F6 /* frostDeer.png in Resources */,
 				7FEFA08585A2DD70657D8579 /* giftSack.png in Resources */,
@@ -2393,6 +2443,11 @@
 				1B20FE07940972310640C005 /* cottage3.png in Resources */,
 				F8245AF7F77B06C3C67C5473 /* cottage4.png in Resources */,
 				C90AF045DC03792544A7A955 /* deer.png in Resources */,
+				BB197E7A2D75EA114CD3AD11 /* flightCargo.png in Resources */,
+				EABEF2A9189A076FFF029990 /* flightChassis.png in Resources */,
+				0ACA839323746CD2E7987C9C /* flightDeer.png in Resources */,
+				0B48850CEA1E590B9654EDDF /* flightDriver.png in Resources */,
+				5695AD81B48DC3810DC63B95 /* flightLeader.png in Resources */,
 				E9CFE9EA33B35C08BF6425D0 /* float.png in Resources */,
 				292AA1BE890D0FA48805C545 /* frostDeer.png in Resources */,
 				5EBEDA02C29B1F0CCA1A55C5 /* gift.wav in Resources */,
@@ -2668,6 +2723,7 @@
 				26B0DE170A7CC6B023DCEB42 /* FlightActors.swift in Sources */,
 				7A5F1CAAD19CB7DB97BC1CFB /* FlightBook.swift in Sources */,
 				92C11D842E707C90230D256F /* FlightGeometry.swift in Sources */,
+				B0D7F59BB6EB31B48CEEBA90 /* FlightHarness.swift in Sources */,
 				8AC2421BAA98F22E689FE8A0 /* FlightHistory.swift in Sources */,
 				CA140A62B780DD4DE728C629 /* FlightLedger.swift in Sources */,
 				EB33FE57996BA834DD590F80 /* FlightPhoneLink.swift in Sources */,
@@ -2711,6 +2767,7 @@
 				C25397B9476EDAB2FEB43E65 /* CityAtlas.swift in Sources */,
 				87245C7D455EB46FEA839470 /* EchoWatchApp.swift in Sources */,
 				788B9273957241426317C4D9 /* FlightGeometry.swift in Sources */,
+				4E164C03E416A0EBFFCE3D47 /* FlightHarness.swift in Sources */,
 				35BA23B3184F9758C3314145 /* FlightHistory.swift in Sources */,
 				FFB8DA9CE3A7E168DC97966D /* FlightReplay.swift in Sources */,
 				B2FCD35E808B98A43312B5B0 /* FlightWire.swift in Sources */,
@@ -2746,6 +2803,7 @@
 				CB88E428FEC4DAA40D8B113A /* FlightRouteFixtures.swift in Sources */,
 				B75EE3C6EABD03C0D15AC6DD /* FlightWorldTests.swift in Sources */,
 				57A7134D62458B784BBA72C6 /* SantaBookTests.swift in Sources */,
+				5054AC30FEDBF8B502D27DB0 /* SantaHarnessTests.swift in Sources */,
 				75ED467DBA94E1CA574A3AAB /* SantaMinuteTests.swift in Sources */,
 				EAB2BB7A5DCCB3273E7C925D /* SantaProjectionTests.swift in Sources */,
 				03216C031A90125FC1FC1CAE /* SantaSleighTests.swift in Sources */,
@@ -2906,7 +2964,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 37;
+				CURRENT_PROJECT_VERSION = 38;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = XMS5ZC28UJ;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -3028,7 +3086,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 37;
+				CURRENT_PROJECT_VERSION = 38;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = XMS5ZC28UJ;
 				ENABLE_NS_ASSERTIONS = NO;
