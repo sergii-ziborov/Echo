@@ -102,14 +102,15 @@ struct WatchRootView: View {
                             .foregroundStyle(Winter.cream)
                             .background(WatchPlaque(red: true))
                     }.buttonStyle(.plain)
-                .confirmationDialog(Winter.text("resetInfo"), isPresented: $resetRequested, titleVisibility: .visible) {
-                    Button(Winter.text("reset"), role: .destructive) {
-                        do { try store.reset() } catch { resetFailed = true }
+                    .confirmationDialog(Winter.text("resetInfo"), isPresented: $resetRequested, titleVisibility: .visible) {
+                        Button(Winter.text("reset"), role: .destructive) {
+                            do { try store.reset() } catch { resetFailed = true }
+                        }
                     }
-                }
-                .alert(Winter.text("saveIssue"), isPresented: $resetFailed) {
-                    Button(Winter.text("ok")) { resetFailed = false }
-                }
+                    .alert(Winter.text("saveIssue"), isPresented: $resetFailed) {
+                        Button(Winter.text("ok")) { resetFailed = false }
+                    }
+                    mapCredits
                 }.padding(.horizontal, 3).padding(.bottom, 12)
             }
         }
@@ -118,6 +119,22 @@ struct WatchRootView: View {
 #if DEBUG
         .onAppear { WatchCapture.signal("settings") }
 #endif
+    }
+
+    private var mapCredits: some View {
+        VStack(spacing: 7) {
+            Text(Winter.text("mapCredits")).font(.headline).accessibilityAddTraits(.isHeader)
+            Text(Winter.text("mapNote"))
+            Text("[© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [ODbL](https://opendatacommons.org/licenses/odbl/1-0/)")
+            Text("[OpenFreeMap](https://openfreemap.org) · [© OpenMapTiles](https://openmaptiles.org)")
+            Link(Winter.text("mapData"),
+                 destination: URL(string: "https://github.com/sergii-ziborov/Echo/tree/main/docs/cities/maps")!)
+                .buttonStyle(.plain).foregroundStyle(Winter.gold).frame(minHeight: 38)
+        }
+        .font(.system(.footnote, design: .rounded)).foregroundStyle(Winter.cream).tint(Winter.gold)
+        .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+        .padding(9).frame(maxWidth: .infinity)
+        .background(Winter.sky.opacity(0.85), in: RoundedRectangle(cornerRadius: 13))
     }
 
     private func help(_ description: String) -> some View {

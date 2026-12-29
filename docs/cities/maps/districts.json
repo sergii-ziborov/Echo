@@ -1,0 +1,1350 @@
+[
+  {
+    "id": "rov",
+    "lat": 66.502907,
+    "lon": 25.742259,
+    "landmark": "Jätkänkynttilä",
+    "water": "Kemijoki; Ounasjoki joins to north",
+    "bridges": "Jätkänkynttilä; Ounaskosken silta",
+    "source": [
+      "https://www.openstreetmap.org/#map=17/66.502907/25.742259",
+      "https://www.visitrovaniemi.fi/arctic-capital-architecture/",
+      "https://www.geonames.org/13471480/jaetkaenkynttilae.html"
+    ],
+    "tiles": [
+      [
+        12,
+        2340,
+        1023
+      ],
+      [
+        12,
+        2340,
+        1024
+      ],
+      [
+        12,
+        2340,
+        1025
+      ],
+      [
+        12,
+        2341,
+        1023
+      ],
+      [
+        12,
+        2341,
+        1024
+      ],
+      [
+        12,
+        2341,
+        1025
+      ]
+    ],
+    "frame": [
+      426.465,
+      547.6838,
+      1.2554,
+      200.1327
+    ],
+    "crossing": {
+      "axis": -24.37,
+      "width": 241.5,
+      "midpoint": [
+        66.502881,
+        25.742404
+      ],
+      "west": [
+        66.503329,
+        25.739925
+      ],
+      "east": [
+        66.502433,
+        25.744882
+      ]
+    },
+    "unit": 1.25
+  },
+  {
+    "id": "tll",
+    "lat": 59.43692,
+    "lon": 24.74529,
+    "landmark": "Tallinn Town Hall",
+    "water": "None in Old Town",
+    "bridges": "None",
+    "source": [
+      "https://www.openstreetmap.org/#map=17/59.43692/24.74529",
+      "https://visitestonia.com/en/tallinn-town-hall-square",
+      "https://en.wikipedia.org/wiki/Tallinn_Town_Hall"
+    ],
+    "tiles": [
+      [
+        13,
+        4658,
+        2403
+      ],
+      [
+        13,
+        4658,
+        2404
+      ],
+      [
+        13,
+        4659,
+        2403
+      ],
+      [
+        13,
+        4659,
+        2404
+      ]
+    ],
+    "frame": [
+      536,
+      857,
+      0.55,
+      0
+    ],
+    "unit": 0.55
+  },
+  {
+    "id": "sto",
+    "lat": 59.3249,
+    "lon": 18.0707,
+    "landmark": "Stortorget",
+    "water": "Lake Mälaren, Norrström, Söderström and Saltsjön around Gamla stan",
+    "bridges": "Norrbro; Strömbron; Vasabron; Centralbron; Slussbron",
+    "source": [
+      "https://www.openstreetmap.org/#map=17/59.3249/18.0707",
+      "https://www.visitstockholm.com/o/stortorget/"
+    ],
+    "tiles": [
+      [
+        13,
+        4506,
+        2408
+      ],
+      [
+        13,
+        4506,
+        2409
+      ],
+      [
+        13,
+        4506,
+        2410
+      ],
+      [
+        13,
+        4507,
+        2408
+      ],
+      [
+        13,
+        4507,
+        2409
+      ],
+      [
+        13,
+        4507,
+        2410
+      ],
+      [
+        13,
+        4508,
+        2408
+      ],
+      [
+        13,
+        4508,
+        2409
+      ],
+      [
+        13,
+        4508,
+        2410
+      ]
+    ],
+    "frame": [
+      505.1618,
+      685.7299,
+      0.507,
+      -2.3708
+    ],
+    "unit": 0.7
+  },
+  {
+    "id": "cph",
+    "lat": 55.68022,
+    "lon": 12.58949,
+    "landmark": "Nyhavn",
+    "water": "Nyhavn canal, Copenhagen Inner Harbour",
+    "bridges": "Nyhavnsbroen; Inderhavnsbroen",
+    "source": [
+      "https://www.openstreetmap.org/#map=17/55.68022/12.58949",
+      "https://www.visitcopenhagen.com/copenhagen/planning/nyhavn-gdk474735",
+      "https://en.wikipedia.org/wiki/Nyhavn"
+    ],
+    "tiles": [
+      [
+        13,
+        4382,
+        2563
+      ],
+      [
+        13,
+        4382,
+        2564
+      ]
+    ],
+    "frame": [
+      653.9535,
+      773.7219,
+      0.4751,
+      -82.8615
+    ],
+    "unit": 0.42
+  },
+  {
+    "id": "bgo",
+    "lat": 60.39704,
+    "lon": 5.32338,
+    "landmark": "Bryggen",
+    "water": "Vågen (inlet, closed southeast end)",
+    "bridges": "None across Vågen",
+    "source": [
+      "https://www.openstreetmap.org/#map=17/60.39704/5.32338",
+      "https://en.visitbergen.com/things-to-do/bryggen-in-bergen-p878553",
+      "https://en.wikipedia.org/wiki/Bryggen"
+    ],
+    "tiles": [
+      [
+        13,
+        4216,
+        2360
+      ],
+      [
+        13,
+        4216,
+        2361
+      ],
+      [
+        13,
+        4217,
+        2360
+      ],
+      [
+        13,
+        4217,
+        2361
+      ]
+    ],
+    "frame": [
+      364.4535,
+      723.5582,
+      1.0697,
+      -18.3467
+    ],
+    "unit": 0.84
+  },
+  {
+    "id": "edi",
+    "lat": 55.9486,
+    "lon": -3.1999,
+    "landmark": "Edinburgh Castle",
+    "water": "None on castle ridge",
+    "bridges": "None over water",
+    "source": [
+      "https://www.openstreetmap.org/#map=17/55.9486/-3.1999",
+      "https://www.edinburghcastle.scot/the-castle/",
+      "https://en.wikipedia.org/wiki/Edinburgh_Castle"
+    ],
+    "tiles": [
+      [
+        13,
+        4022,
+        2552
+      ],
+      [
+        13,
+        4022,
+        2553
+      ],
+      [
+        13,
+        4023,
+        2552
+      ],
+      [
+        13,
+        4023,
+        2553
+      ]
+    ],
+    "frame": [
+      556,
+      904,
+      0.6,
+      0
+    ],
+    "unit": 0.6
+  },
+  {
+    "id": "lon",
+    "lat": 51.505538,
+    "lon": -0.075356,
+    "landmark": "Tower Bridge",
+    "water": "Thames",
+    "bridges": "Tower Bridge; London Bridge upstream",
+    "source": [
+      "https://www.openstreetmap.org/#map=17/51.505538/-0.075356",
+      "https://www.towerbridge.org.uk/stories/what-type-of-bridge-is-tower-bridge",
+      "https://en.wikipedia.org/wiki/Tower_Bridge"
+    ],
+    "tiles": [
+      [
+        12,
+        2046,
+        1361
+      ],
+      [
+        12,
+        2046,
+        1362
+      ],
+      [
+        12,
+        2047,
+        1361
+      ],
+      [
+        12,
+        2047,
+        1362
+      ]
+    ],
+    "frame": [
+      502.4662,
+      599.4035,
+      2.0181,
+      -54.6687
+    ],
+    "crossing": {
+      "axis": 67.11,
+      "width": 267.9,
+      "midpoint": [
+        51.505514,
+        -0.075372
+      ],
+      "west": [
+        51.504405,
+        -0.076124
+      ],
+      "east": [
+        51.506622,
+        -0.074621
+      ]
+    },
+    "unit": 1.68
+  },
+  {
+    "id": "ams",
+    "lat": 52.363581,
+    "lon": 4.902355,
+    "landmark": "Magere Brug",
+    "water": "Amstel; Prinsengracht, Keizersgracht, Herengracht",
+    "bridges": "Magere Brug; Blauwbrug; Hogesluis",
+    "source": [
+      "https://www.openstreetmap.org/#map=17/52.363581/4.902355",
+      "https://www.iamsterdam.com/en/see-and-do/nature-and-active/walking-and-cycling-routes/amstel-river-walking-route",
+      "https://en.wikipedia.org/wiki/Magere_Brug"
+    ],
+    "tiles": [
+      [
+        13,
+        4207,
+        2692
+      ]
+    ],
+    "frame": [
+      357.2045,
+      583.2964,
+      0.5241,
+      160.0236
+    ],
+    "crossing": {
+      "axis": 16.8,
+      "width": 67.1,
+      "midpoint": [
+        52.363586,
+        4.90238
+      ],
+      "west": [
+        52.363499,
+        4.901908
+      ],
+      "east": [
+        52.363673,
+        4.902853
+      ]
+    },
+    "unit": 0.38
+  },
+  {
+    "id": "bru",
+    "lat": 51.20892,
+    "lon": 3.22418,
+    "landmark": "Belfry of Bruges",
+    "water": "Dijver, Rozenhoedkaai, Groenerei",
+    "bridges": "Nepomucenusbrug; Bonifaciusbrug",
+    "source": [
+      "https://www.openstreetmap.org/#map=17/51.20892/3.22418",
+      "https://www.visitbruges.be/en/things-to-do/culture-and-heritage/belfort-belfry",
+      "https://en.wikipedia.org/wiki/Belfry_of_Bruges"
+    ],
+    "tiles": [
+      [
+        13,
+        4168,
+        2734
+      ],
+      [
+        13,
+        4168,
+        2735
+      ],
+      [
+        13,
+        4169,
+        2734
+      ],
+      [
+        13,
+        4169,
+        2735
+      ]
+    ],
+    "frame": [
+      476.6084,
+      703.6949,
+      0.6559,
+      -20.768
+    ],
+    "unit": 0.68
+  },
+  {
+    "id": "par",
+    "lat": 48.85826,
+    "lon": 2.2945,
+    "landmark": "Eiffel Tower",
+    "water": "Seine",
+    "bridges": "Pont d’Iéna; Pont de Bir-Hakeim; Pont de l’Alma",
+    "source": [
+      "https://www.openstreetmap.org/#map=17/48.85826/2.2945",
+      "https://parisjetaime.com/eng/article/the-essentials-a264",
+      "https://en.wikipedia.org/wiki/Eiffel_Tower"
+    ],
+    "tiles": [
+      [
+        12,
+        2073,
+        1408
+      ],
+      [
+        12,
+        2073,
+        1409
+      ],
+      [
+        12,
+        2074,
+        1408
+      ],
+      [
+        12,
+        2074,
+        1409
+      ]
+    ],
+    "frame": [
+      389.1517,
+      702.2089,
+      1.1485,
+      -16.7533
+    ],
+    "unit": 1.33
+  },
+  {
+    "id": "sxb",
+    "lat": 48.580088,
+    "lon": 7.739337,
+    "landmark": "Ponts Couverts",
+    "water": "Ill in Petite France: the shipping canal, Spitzmühle, Duntzenmühle and Zornmühle",
+    "bridges": "Ponts Couverts; Barrage Vauban; Pont Saint-Martin",
+    "source": [
+      "https://www.openstreetmap.org/#map=17/48.580088/7.739337",
+      "https://www.visitstrasbourg.fr/en/fiche-sit/F223007617_the-covered-bridges-strasbourg/",
+      "https://www.strasbourg.eu/web/strasbourg-int/place/-/entity/sig/958_CUL_109"
+    ],
+    "tiles": [
+      [
+        14,
+        8543,
+        5655
+      ],
+      [
+        14,
+        8543,
+        5656
+      ],
+      [
+        14,
+        8544,
+        5655
+      ],
+      [
+        14,
+        8544,
+        5656
+      ]
+    ],
+    "frame": [
+      505,
+      839,
+      0.5,
+      244.18
+    ],
+    "crossing": {
+      "axis": -64.18,
+      "width": 139.2,
+      "midpoint": [
+        48.580145,
+        7.739295
+      ],
+      "west": [
+        48.580708,
+        7.738884
+      ],
+      "east": [
+        48.579582,
+        7.739707
+      ]
+    },
+    "unit": 0.52
+  },
+  {
+    "id": "cgn",
+    "lat": 50.94128,
+    "lon": 6.95828,
+    "landmark": "Cologne Cathedral",
+    "water": "Rhine",
+    "bridges": "Hohenzollernbrücke; Deutzer Brücke",
+    "source": [
+      "https://www.openstreetmap.org/#map=17/50.94128/6.95828",
+      "https://www.cologne-tourism.com/arts-culture/sights/detail/hohenzollern-bridge",
+      "https://en.wikipedia.org/wiki/Cologne_Cathedral"
+    ],
+    "tiles": [
+      [
+        12,
+        2126,
+        1371
+      ],
+      [
+        12,
+        2126,
+        1372
+      ],
+      [
+        12,
+        2127,
+        1371
+      ],
+      [
+        12,
+        2127,
+        1372
+      ]
+    ],
+    "frame": [
+      373.4159,
+      788.944,
+      1.5242,
+      -156.828
+    ],
+    "unit": 1.63
+  },
+  {
+    "id": "nue",
+    "lat": 49.45408,
+    "lon": 11.07767,
+    "landmark": "Frauenkirche on Hauptmarkt",
+    "water": "Pegnitz split at Insel Schütt and Trödelmarkt",
+    "bridges": "Museumsbrücke; Fleischbrücke; Henkersteg",
+    "source": [
+      "https://www.openstreetmap.org/#map=17/49.45408/11.07767",
+      "https://tourismus.nuernberg.de/en/discover/places-of-interest/location/hauptmarkt",
+      "https://en.wikipedia.org/wiki/Frauenkirche,_Nuremberg"
+    ],
+    "tiles": [
+      [
+        13,
+        4347,
+        2797
+      ],
+      [
+        13,
+        4348,
+        2797
+      ]
+    ],
+    "frame": [
+      485.5951,
+      680.3315,
+      0.8104,
+      -79.028
+    ],
+    "unit": 0.71
+  },
+  {
+    "id": "prg",
+    "lat": 50.086473,
+    "lon": 14.41138,
+    "landmark": "Charles Bridge",
+    "water": "Vltava",
+    "bridges": "Karlův most; Mánesův most; most Legií",
+    "source": [
+      "https://www.openstreetmap.org/#map=17/50.086473/14.41138",
+      "https://prague.eu/en/objevujte/charles-bridge-karluv-most",
+      "https://en.wikipedia.org/wiki/Charles_Bridge"
+    ],
+    "tiles": [
+      [
+        12,
+        2211,
+        1387
+      ],
+      [
+        12,
+        2211,
+        1388
+      ],
+      [
+        12,
+        2212,
+        1387
+      ],
+      [
+        12,
+        2212,
+        1388
+      ]
+    ],
+    "frame": [
+      593.7905,
+      595.8961,
+      2.0698,
+      19.1248
+    ],
+    "crossing": {
+      "axis": -11.75,
+      "width": 295.2,
+      "midpoint": [
+        50.086458,
+        14.411493
+      ],
+      "west": [
+        50.086728,
+        14.40947
+      ],
+      "east": [
+        50.086188,
+        14.413516
+      ]
+    },
+    "unit": 1.5
+  },
+  {
+    "id": "vie",
+    "lat": 48.20849,
+    "lon": 16.37311,
+    "landmark": "St Stephen’s Cathedral",
+    "water": "Donaukanal northeast of historic centre",
+    "bridges": "Schwedenbrücke; Marienbrücke",
+    "source": [
+      "https://www.openstreetmap.org/#map=17/48.20849/16.37311",
+      "https://www.wien.info/en/see-do/sights-from-a-to-z/st-stephens-cathedral-359690",
+      "https://en.wikipedia.org/wiki/St._Stephen's_Cathedral,_Vienna"
+    ],
+    "tiles": [
+      [
+        12,
+        2233,
+        1419
+      ],
+      [
+        12,
+        2233,
+        1420
+      ],
+      [
+        12,
+        2234,
+        1419
+      ],
+      [
+        12,
+        2234,
+        1420
+      ]
+    ],
+    "frame": [
+      555.2469,
+      759.7747,
+      1.5132,
+      10.7882
+    ],
+    "unit": 1.5
+  },
+  {
+    "id": "szg",
+    "lat": 47.79515,
+    "lon": 13.04767,
+    "landmark": "Hohensalzburg Fortress",
+    "water": "Salzach",
+    "bridges": "Staatsbrücke; Mozartsteg; Makartsteg",
+    "source": [
+      "https://www.openstreetmap.org/#map=17/47.79515/13.04767",
+      "https://www.salzburg.info/en/travel-info/infos/hohensalzburg-fortress_az_7955",
+      "https://en.wikipedia.org/wiki/Hohensalzburg_Fortress"
+    ],
+    "tiles": [
+      [
+        13,
+        4392,
+        2853
+      ],
+      [
+        13,
+        4392,
+        2854
+      ],
+      [
+        13,
+        4392,
+        2855
+      ],
+      [
+        13,
+        4393,
+        2853
+      ],
+      [
+        13,
+        4393,
+        2854
+      ],
+      [
+        13,
+        4393,
+        2855
+      ]
+    ],
+    "frame": [
+      391.2841,
+      1088.5256,
+      1.2212,
+      49.4876
+    ],
+    "unit": 1.3
+  },
+  {
+    "id": "inn",
+    "lat": 47.26849,
+    "lon": 11.39326,
+    "landmark": "Goldenes Dachl",
+    "water": "Inn",
+    "bridges": "Innbrücke; Universitätsbrücke",
+    "source": [
+      "https://www.openstreetmap.org/#map=17/47.26849/11.39326",
+      "https://www.innsbruck.info/en/sightseeing/i/golden-roof.html",
+      "https://en.wikipedia.org/wiki/Golden_Roof"
+    ],
+    "tiles": [
+      [
+        13,
+        4354,
+        2871
+      ],
+      [
+        13,
+        4354,
+        2872
+      ],
+      [
+        13,
+        4355,
+        2871
+      ],
+      [
+        13,
+        4355,
+        2872
+      ]
+    ],
+    "frame": [
+      419.6707,
+      732.5749,
+      0.6805,
+      92.3908
+    ],
+    "unit": 0.78
+  },
+  {
+    "id": "luz",
+    "lat": 47.051589,
+    "lon": 8.307407,
+    "landmark": "Kapellbrücke",
+    "water": "Reuss at Lake Lucerne",
+    "bridges": "Kapellbrücke; Seebrücke; Rathaussteg",
+    "source": [
+      "https://www.openstreetmap.org/#map=17/47.051589/8.307407",
+      "https://www.luzern.com/en/the-city/sights/top-sights/lucernes-landmarks-the-chapel-bridge-and-its-water-tower",
+      "https://www.kapellbruecke.com/en/intro/"
+    ],
+    "tiles": [
+      [
+        13,
+        4284,
+        2879
+      ],
+      [
+        13,
+        4285,
+        2879
+      ]
+    ],
+    "frame": [
+      389.0141,
+      714.6925,
+      1.5903,
+      146.7407
+    ],
+    "crossing": {
+      "axis": 50.23,
+      "width": 221.7,
+      "midpoint": [
+        47.051692,
+        8.307533
+      ],
+      "west": [
+        47.050927,
+        8.306598
+      ],
+      "east": [
+        47.052458,
+        8.308468
+      ]
+    },
+    "unit": 1.21
+  },
+  {
+    "id": "ven",
+    "lat": 45.43797,
+    "lon": 12.33589,
+    "landmark": "Rialto Bridge",
+    "water": "Grand Canal",
+    "bridges": "Ponte di Rialto; Ponte dell’Accademia",
+    "source": [
+      "https://www.openstreetmap.org/#map=17/45.43797/12.33589",
+      "https://www.veneziaunica.it/en/things-to-do-in-venice/st-mark-s-square/the-loggetta-and-the-campanile",
+      "https://en.wikipedia.org/wiki/Rialto_Bridge"
+    ],
+    "tiles": [
+      [
+        13,
+        4376,
+        2932
+      ]
+    ],
+    "frame": [
+      628.301,
+      748.024,
+      0.4945,
+      203.7474
+    ],
+    "crossing": {
+      "axis": -35.54,
+      "width": 32.2,
+      "midpoint": [
+        45.437982,
+        12.335866
+      ],
+      "west": [
+        45.438066,
+        12.335698
+      ],
+      "east": [
+        45.437898,
+        12.336033
+      ]
+    },
+    "unit": 0.39
+  },
+  {
+    "id": "rom",
+    "lat": 41.8902,
+    "lon": 12.49223,
+    "landmark": "Colosseum",
+    "water": "Tiber west of Roman Forum beyond immediate Colosseum area",
+    "bridges": "Ponte Palatino; Ponte Fabricio; Ponte Cestio",
+    "source": [
+      "https://www.openstreetmap.org/#map=17/41.8902/12.49223",
+      "https://www.turismoroma.it/en/node/1155",
+      "https://en.wikipedia.org/wiki/Colosseum"
+    ],
+    "tiles": [
+      [
+        12,
+        2189,
+        1521
+      ],
+      [
+        12,
+        2189,
+        1522
+      ],
+      [
+        12,
+        2190,
+        1521
+      ],
+      [
+        12,
+        2190,
+        1522
+      ]
+    ],
+    "frame": [
+      462.7658,
+      567.8657,
+      2.3275,
+      -72.2118
+    ],
+    "unit": 2.33
+  },
+  {
+    "id": "bcn",
+    "lat": 41.40359,
+    "lon": 2.17436,
+    "landmark": "Sagrada Família",
+    "water": "None in Eixample",
+    "bridges": "None",
+    "source": [
+      "https://www.openstreetmap.org/#map=17/41.40359/2.17436",
+      "https://sagradafamilia.org/en/sagrada-familia-and-tower",
+      "https://en.wikipedia.org/wiki/Sagrada_Família"
+    ],
+    "tiles": [
+      [
+        13,
+        4145,
+        3058
+      ],
+      [
+        13,
+        4145,
+        3059
+      ]
+    ],
+    "frame": [
+      370,
+      800,
+      0.83,
+      0
+    ],
+    "unit": 0.83
+  },
+  {
+    "id": "lis",
+    "lat": 38.69158,
+    "lon": -9.21599,
+    "landmark": "Torre de Belém",
+    "water": "Tejo estuary south of Belém",
+    "bridges": "No local river crossing, only tower footbridge",
+    "source": [
+      "https://www.openstreetmap.org/#map=17/38.69158/-9.21599",
+      "https://www.visitlisboa.com/en/places/torre-de-belem",
+      "https://en.wikipedia.org/wiki/Belém_Tower"
+    ],
+    "tiles": [
+      [
+        12,
+        1942,
+        1569
+      ],
+      [
+        12,
+        1942,
+        1570
+      ],
+      [
+        12,
+        1943,
+        1569
+      ],
+      [
+        12,
+        1943,
+        1570
+      ]
+    ],
+    "frame": [
+      494.9779,
+      111.3989,
+      1.1838,
+      24.2796
+    ],
+    "unit": 1.2
+  },
+  {
+    "id": "ist",
+    "lat": 41.02565,
+    "lon": 28.97417,
+    "landmark": "Galata Tower",
+    "water": "Golden Horn, Bosphorus",
+    "bridges": "Galata Bridge; Haliç Metro Bridge; Atatürk Bridge",
+    "source": [
+      "https://www.openstreetmap.org/#map=17/41.02565/28.97417",
+      "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=GLT04",
+      "https://en.wikipedia.org/wiki/Galata_Tower"
+    ],
+    "tiles": [
+      [
+        12,
+        2377,
+        1534
+      ],
+      [
+        12,
+        2377,
+        1535
+      ]
+    ],
+    "frame": [
+      547.9121,
+      319.5067,
+      1.5305,
+      24.0104
+    ],
+    "unit": 1.54
+  },
+  {
+    "id": "jer",
+    "lat": 31.77668,
+    "lon": 35.22791,
+    "landmark": "Tower of David",
+    "water": "None in the Old City",
+    "bridges": "None",
+    "source": [
+      "https://www.openstreetmap.org/#map=17/31.77668/35.22791",
+      "https://www.tod.org.il/en/about-the-museum/",
+      "https://en.wikipedia.org/wiki/Tower_of_David"
+    ],
+    "tiles": [
+      [
+        13,
+        4897,
+        3332
+      ]
+    ],
+    "frame": [
+      610,
+      960,
+      0.62,
+      0
+    ],
+    "unit": 0.62
+  },
+  {
+    "id": "kyo",
+    "lat": 34.99844,
+    "lon": 135.7792,
+    "landmark": "Yasaka Pagoda",
+    "water": "Kamo River west of Higashiyama",
+    "bridges": "Shijō Ōhashi; Matsubara-bashi; Gojō Ōhashi",
+    "source": [
+      "https://www.openstreetmap.org/#map=17/34.99844/135.7792",
+      "https://kyoto.travel/en/destinations/hokanji-templeyasaka-pagoda/",
+      "https://en.wikipedia.org/wiki/Hōkan-ji"
+    ],
+    "tiles": [
+      [
+        12,
+        3592,
+        1622
+      ],
+      [
+        12,
+        3593,
+        1622
+      ]
+    ],
+    "frame": [
+      336.0749,
+      840.481,
+      1.8351,
+      67.9978
+    ],
+    "unit": 1.75
+  },
+  {
+    "id": "tyo",
+    "lat": 35.65858,
+    "lon": 139.74543,
+    "landmark": "Tokyo Tower",
+    "water": "Furukawa (Shibuya River downstream of Shibuya) to south",
+    "bridges": "Akabanebashi; Ichinohashi",
+    "source": [
+      "https://www.openstreetmap.org/#map=17/35.65858/139.74543",
+      "https://en.tokyotower.co.jp/maindeck/",
+      "https://en.wikipedia.org/wiki/Tokyo_Tower"
+    ],
+    "tiles": [
+      [
+        12,
+        3637,
+        1612
+      ],
+      [
+        12,
+        3637,
+        1613
+      ],
+      [
+        12,
+        3638,
+        1612
+      ],
+      [
+        12,
+        3638,
+        1613
+      ]
+    ],
+    "frame": [
+      780.3199,
+      1043.4663,
+      1.9484,
+      76.9713
+    ],
+    "unit": 1.91
+  },
+  {
+    "id": "yvr",
+    "lat": 49.28865,
+    "lon": -123.11124,
+    "landmark": "Canada Place",
+    "water": "Burrard Inlet, Coal Harbour (waterfront to the north)",
+    "bridges": "No crossing at Canada Place",
+    "source": [
+      "https://www.openstreetmap.org/#map=17/49.28865/-123.11124",
+      "https://vancouver.ca/Parks-Recreation-Culture/Stanley-Park.aspx",
+      "https://en.wikipedia.org/wiki/Canada_Place"
+    ],
+    "tiles": [
+      [
+        12,
+        646,
+        1400
+      ],
+      [
+        12,
+        646,
+        1401
+      ],
+      [
+        12,
+        646,
+        1402
+      ],
+      [
+        12,
+        647,
+        1400
+      ],
+      [
+        12,
+        647,
+        1401
+      ],
+      [
+        12,
+        647,
+        1402
+      ]
+    ],
+    "frame": [
+      289.6677,
+      1573.8688,
+      2.4512,
+      -11.5458
+    ],
+    "unit": 2.1
+  },
+  {
+    "id": "yqb",
+    "lat": 46.81198,
+    "lon": -71.2054,
+    "landmark": "Château Frontenac",
+    "water": "Saint Lawrence River east of Old Québec",
+    "bridges": "No downtown bridge across the Saint Lawrence",
+    "source": [
+      "https://www.openstreetmap.org/#map=17/46.81198/-71.2054",
+      "https://www.quebec-cite.com/en/old-quebec-city",
+      "https://en.wikipedia.org/wiki/Château_Frontenac"
+    ],
+    "tiles": [
+      [
+        12,
+        1237,
+        1443
+      ],
+      [
+        12,
+        1237,
+        1444
+      ],
+      [
+        12,
+        1238,
+        1443
+      ],
+      [
+        12,
+        1238,
+        1444
+      ]
+    ],
+    "frame": [
+      343.618,
+      1374.783,
+      2.3216,
+      99.3071
+    ],
+    "unit": 2.33
+  },
+  {
+    "id": "nyc",
+    "lat": 40.68925,
+    "lon": -74.0445,
+    "landmark": "Statue of Liberty",
+    "water": "Upper New York Bay; Hudson and East River",
+    "bridges": "Brooklyn Bridge; Manhattan Bridge",
+    "source": [
+      "https://www.openstreetmap.org/#map=17/40.68925/-74.0445",
+      "https://www.nps.gov/stli/learn/statue-of-liberty-facts.htm",
+      "https://en.wikipedia.org/wiki/Statue_of_Liberty",
+      "https://www.openstreetmap.org/#map=16/40.7061/-73.9969"
+    ],
+    "tiles": [
+      [
+        11,
+        601,
+        769
+      ],
+      [
+        11,
+        601,
+        770
+      ],
+      [
+        11,
+        601,
+        771
+      ],
+      [
+        11,
+        602,
+        769
+      ],
+      [
+        11,
+        602,
+        770
+      ],
+      [
+        11,
+        602,
+        771
+      ],
+      [
+        11,
+        603,
+        769
+      ],
+      [
+        11,
+        603,
+        770
+      ],
+      [
+        11,
+        603,
+        771
+      ]
+    ],
+    "frame": [
+      -32,
+      -8,
+      9.8,
+      41.97
+    ],
+    "crossing": {
+      "axis": -46.39,
+      "width": 564.5,
+      "midpoint": [
+        40.706091,
+        -73.996889
+      ],
+      "west": [
+        40.707927,
+        -73.999196
+      ],
+      "east": [
+        40.704255,
+        -73.994582
+      ]
+    },
+    "unit": 8.6
+  },
+  {
+    "id": "saf",
+    "lat": 35.68858,
+    "lon": -105.93784,
+    "landmark": "Palace of the Governors",
+    "water": "Santa Fe River, seasonally intermittent south of Plaza",
+    "bridges": "Don Gaspar Avenue; Old Santa Fe Trail",
+    "source": [
+      "https://www.openstreetmap.org/#map=17/35.68858/-105.93784",
+      "https://www.visitsantafe.com/things-to-do/history-and-culture/historic-sites/",
+      "https://en.wikipedia.org/wiki/Palace_of_the_Governors"
+    ],
+    "tiles": [
+      [
+        13,
+        1685,
+        3225
+      ]
+    ],
+    "frame": [
+      477.2155,
+      686.8413,
+      0.8682,
+      -17.4085
+    ],
+    "unit": 0.87
+  }
+]

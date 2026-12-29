@@ -58,7 +58,7 @@ final class WatchTownArt {
         let p = Self.point(house.position)
         let variant = (house.id + city.number) % 4 + 1
         let adobe = city.warm && (city.number == 30 || house.id.isMultiple(of: 2))
-        let node = Self.sprite(adobe ? "adobe" : "cottage\(variant)", width: city.houses.count <= 7 ? 220 : 175)
+        let node = Self.sprite(adobe ? "adobe" : "cottage\(variant)", width: 165)
         node.position = CGPoint(x: p.x, y: p.y - node.size.height * 0.14)
         node.zPosition = 2
         root.addChild(node)
@@ -100,15 +100,6 @@ final class WatchTownArt {
             plate.position = CGPoint(x: 500 + 1560 * edge, y: 750)
             if edge != 0 { plate.xScale = -1; plate.alpha = 0.57 }
             root.addChild(plate)
-        }
-        for i in 0..<34 {
-            let side = i.isMultiple(of: 2) ? -1 : 1
-            let x = 500 + side * (696 + (i * 113 + city.number * 61) % 330)
-            let tree = Self.sprite(city.warm ? "cottage\(i % 4 + 1)" : "pine", width: CGFloat(118 + i * 73 % 115))
-            tree.position = CGPoint(x: x, y: (i * 171 + 19) % 1550)
-            tree.zPosition = 0.5
-            tree.alpha = i % 3 == 0 ? 0.8 : 0.52
-            root.addChild(tree)
         }
     }
 

@@ -32,72 +32,143 @@ enum CityFinale {
                 ignite(origin + delta * Double(i), tint, start + 0.038 * Double(i), paper: paper)
             }
         }
-        func reflection(_ point: Vec2, color: Int) {
+        // Match the live traffic layer so the bridge occludes passing boats.
+        let trafficZ = -11 - root.zPosition
+        func wet(_ q: Vec2) -> Bool { plan.water.contains(q.cg, using: .evenOdd) }
+
+        func reflection(near point: Vec2, color: Int) {
+            let lights = wet(point) ? [point] : plan.lamps.compactMap(\.reflection) + plan.reflections
+            guard let anchor = lights.min(by: { $0.distance(to: point) < $1.distance(to: point) }),
+                  anchor.distance(to: point) < 380, wet(anchor) else { return }
             for i in 0..<8 {
-                let q = point + Vec2(x: 5 * sin(Double(i) * 2.6), y: -Double(i) * 9)
-                let glint = root.halo(radius: 25, color: color, at: q, z: 6)
-                glint.size = CGSize(width: 51 - i * 4, height: 10)
+                let q = anchor + Vec2(x: 3 * sin(Double(i) * 2.6), y: -Double(i) * 6)
+                // A quay or an island can interrupt the reflection.
+                guard wet(q) else { break }
+                var half = 17 - Double(i)
+                while half >= 4 && (!wet(q - Vec2(x: half, y: 0)) || !wet(q + Vec2(x: half, y: 0))) {
+                    half -= 3
+                }
+                guard half >= 4 else { continue }
+                let glint = root.halo(radius: 1, color: color, at: q, z: trafficZ - 1)
+                glint.size = CGSize(width: half * 2, height: 6)
                 glint.alpha = 0
                 glint.run(.sequence([.wait(forDuration: start + 0.055 * Double(i)),
                                      .fadeAlpha(to: 0.88, duration: 0.17),
                                      .group([.scaleX(to: 0.47, duration: 1.5), .fadeAlpha(to: 0.24, duration: 1.5)])]))
             }
         }
-        func move(_ kind: TownMiniature.Kind, _ origin: Vec2, _ delta: Vec2, _ width: Double,
-                  _ color: Int, delay: Double = 0, bend: Double = 0) {
-            guard let track = TownTrack(from: origin, delta: delta, bend: bend) else { return }
-            let carrier = SKNode()
-            carrier.zPosition = 10
-            carrier.alpha = 0
-            root.addChild(carrier)
-            let halo = carrier.halo(radius: width * 0.68, color: color, at: Vec2(x: width * 0.22, y: 0), z: -1)
-            halo.alpha = 0.80
-            let actor = TownMiniature.make(kind, width: width)
-            carrier.addChild(actor)
-            let path = track.action(on: carrier, duration: 1.86)
-            path.timingMode = .easeInEaseOut
-            carrier.run(.sequence([.wait(forDuration: start + delay), .group([path, .fadeIn(withDuration: 0.15)])]))
-            if kind == .walker || kind == .cat || kind == .skater {
-                actor.run(.repeat(.sequence([.moveBy(x: 0, y: 2, duration: 0.13),
-                                             .moveBy(x: 0, y: -2, duration: 0.13)]), count: 9))
+
+        // Use short windows of the exact same splines as the live town.
+        // Reconnecting even two valid points with a chord can cut across a bank.
+        func parade(_ kind: TownMiniature.Kind, _ color: Int, count: Int = 1) {
+            let boat = kind == .ferry || kind == .gondola
+            let walking = kind == .walker || kind == .cat || kind == .skater
+            let width = boat ? 26.0 : walking ? 23.0 : 32.0
+            let spacing = width * (kind == .coach ? 0.83 : 1.4)
+            let reach = (walking ? 98.0 : 178.0) + Double(count - 1) * spacing
+            let routes = boat ? plan.boatTrips : walking ? plan.footpaths + plan.trips : plan.trips
+            var best: (points: [Vec2], offset: Double, cost: Double)?
+            for route in routes where route.count > 1 {
+                var length = 0.0, closest = Double.infinity, offset = 0.0
+                var last = route[0]
+                for q in route {
+                    length += last.distance(to: q)
+                    last = q
+                    let d = q.distance(to: p)
+                    if d < closest { closest = d; offset = length }
+                }
+                let cost = closest + max(0, reach - length)
+                guard length >= 50, cost < (best?.cost ?? .infinity) else { continue }
+                best = (route, offset, cost)
             }
-        }
-        func wheel(_ r: Double, center: Vec2, lights: Int = 10, spokes: Bool = true) {
-            let rim = root.ring(r, 0xfcc872, 3.1, z: 9)
-            rim.position = center.cg
-            rim.alpha = 0
-            let supports = CGMutablePath()
-            for i in 0..<lights {
-                let a = Double(i) * .pi * 2 / Double(lights)
-                let q = Vec2(x: r * cos(a), y: r * sin(a))
-                supports.move(to: .zero)
-                supports.addLine(to: q.cg)
-                let lamp = rim.halo(radius: min(22, r * 0.32), color: i.isMultiple(of: 2) ? honey : accent, at: q, z: 2)
-                lamp.disc(min(6.7, r * 0.11), 0xffefb1, z: 1)
-            }
-            if spokes {
-                let frame = SKShapeNode(path: supports)
-                frame.strokeColor = UIColor(winter: 0xffdb94, 0.80)
-                frame.lineWidth = 1.6
-                rim.addChild(frame)
-                rim.disc(5, 0xffcd76, z: 3)
-            }
-            rim.run(.sequence([.wait(forDuration: start), .group([.fadeIn(withDuration: 0.20),
-                                                                   .rotate(byAngle: .pi / 4, duration: 1.64)])]))
-        }
-        func ropeway(_ from: Vec2, _ to: Vec2, pair: Bool) {
+            guard let best, let track = TownTrack(best.points) else { return }
+            let span = min(reach, track.length)
+            let lower = min(track.length - span, max(0, best.offset - span / 2))
+            let number = min(count, 1 + Int((span - 46) / spacing))
+            let travel = span - Double(number - 1) * spacing
+            let samples = Int(ceil(span / 6))
             let path = CGMutablePath()
-            path.move(to: from.cg)
-            path.addLine(to: to.cg)
-            let line = SKShapeNode(path: path)
-            line.strokeColor = UIColor(winter: 0xffdaa5)
-            line.lineWidth = 2.4
-            line.alpha = 0
-            root.addChild(line)
-            line.run(.sequence([.wait(forDuration: start), .fadeAlpha(to: 0.75, duration: 0.17)]))
-            let shift = Vec2(x: 9, y: -9)
-            move(.cabin, from + shift, to - from, 69, 0xff8952)
-            if pair { move(.cabin, to - shift, from - to, 62, 0x98d6ff) }
+            for i in 0...samples {
+                let q = track.pose(at: (lower + span * Double(i) / Double(samples)) / track.length).point
+                guard wet(q) == boat else { return }
+                if i == 0 { path.move(to: q.cg) } else { path.addLine(to: q.cg) }
+            }
+            if kind == .cabin {
+                let cable = SKShapeNode(path: path)
+                cable.strokeColor = UIColor(winter: 0xffdaa5)
+                cable.lineWidth = 2.4
+                cable.zPosition = trafficZ - 1
+                cable.alpha = 0
+                root.addChild(cable)
+                cable.run(.sequence([.wait(forDuration: start), .fadeAlpha(to: 0.75, duration: 0.17)]))
+            }
+            for i in 0..<number {
+                let carrier = SKNode()
+                carrier.zPosition = trafficZ
+                carrier.alpha = 0
+                root.addChild(carrier)
+                let halo = carrier.halo(radius: width * 0.68, color: color, at: Vec2(x: width * 0.22, y: 0), z: -1)
+                halo.alpha = 0.80
+                let actor = TownMiniature.make(kind, width: width)
+                carrier.addChild(actor)
+                let offset = lower + Double(i) * spacing
+                let initial = track.pose(at: offset / track.length)
+                carrier.position = initial.point.cg
+                carrier.zRotation = initial.heading
+                let duration = 1.86
+                let move = SKAction.customAction(withDuration: duration) { node, elapsed in
+                    let progress = (offset + travel * Double(elapsed) / duration) / track.length
+                    let pose = track.pose(at: progress)
+                    node.position = pose.point.cg
+                    node.zRotation = pose.heading
+                }
+                move.timingMode = .easeInEaseOut
+                carrier.run(.sequence([.wait(forDuration: start), .group([move, .fadeIn(withDuration: 0.15)])]))
+                if walking {
+                    actor.run(.repeat(.sequence([.moveBy(x: 0, y: 1, duration: 0.13),
+                                                 .moveBy(x: 0, y: -1, duration: 0.13)]), count: 9))
+                }
+            }
+        }
+        func ferrisWheel() {
+            // The Prater wheel stands on a separate site, clear of the spires.
+            let target = p + Vec2(x: 190, y: -104)
+            let sites = plan.trips.joined().filter { q in
+                q.distance(to: p) > 172 && q.distance(to: target) < 165 &&
+                city.houses.allSatisfy { q.distance(to: $0.position) > 129 }
+            }.sorted { $0.distance(to: target) < $1.distance(to: target) }
+            guard let center = sites.first(where: { plan.shore.dry($0, radius: 54) }) else { return }
+            let base = SKNode()
+            base.position = center.cg
+            base.zPosition = 9
+            base.alpha = 0
+            root.addChild(base)
+            let legs = CGMutablePath()
+            legs.move(to: CGPoint(x: -22, y: -47))
+            legs.addLine(to: .zero)
+            legs.addLine(to: CGPoint(x: 22, y: -47))
+            let stand = SKShapeNode(path: legs)
+            stand.strokeColor = UIColor(winter: 0xa97248)
+            stand.lineWidth = 5
+            base.addChild(stand)
+            let wheel = SKNode()
+            base.addChild(wheel)
+            let spokes = CGMutablePath()
+            for i in 0..<10 {
+                let a = Double(i) * .pi / 5
+                let q = Vec2(x: 38 * cos(a), y: 38 * sin(a))
+                spokes.move(to: .zero)
+                spokes.addLine(to: q.cg)
+                let lamp = wheel.halo(radius: 13, color: i.isMultiple(of: 2) ? honey : accent, at: q, z: 2)
+                lamp.disc(4.5, 0xffefb1, z: 1)
+            }
+            let frame = SKShapeNode(path: spokes)
+            frame.strokeColor = UIColor(winter: 0xffdb94, 0.80)
+            frame.lineWidth = 1.6
+            wheel.addChild(frame)
+            wheel.disc(5, 0xffcd76, z: 3)
+            base.run(.sequence([.wait(forDuration: start), .fadeIn(withDuration: 0.20)]))
+            wheel.run(.sequence([.wait(forDuration: start), .rotate(byAngle: .pi / 5, duration: 1.64)]))
         }
         func bell() {
             let body = TownMiniature.make(.bell, width: 54)
@@ -117,54 +188,53 @@ enum CityFinale {
         switch city.number {
         case 1:
             lamps(9, p + Vec2(x: -42, y: 41), Vec2(x: 4, y: -19))
-            reflection(p - Vec2(x: 8, y: 113), color: accent)
-            move(.skater, p - Vec2(x: 98, y: 169), Vec2(x: 158, y: 33), 47, accent, bend: 49)
+            reflection(near: p, color: accent)
+            parade(.skater, accent)
         case 2:
             lamps(7, p - Vec2(x: 8, y: 70), Vec2(x: 1, y: 21))
-            move(.walker, p - Vec2(x: 104, y: 104), Vec2(x: 91, y: -23), 48, honey)
-            move(.walker, p + Vec2(x: 88, y: -145), Vec2(x: -82, y: 14), 40, honey, delay: 0.15)
+            parade(.walker, honey, count: 2)
         case 3:
-            move(.ferry, p - Vec2(x: 168, y: 120), Vec2(x: 228, y: 26), 91, honey, bend: 33)
-            reflection(p - Vec2(x: 99, y: 86), color: honey)
+            parade(.ferry, honey)
+            reflection(near: p, color: honey)
         case 4:
             lamps(10, p + Vec2(x: -109, y: -62), Vec2(x: 23, y: 11))
-            reflection(p + Vec2(x: 54, y: 4), color: accent)
+            reflection(near: p, color: accent)
         case 5:
-            ropeway(p - Vec2(x: 172, y: 80), p + Vec2(x: -76, y: 103), pair: false)
+            parade(.cabin, 0xff8952)
         case 6:
             lamps(14, p - Vec2(x: 180, y: 93), Vec2(x: 28, y: 8))
-            move(.walker, p - Vec2(x: 140, y: 127), Vec2(x: 143, y: 43), 46, accent)
+            parade(.walker, accent)
         case 7:
             lamps(8, p - Vec2(x: 84, y: 57), Vec2(x: 24, y: 0))
-            move(.ferry, p - Vec2(x: 142, y: 125), Vec2(x: 264, y: -20), 94, honey)
+            parade(.ferry, honey)
         case 8:
-            move(.ferry, p - Vec2(x: 28, y: 156), Vec2(x: 76, y: 230), 82, 0x68f9b6, bend: -33)
-            reflection(p - Vec2(x: 71, y: 46), color: honey)
+            parade(.ferry, 0x68f9b6)
+            reflection(near: p, color: honey)
         case 9:
-            wheel(27, center: p, spokes: false)
             bell()
         case 10:
             lamps(16, p - Vec2(x: 161, y: 40), Vec2(x: 19, y: -16))
-            reflection(p + Vec2(x: 108, y: -276), color: honey)
+            reflection(near: p, color: honey)
         case 11:
-            wheel(43, center: p - Vec2(x: 75, y: 104), lights: 8)
-            reflection(p - Vec2(x: 73, y: 151), color: accent)
-        case 12:
-            for i in 0...4 {
-                let start = p - Vec2(x: 134 + Double(i) * 54, y: 85)
-                move(.coach, start, Vec2(x: 348, y: 0), 78, honey)
+            if let bridge = plan.bridge {
+                for side in [-1.0, 1.0] {
+                    let span = bridge.waterline + Vec2(x: side * bridge.archOffset, y: 0)
+                    lamps(3, span + Vec2(x: -12, y: 43), Vec2(x: 12, y: 0))
+                    reflection(near: span, color: accent)
+                }
             }
+        case 12:
+            parade(.coach, honey, count: 5)
         case 13:
             lamps(8, p - Vec2(x: 90, y: 144), Vec2(x: 25, y: 3), 0xff7433, paper: true)
-            move(.walker, p + Vec2(x: 77, y: -172), Vec2(x: -101, y: 1), 45, accent)
+            parade(.walker, accent)
         case 14:
-            wheel(31, center: p)
             lamps(4, p - Vec2(x: 32, y: 46), Vec2(x: 20, y: 0))
         case 15:
-            wheel(77, center: p - Vec2(x: 0, y: 69))
+            ferrisWheel()
         case 16:
             lamps(10, p + Vec2(x: 20, y: 28), Vec2(x: -15, y: -26))
-            move(.skater, p - Vec2(x: 126, y: 203), Vec2(x: 167, y: 51), 45, honey, bend: -61)
+            parade(.skater, honey)
         case 17:
             let glint = root.halo(radius: 58, color: honey, at: p - Vec2(x: 100, y: 10), z: 9)
             glint.alpha = 0
@@ -174,40 +244,37 @@ enum CityFinale {
             lamps(5, p - Vec2(x: 52, y: 31), Vec2(x: 27, y: 3))
         case 18:
             lamps(10, p - Vec2(x: 104, y: 101), Vec2(x: 23, y: -6))
-            reflection(p - Vec2(x: 7, y: 132), color: honey)
+            reflection(near: p, color: honey)
         case 19:
-            move(.gondola, p - Vec2(x: 119, y: 115), Vec2(x: 210, y: 75), 107, honey, bend: -31)
-            move(.gondola, p + Vec2(x: 105, y: -20), Vec2(x: -203, y: -46), 97, accent, bend: -42)
+            parade(.gondola, honey, count: 2)
         case 20:
-            wheel(52, center: p - Vec2(x: 0, y: 24), spokes: false)
-            wheel(79, center: p - Vec2(x: 0, y: 24), lights: 16, spokes: false)
+            for row in 0...1 {
+                lamps(7, p + Vec2(x: -66, y: -44 + Double(row) * 24), Vec2(x: 22, y: 0))
+            }
         case 21:
             lamps(8, p - Vec2(x: 80, y: 82), Vec2(x: 23, y: -13), 0x96e4ff)
-            move(.walker, p - Vec2(x: 88, y: 148), Vec2(x: 88, y: -22), 40, accent)
+            parade(.walker, accent)
         case 22:
-            move(.tram, p - Vec2(x: 96, y: 150), Vec2(x: 200, y: 168), 105, 0xffc635)
+            parade(.tram, 0xffc635)
         case 23:
-            move(.ferry, p + Vec2(x: 80, y: -106), Vec2(x: 66, y: 192), 106, accent, bend: -55)
-            reflection(p + Vec2(x: 56, y: -83), color: honey)
+            parade(.ferry, accent)
+            reflection(near: p, color: honey)
         case 24:
             lamps(6, p - Vec2(x: 80, y: 119), Vec2(x: 31, y: 3))
-            move(.cat, p - Vec2(x: 108, y: 147), Vec2(x: 172, y: 4), 57, honey, bend: 21)
+            parade(.cat, honey)
         case 25:
             lamps(12, p - Vec2(x: 135, y: 128), Vec2(x: 25, y: 3), 0xff7538, paper: true)
         case 26:
-            for i in 0...4 {
-                let point = p - Vec2(x: 130, y: 111 + Double(i) * 22)
-                move(.walker, point, Vec2(x: 174, y: -147), 43, 0xc5f4ba, delay: 0.05 * Double(i))
-            }
+            parade(.walker, 0xc5f4ba, count: 5)
         case 27:
             lamps(10, p - Vec2(x: 91, y: 186), Vec2(x: 19, y: 12))
-            move(.ferry, p - Vec2(x: 112, y: 232), Vec2(x: 202, y: 121), 88, accent, bend: -23)
+            parade(.ferry, accent)
         case 28:
-            ropeway(p - Vec2(x: 130, y: 93), p + Vec2(x: 74, y: 41), pair: true)
+            parade(.cabin, 0x98d6ff, count: 2)
         case 29:
             lamps(11, p, Vec2(x: 3, y: -20))
-            reflection(p - Vec2(x: -33, y: 212), color: honey)
-            move(.ferry, p - Vec2(x: 164, y: 154), Vec2(x: 174, y: -54), 107, honey, bend: -38)
+            reflection(near: p, color: honey)
+            parade(.ferry, honey)
         default:
             for side in [-1.0, 1.0] {
                 lamps(15, p + Vec2(x: side * 272, y: 116), Vec2(x: -side * 18, y: -10), 0xff983b, paper: true)

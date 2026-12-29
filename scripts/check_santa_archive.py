@@ -22,7 +22,7 @@ def check_distribution_entitlements(binary, bundle):
 
 
 file=Path(sys.argv[1])
-expected_build = sys.argv[2] if len(sys.argv)>2 else "36"
+expected_build = sys.argv[2] if len(sys.argv)>2 else "37"
 with zipfile.ZipFile(file) as archive:
     assert archive.testzip() is None
     names=set(archive.namelist())
@@ -57,6 +57,18 @@ with zipfile.ZipFile(file) as archive:
             frames = [f"leadDeer{i}" for i in range(8)] + [f"harnessDeer{i}" for i in range(1, 8)]
             for sprite in ("sleighEmpty", "giftSack", "deer", "harnessDeer", *frames):
                 assert archive.getinfo(base + sprite + ".png").file_size > 10000, sprite
+        if int(expected_build) >= 37:
+            root = Path(__file__).resolve().parents[1]
+            if base == ios:
+                atlas = root / "Echo/Christmas/Flight/TownGeography.json"
+                assert archive.read(base + atlas.name) == atlas.read_bytes()
+                print("Bundled city atlas matches the checked-in geography")
+            else:
+                plates = list((root / "EchoWatch/Towns").glob("town-*.jpg"))
+                assert len(plates) == 30
+                for plate in plates:
+                    assert archive.read(base + plate.name) == plate.read_bytes(), plate.name
+                print("All 30 Watch maps match the current iPhone export")
         for word in (b'GoogleMobileAds',b'UserMessagingPlatform',b'GADApplicationIdentifier',b'com.sergiiziborov.Echo.removeAds',b'monetization-policy.json',b'echo.rating.iphone',b'echo.rating.watch',b'-minuteIntro',b'-minuteBook',b'-minutePage',b'-citySheet',b'-beforeSheet',b'-watchPlates',b'-sampleAlbum',b'-pauseMenu',b'-flightTrace',b'-santa',b'-colliders',b'FlightDemo'):
             assert word not in binary,word
         assert not any(x in info for x in ('SKAdNetworkItems','NSUserTrackingUsageDescription','GADApplicationIdentifier'))

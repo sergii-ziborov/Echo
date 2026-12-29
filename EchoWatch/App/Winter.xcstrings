@@ -239,6 +239,57 @@
         }
       }
     },
+    "watch.mapCredits": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Map credits"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Авторы карт"
+          }
+        }
+      }
+    },
+    "watch.mapData": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Game map data"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Данные игровых карт"
+          }
+        }
+      }
+    },
+    "watch.mapNote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We simplified the city maps for Santa’s flights."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мы упростили карты городов для полётов Санты."
+          }
+        }
+      }
+    },
     "watch.newYear": {
       "extractionState": "manual",
       "localizations": {

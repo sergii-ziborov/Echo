@@ -5,7 +5,7 @@ import SpriteKit
 /// positions are in the original world, independent of the camera and clock.
 @MainActor
 struct TownLayout {
-    /// The gameplay circle still surrounds the middle roof. The deck sits
+    /// The invisible collision zone stays on the middle roof. The deck sits
     /// lower in the orthographic projection, over two open spans.
     struct CoveredBridge {
         let roof: Vec2
@@ -13,11 +13,30 @@ struct TownLayout {
         var center: Vec2 { roof - Vec2(x: 0, y: size * 86 / 384) }
         var waterline: Vec2 { center - Vec2(x: 0, y: size * 110 / 384) }
         var archOffset: Double { size / (5.44 * 1.08) }
+
+        // The little launch threads the inner branch of the Ill. Preserve a
+        // point at the actual arch so its motion and the model stay aligned.
+        var passage: [Vec2] {
+            let arch = waterline - Vec2(x: archOffset, y: 0)
+            return [(-34,-145), (-21,-126), (-11,-108), (-4,-89), (0,-68), (1,-43),
+                    (1,-21), (0,0), (2,22), (6,42), (8,62), (6,85), (0,110),
+                    (-6,135), (-17,160), (-30,182)].map { arch + Vec2(x: $0.0, y: $0.1) }
+        }
     }
 
     struct Lane {
         var points: [Vec2]
         var width: Double
+
+        init(_ points: [Vec2], width: Double, sample: Bool = false) {
+            self.width = width
+            guard sample, let start = points.first else { self.points = points; return }
+            self.points = [start]
+            for (a, b) in zip(points, points.dropFirst()) {
+                let count = max(1, Int(ceil(a.distance(to: b) / 19)))
+                for i in 1...count { self.points.append(a.lerp(b, Double(i) / Double(count))) }
+            }
+        }
 
         var path: CGPath {
             let p = CGMutablePath()
@@ -54,16 +73,18 @@ struct TownLayout {
     let city: City
     let bridge: CoveredBridge?
     let streets: [Lane]
-    let waterways: [Lane]
+    let bridges: [Lane]
+    let crossing: Lane?
+    let shore: TownShore
     let water: CGPath
     let lots: [Lot]
     let lamps: [Light]
     let garlands: [(Vec2, Vec2)]
     let trips: [[Vec2]]
+    let footpaths: [[Vec2]]
     let boatTrips: [[Vec2]]
     let reflections: [Vec2]
     let tint: Int
-    let angle: Double
 
     private init(city: City) {
         self.city = city
@@ -79,158 +100,60 @@ struct TownLayout {
             0x80cfea,0xfec554,0x5ae4d5,0xf2c174,0xff784d,0xfd93b6,0x7ff0ce,0xd4afff,0x78dfe4,0xff9c46
         ][n - 1]
         tint = accent
-        let heading = n == 29 ? -0.28 : [0.32,-0.21,0.61,0.11,-0.44,0.69,0.23][n % 7]
-        angle = heading
-        let origin = Vec2(x: 500, y: 750)
-        let radial = [2,6,9,10,13,15,20,24,30].contains(n)
-        var roads = [Lane]()
-        func line(_ a: Vec2, _ b: Vec2, width: Double) {
-            let count = max(1, Int(ceil(a.distance(to: b) / 21)))
-            roads.append(Lane(points: (0...count).map { a.lerp(b, Double($0) / Double(count)) }, width: width))
-        }
-        if radial {
-            let plaza = origin.lerp(center, 0.52)
-            for radius in [148.0, 334, 548, 780, 1000] {
-                let count = Int(radius * 0.345)
-                let axis = 1.03 + Double(n % 4) * 0.065
-                var points = [Vec2]()
-                for index in 0...count {
-                    let a = Double(index) * 2 * Double.pi / Double(count)
-                    let r = radius * (1 + 0.035 * cos(3 * a + heading))
-                    points.append(plaza + Vec2(x: r * cos(a), y: r * axis * sin(a)))
-                }
-                roads.append(Lane(points: points, width: radius == 334 ? 39 : 24))
-            }
-            for i in 0..<(6 + n % 3) {
-                let a = heading + Double(i) * 2 * Double.pi / Double(6 + n % 3)
-                let d = Vec2(x: cos(a), y: sin(a))
-                line(plaza + d * 90, plaza + d * 1570, width: i.isMultiple(of: 3) ? 33 : 23)
-            }
-        } else {
-            let spacing = n == 29 ? 156.0 : 188.0 + Double(n % 5) * 11
-            for axis in 0..<2 {
-                let a = heading + Double(axis) * .pi / 2
-                let d = Vec2(x: cos(a), y: sin(a))
-                let side = Vec2(x: -d.y, y: d.x)
-                for i in -7...7 {
-                    let middle = origin + side * (Double(i) * spacing + (axis == 0 ? 38 : -32))
-                    line(middle - d * 1570, middle + d * 1570, width: i.isMultiple(of: 3) ? 37 : 23)
-                }
-            }
-        }
+        let district = TownGeography.district(city.id)
+        let coast = TownShore(district)
+        shore = coast
+        water = coast.water
+        let roads = district.streets.map { Lane($0.points.map(\.value), width: $0.width, sample: true) }
         streets = roads
-
-        var rivers = [Lane]()
-        func river(_ width: Double, _ path: [(Double, Double)], samples: [Int]? = nil) {
-            let knots = path.map { Vec2(x: $0.0, y: $0.1) }
-            var points = [knots[0]]
-            for i in stride(from: 0, to: knots.count - 1, by: 3) {
-                let count = samples?[i / 3] ?? 90
-                for j in 1...count {
-                    let t = Double(j) / Double(count)
-                    let a = knots[i].lerp(knots[i + 1], t)
-                    let b = knots[i + 1].lerp(knots[i + 2], t)
-                    let c = knots[i + 2].lerp(knots[i + 3], t)
-                    points.append(a.lerp(b, t).lerp(b.lerp(c, t), t))
-                }
-            }
-            rivers.append(Lane(points: points, width: width))
-        }
-        switch n {
-        case 1:
-            river(219, [(90,1980),(980,1150),(60,480),(1180,-480)])
-        case 3:
-            river(202, [(212,2040),(-310,1020),(980,720),(860,-520)])
-            river(117, [(-350,1140),(280,820),(780,880),(1350,1230)])
-        case 4:
-            river(212, [(210,-540),(515,910),(620,830),(973,2210)])
-        case 5:
-            river(245, [(-360,-300),(490,380),(710,860),(356,2100)])
-        case 7:
-            river(201, [(-350,1020),(210,1195),(295,445),(1360,811)])
-        case 8:
-            river(155, [(660,-530),(70,520),(991,770),(303,2080)])
-            river(76, [(-330,120),(452,670),(680,1100),(1370,1090)])
-        case 10:
-            river(150, [(-330,-80),(685,345),(298,930),(1400,1590)])
-        case 11:
-            if let p = crossing?.waterline {
-                river(132, [(254,-515),(718,60),(397,360),(397,545),
-                            (397,685),(p.x,p.y-135),(p.x,p.y),
-                            (p.x,p.y+390),(124,1390),(800,2090)], samples: [41,16,50])
-            }
-            river(78, [(485,-540),(451,430),(1205,810),(404,2060)])
-        case 12:
-            river(242, [(820,-540),(870,350),(177,940),(520,2110)])
-        case 14:
-            river(184, [(680,-520),(98,517),(890,692),(272,2070)])
-        case 16:
-            river(139, [(-340,-235),(610,535),(12,1065),(1390,1890)])
-        case 17:
-            river(157, [(145,-510),(287,585),(936,780),(696,2110)])
-        case 18:
-            river(183, [(-330,40),(32,655),(902,881),(1320,1380)])
-        case 19:
-            river(201, [(76,2050),(1170,1350),(811,1000),(500,750),(-380,100),(920,80),(1010,-500)])
-            river(55, [(-330,1190),(280,490),(1055,1190),(1310,580)])
-        case 22:
-            river(235, [(-330,2040),(654,1050),(100,590),(1420,-460)])
-        case 23:
-            river(240, [(-295,1990),(584,1320),(138,680),(1410,-440)])
-        case 27:
-            river(263, [(-460,720),(445,1280),(675,22),(1510,475)])
-        case 28:
-            river(188, [(-320,1380),(236,1120),(650,440),(1390,-290)])
-        case 29:
-            river(331, [(-380,1150),(84,820),(108,11),(1410,-30)])
-            river(302, [(1080,2060),(600,950),(1250,610),(600,65)])
-        default: break
-        }
-        waterways = rivers
-        let wet = CGMutablePath()
-        for channel in rivers {
-            wet.addPath(channel.path.copy(strokingWithWidth: channel.width + 20, lineCap: .round,
-                                          lineJoin: .round, miterLimit: 2))
-        }
-        water = wet
-        let extra: [Vec2]
-        switch n {
-        case 1: extra = [Vec2(x: 419, y: 1095), Vec2(x: 732, y: 212)]
-        case 29: extra = [Vec2(x: 573, y: 254), Vec2(x: 535, y: 985)]
-        default: extra = []
-        }
-        let landmarks = [center] + city.landmarks.dropFirst().map(\.position) + extra
-        func clear(_ p: Vec2, near r: Double, underBridge: Bool = false) -> Bool {
+        let decks = district.bridges.map { Lane($0.points.map(\.value), width: $0.width) }
+        bridges = decks
+        let principal = district.crossing.isEmpty ? nil : Lane(district.crossing.map(\.value), width: 30)
+        self.crossing = principal
+        let spans = decks + [principal].compactMap { $0 }
+        let landmarks = [center] + city.landmarks.dropFirst().map(\.position) + Self.otherSites(n)
+        func clear(_ p: Vec2, near r: Double) -> Bool {
             if p.distance(to: city.arrival) < 76 + r { return false }
             if let star = city.starPosition, p.distance(to: star) < 59 + r { return false }
-            if !underBridge && landmarks.contains(where: { $0.distance(to: p) < 98 + r }) { return false }
-            if !underBridge, let crossing, abs(p.x - crossing.center.x) < crossing.size * 0.47 + r,
-               abs(p.y - crossing.center.y) < crossing.size * 0.34 + r { return false }
+            if landmarks.contains(where: { $0.distance(to: p) < 98 + r }) { return false }
+            for lane in spans {
+                for (a, b) in zip(lane.points, lane.points.dropFirst())
+                    where p.distance(toSegmentFrom: a, to: b) < lane.width * 0.55 + r { return false }
+            }
             return city.houses.allSatisfy { $0.position.distance(to: p) >= 89 + r }
         }
         let visible = AABB(x: -40, y: -114, width: 1080, height: 1728)
         let canvas = AABB(x: -265, y: -455, width: 1530, height: 2410)
         var roadPaths = [[Vec2]]()
-        var canals = [[Vec2]]()
+        var walks = [[Vec2]]()
+        var canals = district.boats.map { $0.map(\.value) }
+        if let crossing { canals.insert(crossing.passage, at: 0) }
         var lights = [Light]()
         var wires = [(Vec2, Vec2)]()
         var sparkles = [Vec2]()
         var buildings = [Lot]()
-        func collect(_ lane: Lane, water: Bool, passage: CoveredBridge? = nil) {
+        func collect(_ lane: Lane) {
             var segment = [Vec2]()
             func finish() {
-                guard segment.count > 5 else { return }
-                if water { canals.append(segment) } else { roadPaths.append(segment) }
-            }
-            for point in lane.points {
-                var p = point
-                if let passage {
-                    // Ease out of the channel centre to pass the left arch,
-                    // then return to midstream beyond the bridge.
-                    let t = min(1.0, abs(point.y - passage.waterline.y) / 190)
-                    p.x -= passage.archOffset * (1 - t * t * (3 - 2 * t))
+                if segment.count > 5, let track = TownTrack(segment), track.length > 99 {
+                    if lane.width <= 16 { walks.append(segment) }
+                    else { roadPaths.append(segment) }
                 }
-                if visible.contains(p), clear(p, near: 8, underBridge: passage != nil), water || !wet.contains(p.cg) {
+            }
+            for p in lane.points {
+                // Includes the widest bus and the second walker in a pair.
+                if visible.contains(p), clear(p, near: 8), coast.dry(p, radius: 38) {
+                    // A divided road may double back at a tile seam or
+                    // traffic island. End the trip before a near U-turn.
+                    if segment.count >= 2 {
+                        let last = segment[segment.count - 1]
+                        let incoming = (last - segment[segment.count - 2]).normalized()
+                        let outgoing = (p - last).normalized()
+                        if (incoming + outgoing).lengthSquared < 0.65 {
+                            finish()
+                            segment = [last]
+                        }
+                    }
                     segment.append(p)
                 } else if !segment.isEmpty {
                     finish()
@@ -239,30 +162,30 @@ struct TownLayout {
             }
             finish()
         }
-        for (index, channel) in rivers.enumerated() {
-            collect(channel, water: true, passage: index == 0 ? crossing : nil)
-            let points = channel.points
-            for j in stride(from: 1, to: points.count, by: 2) {
-                let p = points[j]
-                guard canvas.contains(p) else { continue }
-                let v = (p - points[j - 1]).normalized()
+        // Sample both sides of each quay. Even-odd membership selects the
+        // correct bank even on islands, junctions and harbour peninsulas.
+        for ring in district.rings {
+            let vertices = ring.map(\.value)
+            guard let last = vertices.last else { continue }
+            let points = Lane([last] + vertices, width: 0, sample: true).points
+            for (a, b) in zip(points, points.dropFirst()) {
+                let p = a.lerp(b, 0.5)
+                guard canvas.contains(p), a.distance(to: b) >= 4 else { continue }
+                let v = (b - a).normalized()
                 let side = Vec2(x: -v.y, y: v.x)
-                let bank = j % 4 == 1 ? 1.0 : -1.0
-                let lamp = p + side * (bank * (channel.width / 2 + 20))
-                if !wet.contains(lamp.cg), clear(lamp, near: 11),
-                   lights.allSatisfy({ $0.point.distance(to: lamp) > 72 }) {
-                    let mirrored = p + side * (bank * (channel.width / 2 - 24))
-                    lights.append(Light(point: lamp, reflection: mirrored, color: j % 9 == 0 ? accent : 0xffbb62))
-                }
-                if visible.contains(p), clear(p, near: 8) {
-                    sparkles.append(p + side * rnd(-0.35 * channel.width, 0.35 * channel.width))
+                let normal = coast.water.contains((p + side * 3).cg, using: .evenOdd) ? side : side * -1
+                let lamp = p - normal * 23, reflection = p + normal * 18
+                guard coast.water.contains(reflection.cg, using: .evenOdd) else { continue }
+                if visible.contains(p), random.next().isMultiple(of: 3) { sparkles.append(reflection) }
+                if clear(lamp, near: 11), coast.dry(lamp, radius: 18),
+                   lights.allSatisfy({ $0.point.distance(to: lamp) > 82 }) {
+                    lights.append(Light(point: lamp, reflection: reflection,
+                                        color: random.next() % 9 == 0 ? accent : 0xffbb62))
                 }
             }
         }
-        let broad = roads.filter { $0.width >= 31 }
-        let local = roads.filter { $0.width < 31 }
-        for road in broad + local {
-            collect(road, water: false)
+        for road in roads {
+            collect(road)
             let points = road.points
             let spacing = n == 29 ? 3 : 4
             for j in stride(from: 1, to: points.count, by: spacing) {
@@ -272,11 +195,12 @@ struct TownLayout {
                 let side = Vec2(x: -v.y, y: v.x)
                 let sign = random.next().isMultiple(of: 2) ? 1.0 : -1.0
                 let lamp = p + side * (sign * (road.width / 2 + 9))
-                if clear(lamp, near: 14), !wet.contains(lamp.cg), random.next() % 5 < 2,
+                if clear(lamp, near: 14), coast.dry(lamp, radius: 18), random.next() % 5 < 2,
                    lights.allSatisfy({ $0.point.distance(to: lamp) > 76 }) {
                     lights.append(Light(point: lamp, reflection: nil, color: random.next() % 7 == 0 ? accent : 0xffc36d))
                     let end = lamp + v * 85
-                    if random.next() % 5 == 0, clear(end, near: 21), !wet.contains(end.cg) {
+                    if random.next() % 5 == 0, clear(end, near: 21), coast.dry(end, radius: 21),
+                       (1...4).allSatisfy({ coast.dry(lamp.lerp(end, Double($0)/5), radius: 17) }) {
                         wires.append((lamp, end))
                     }
                 }
@@ -285,8 +209,7 @@ struct TownLayout {
                     let tree = !city.warm && random.next() % 10 < (n == 1 || n == 27 ? 7 : n == 29 ? 1 : 4)
                     let w = tree ? rnd(48, 96) : rnd(58, 88)
                     let lot = p + side * (s * (road.width / 2 + w * 0.52 + rnd(5, 21))) + v * rnd(-9, 9)
-                    guard canvas.contains(lot), clear(lot, near: w * 0.49), !wet.contains(lot.cg),
-                          !wet.contains((lot - side * s * (w * 0.4)).cg),
+                    guard canvas.contains(lot), clear(lot, near: w * 0.49), coast.dry(lot, radius: w * 0.71 + 3),
                           buildings.allSatisfy({ $0.center.distance(to: lot) > (w + $0.size) * 0.47 }) else { continue }
                     let rotation = atan2(v.y, v.x).truncatingRemainder(dividingBy: .pi / 2)
                     let turn = rotation > .pi / 4 ? rotation - .pi / 2 : rotation < -.pi / 4 ? rotation + .pi / 2 : rotation
@@ -301,7 +224,16 @@ struct TownLayout {
         garlands = wires
         reflections = sparkles
         trips = roadPaths.sorted { $0.count > $1.count }
-        boatTrips = canals.sorted { $0.count > $1.count }
+        footpaths = walks.sorted { $0.count > $1.count }
+        boatTrips = canals
+    }
+
+    static func otherSites(_ number: Int) -> [Vec2] {
+        switch number {
+        case 1: return [Vec2(x: 602, y: 1100), Vec2(x: 662, y: 476)]
+        case 29: return [Vec2(x: 660, y: 860)]
+        default: return []
+        }
     }
 }
 
@@ -594,12 +526,12 @@ enum LivingTown {
 
         let n = city.number
         var occupied = [Vec2]()
-        for route in plan.trips {
+        for (routeIndex, route) in (plan.trips + plan.footpaths).enumerated() {
             let pivot = route[route.count / 2]
             guard occupied.allSatisfy({ $0.distance(to: pivot) > 191 }) else { continue }
             let index = occupied.count
             occupied.append(pivot)
-            if index < 3 && n != 19 {
+            if index < 3 && n != 19 && routeIndex < plan.trips.count {
                 let kind: TownMiniature.Kind
                 switch n {
                 case 7: kind = index == 0 ? .bus : .car
@@ -622,7 +554,7 @@ enum LivingTown {
         }
         for (i, route) in plan.boatTrips.prefix(2).enumerated() {
             let kind: TownMiniature.Kind = n == 1 ? .skater : n == 19 ? .gondola : .ferry
-            travel(kind, width: n == 1 ? 31 : 55, along: i == 0 ? route : Array(route.reversed()),
+            travel(kind, width: n == 1 ? 31 : (n == 11 && i == 0 ? 30 : 46), along: i == 0 ? route : Array(route.reversed()),
                    speed: n == 1 ? 36 : 27, alpha: 0.84)
         }
         return root

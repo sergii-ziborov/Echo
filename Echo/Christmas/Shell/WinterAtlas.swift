@@ -308,6 +308,7 @@ private struct PostcardLights: View {
             let foreground = SKNode()
             foreground.position = CGPoint(x: item.size.width / 2 - 500, y: item.size.height / 2 - 750)
             item.addChild(foreground)
+            TownPainting.installBridges(city, on: foreground)
             CityFinale.animate(city, in: foreground, center: TownPainting.landmarkPosition(city))
             scene = item
         }

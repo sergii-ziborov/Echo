@@ -44,6 +44,7 @@
 		12FAF4D1C58E740C3CE3CD3F /* city06a.png in Resources */ = {isa = PBXBuildFile; fileRef = 688D33B2090ABF4EEB18424E /* city06a.png */; };
 		137E039E84DAC52F7E5FF2C2 /* HomeHero.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F61AF9C3A5F6E0355F0C15 /* HomeHero.swift */; };
 		141B0800AAF0A8ACEA963AED /* HomeControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37854D78DDF0D45D3E53439A /* HomeControls.swift */; };
+		1474BD519CC3DA331782676B /* TownGeography.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF6E58DA73316912B0F7A981 /* TownGeography.swift */; };
 		14EAB729140C2035E5E629D6 /* ArenaProjection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B46F657ABB0B8315E62BD93 /* ArenaProjection.swift */; };
 		165267BECC076E3FE54456B0 /* ArenaCombatFX.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8635FB36141D37484880AA16 /* ArenaCombatFX.swift */; };
 		173775C2166C0D9D8D077E45 /* RulesCoverageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46FD678187E4D332436505D6 /* RulesCoverageTests.swift */; };
@@ -164,6 +165,7 @@
 		599EB767BA6F851DA9C4F304 /* LegacyArt.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6A6132E5A3512A794727D559 /* LegacyArt.xcassets */; };
 		5A99EBCA50AD08B954D96D1D /* SimulationTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DB537A4616C84D5E90EC346 /* SimulationTypes.swift */; };
 		5D650E9CCB5146E5B81ED4F2 /* LevelLore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41E838D2866B649C39C66247 /* LevelLore.swift */; };
+		5E0E82F630664B0EFB3A2D4B /* TownGeography.json in Resources */ = {isa = PBXBuildFile; fileRef = AB03519C56AA46C7F87683C1 /* TownGeography.json */; };
 		5EBEDA02C29B1F0CCA1A55C5 /* gift.wav in Resources */ = {isa = PBXBuildFile; fileRef = 4601080F855B857506402C52 /* gift.wav */; };
 		5ED197610266CCFA8B1E8E25 /* SimulationClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9418282F22A74AA5C49EE99 /* SimulationClock.swift */; };
 		5F4D5095366BFDAA9D2C7787 /* ProgressModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 708A35F5D7C71F4BC6648B16 /* ProgressModels.swift */; };
@@ -805,6 +807,7 @@
 		A9EA584CD649517E60179389 /* ProgressCampaign.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressCampaign.swift; sourceTree = "<group>"; };
 		AAA416DE1D04EDD7A5B9BAB1 /* city08a.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = city08a.png; sourceTree = "<group>"; };
 		AAEE3668E234591306A6BB10 /* town-szg.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "town-szg.jpg"; sourceTree = "<group>"; };
+		AB03519C56AA46C7F87683C1 /* TownGeography.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = TownGeography.json; sourceTree = "<group>"; };
 		AB4123B03CFFC6722F6F3CED /* AsteroidSimulationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AsteroidSimulationTests.swift; sourceTree = "<group>"; };
 		AC394259A231A53305C643BB /* SantaSleighTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SantaSleighTests.swift; sourceTree = "<group>"; };
 		AD484F9AC50B58BC99B24F95 /* WristRelicsCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WristRelicsCard.swift; sourceTree = "<group>"; };
@@ -851,6 +854,7 @@
 		CEE09E4FA371A2BC87C84895 /* SplitMix64.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplitMix64.swift; sourceTree = "<group>"; };
 		CF159D0B00A5279A44BA1FEF /* city28a.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = city28a.png; sourceTree = "<group>"; };
 		CF19B1B394918F54FFF3FA27 /* town-edi.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "town-edi.jpg"; sourceTree = "<group>"; };
+		CF6E58DA73316912B0F7A981 /* TownGeography.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TownGeography.swift; sourceTree = "<group>"; };
 		CFC4F340749076839C7DE13D /* ArenaDebrisTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArenaDebrisTests.swift; sourceTree = "<group>"; };
 		CFCC29B5820F629AB9AAA939 /* WristJourney.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WristJourney.swift; sourceTree = "<group>"; };
 		D03D681E6C1E460A5D6CEF90 /* harnessDeer.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = harnessDeer.png; sourceTree = "<group>"; };
@@ -1571,6 +1575,8 @@
 				D318D3329BDBB4BACB199879 /* LivingTown.swift */,
 				8F84CBCCD11EA4AA4CC3C811 /* PocketWatch.swift */,
 				67BF69656B3D59CC3AC08D22 /* SleighWake.swift */,
+				AB03519C56AA46C7F87683C1 /* TownGeography.json */,
+				CF6E58DA73316912B0F7A981 /* TownGeography.swift */,
 				50FA511C17522334CEBAEDC0 /* TownPainting.swift */,
 				636E6A94F83B981251DBEABC /* Art */,
 			);
@@ -2345,6 +2351,7 @@
 				236F4DB96CAE5D156F9A173E /* PrivacyInfo.xcprivacy in Resources */,
 				D47C876C737C5390D4C756E0 /* Solstice.m4a in Resources */,
 				2AFEBB12D1821DA54076ABD5 /* TillyPortrait.png in Resources */,
+				5E0E82F630664B0EFB3A2D4B /* TownGeography.json in Resources */,
 				E932D331D6EE8F223B95E6E9 /* adobe.png in Resources */,
 				9C6CFB85A8D6757BAF630606 /* city01a.png in Resources */,
 				67315969BABD8536075E7C49 /* city01b.png in Resources */,
@@ -2680,6 +2687,7 @@
 				7D0EE8A2CA5284D939A1071C /* SplitMix64.swift in Sources */,
 				A6AF75111A8510B204D9B4D4 /* StoryLandscape.swift in Sources */,
 				524569A999ABBB1C8408FC3D /* StoryStyle.swift in Sources */,
+				1474BD519CC3DA331782676B /* TownGeography.swift in Sources */,
 				FDC089568324DCECC2C7FED4 /* TownPainting.swift in Sources */,
 				6A8FCE222A89F6BE07E503CE /* Vec2.swift in Sources */,
 				F9EAC9656C8576AE0644D37E /* WinterApp.swift in Sources */,
@@ -2898,7 +2906,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 36;
+				CURRENT_PROJECT_VERSION = 37;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = XMS5ZC28UJ;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -3020,7 +3028,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 36;
+				CURRENT_PROJECT_VERSION = 37;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = XMS5ZC28UJ;
 				ENABLE_NS_ASSERTIONS = NO;

@@ -79,9 +79,30 @@ struct SettingsView: View {
                         }.buttonStyle(.plain)
                     }
                     links
+                    mapCredits
                 }
             }
         }
+    }
+
+    private var mapCredits: some View {
+        VStack(spacing: 7) {
+            Text(book.text("Map credits", "Авторы карт"))
+                .font(.system(.headline, design: .serif)).accessibilityAddTraits(.isHeader)
+            Text(book.text("We simplified the city maps for Santa’s flights.",
+                           "Мы упростили карты городов для полётов Санты."))
+                .foregroundStyle(Color.snowBlue)
+            Text("[© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [ODbL](https://opendatacommons.org/licenses/odbl/1-0/)")
+            Text("[OpenFreeMap](https://openfreemap.org) · [© OpenMapTiles](https://openmaptiles.org)")
+            Link(book.text("Game map data", "Данные игровых карт"),
+                 destination: URL(string: "https://github.com/sergii-ziborov/Echo/tree/main/docs/cities/maps")!)
+                .fontWeight(.semibold).frame(minHeight: 44)
+        }
+        .tint(.winterGold).font(.system(.footnote, design: .rounded))
+        .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, 15).padding(.top, 14)
+        .frame(maxWidth: .infinity)
+        .background(Color.polarNight.opacity(0.76), in: RoundedRectangle(cornerRadius: 20))
     }
 
     private var language: some View {

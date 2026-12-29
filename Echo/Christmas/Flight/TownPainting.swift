@@ -1,4 +1,5 @@
 import UIKit
+import SpriteKit
 import SwiftUI
 
 extension Vec2 {
@@ -51,6 +52,30 @@ enum TownPainting {
         }
     }
 
+    /// Separate, tightly cropped textures let a boat go behind the deck
+    /// without duplicating a full-size background or covering the banks.
+    static func installBridges(_ city: City, on map: SKNode) {
+        let plan = TownLayout.plan(city)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        func install(_ lane: TownLayout.Lane, principal: Bool) {
+            let bleed = principal ? 212.0 : 29.0
+            let frame = lane.path.boundingBoxOfPath.insetBy(dx: -bleed, dy: -bleed).integral
+            let image = UIGraphicsImageRenderer(size: frame.size, format: format).image { canvas in
+                let c = canvas.cgContext
+                c.translateBy(x: -frame.minX, y: frame.maxY)
+                c.scaleBy(x: 1, y: -1)
+                TownPainter(plan, context: c).deck(lane, principal: principal)
+            }
+            let node = SKSpriteNode(texture: SKTexture(image: image))
+            node.position = CGPoint(x: frame.midX, y: frame.midY)
+            node.zPosition = -9
+            map.addChild(node)
+        }
+        for lane in plan.bridges { install(lane, principal: false) }
+        if let lane = plan.crossing { install(lane, principal: true) }
+    }
+
     static func houseArt(_ city: City, _ id: Int, _ lit: Bool) -> String {
         if city.warm && (city.number==30 || id.isMultiple(of:2)) {return lit ? "sunlit" : "adobe"}
         return (lit ? "lit" : "cottage") + String((city.number+id)%4+1)
@@ -58,14 +83,16 @@ enum TownPainting {
 
     static func landmarkPosition(_ city: City) -> Vec2 {
         if let tower=city.landmarks.first { return tower.position }
+        let deck = TownGeography.district(city.id).crossing
+        if let a = deck.first, let b = deck.last {
+            return a.value.lerp(b.value, 0.5) + Vec2(x: 0, y: city.number == 1 ? 70 : 32)
+        }
         switch city.number {
-        case 1:return Vec2(x:502,y:712)
         case 2:return Vec2(x:536,y:857)
         case 3:return Vec2(x:492,y:663)
         case 4:return Vec2(x:499,y:827)
         case 5:return Vec2(x:476,y:764)
         case 6:return Vec2(x:556,y:904)
-        case 8:return Vec2(x:447,y:793)
         case 17:return Vec2(x:439,y:682)
         case 20:return Vec2(x:470,y:777)
         default:return Vec2(x:475,y:602)
@@ -117,14 +144,20 @@ private final class TownPainter {
         c.setLineCap(.round)
         c.setLineJoin(.round)
         landscape()
+        c.saveGState()
+        clipToLand()
         streets()
-        rivers()
         for lot in layout.lots { miniature(lot) }
         for house in city.houses { yard(house.position, width: 172, fence: house.id.isMultiple(of: 2)) }
+        c.restoreGState()
+        rivers()
         c.setFillColor(UIColor(winter: city.warm ? 0x211d44 : 0x102950, 0.28).cgColor)
         c.fill(bounds)
+        c.saveGState()
+        clipToLand()
         for light in layout.lamps { lantern(light) }
         for (a, b) in layout.garlands { garland(a, b) }
+        c.restoreGState()
         landmarks(separateBridge: separateBridge)
         for house in city.houses {
             let p = house.position
@@ -235,71 +268,102 @@ private final class TownPainter {
         }
     }
 
+    // Both clips use the same rings as traffic and lot placement. Islands
+    // inside a harbour are dry, including when a canal cuts through an island.
+    private func clipToLand() {
+        guard !layout.water.isEmpty else { return }
+        c.beginPath()
+        c.addRect(bounds)
+        c.addPath(layout.water)
+        c.clip(using: .evenOdd)
+    }
+
+    private func clipToWater() {
+        c.beginPath()
+        c.addPath(layout.water)
+        c.clip(using: .evenOdd)
+    }
+
     private func streets() {
-        let paths = layout.streets.map { ($0.path, $0.width) }
-        for (path, w) in paths {
-            stroke(path, w + 16, shadow, 0.22)
-            stroke(path, w + 11, frost, 0.53)
-            stroke(path, w + 5, ground, 0.97)
+        // Keep every way as its own subpath, including two-point alleys.
+        // Paint kerbs before paving so the roads join cleanly at junctions.
+        var roads = [Double: CGMutablePath]()
+        for lane in layout.streets where lane.points.count >= 2 && lane.width > 0 {
+            let path = roads[lane.width] ?? CGMutablePath()
+            path.addPath(lane.path)
+            roads[lane.width] = path
         }
-        for (path, w) in paths {
-            stroke(path, w, shadow, 0.73)
-            stroke(path, w - 5, ground, 0.29)
-            stroke(path, w * 0.56, shadow, 0.38)
-            stroke(path, w * 0.38, ground, 0.27)
-            c.saveGState()
-            if w > 30 {
-                c.setLineDash(phase: 0, lengths: [10, 18])
-                stroke(path, 1.8, 0xffecb5, 0.47)
-            } else {
-                c.setLineDash(phase: 5, lengths: [1, 7])
-                stroke(path, w - 10, frost, city.warm ? 0.16 : 0.085)
-            }
-            c.restoreGState()
+        let groups = roads.sorted { $0.key < $1.key }
+        for (w, path) in groups { stroke(path, w + 12, shadow, 0.23) }
+        for (w, path) in groups { stroke(path, w + 7, frost, 0.48) }
+        for (w, path) in groups { stroke(path, w + 3, ground, 0.91) }
+        for (w, path) in groups {
+            stroke(path, w, shadow, 0.78)
+            stroke(path, w * 0.82, ground, 0.34)
+            stroke(path, w * 0.56, shadow, 0.36)
+            stroke(path, w * 0.33, ground, 0.22)
         }
+        c.saveGState()
+        c.setLineDash(phase: 3, lengths: [8, 16])
+        for (w, path) in groups where w >= 24 { stroke(path, 1.6, 0xffecb5, 0.43) }
+        c.restoreGState()
     }
 
     private func rivers() {
-        guard !layout.waterways.isEmpty else { return }
+        let water = layout.water
+        guard !water.isEmpty else { return }
+        let area = water.boundingBoxOfPath.intersection(bounds)
+        guard !area.isEmpty else { return }
         let teal = [4, 5, 19, 23, 27].contains(n)
         let deep = n == 1 ? 0x356589 : teal ? 0x104964 : 0x11345a
+        let surface = n == 1 ? 0x6ea6c2 : teal ? 0x287e89 : 0x285687
         let surf = n == 1 ? 0xa4e2f3 : teal ? 0x5bdfce : 0x70c0e7
-        let channels = layout.waterways.map { ($0.path, $0.width) }
-        for (path, w) in channels {
-            stroke(path, w + 42, shadow, 0.54)
-            stroke(path, w + 30, frost, 0.85)
-            stroke(path, w + 19, 0x48627a)
-            stroke(path, w + 11, ink, 0.87)
-        }
-        for (path, w) in channels {
-            stroke(path, w, deep)
-            stroke(path, w - 8, surf, 0.46)
-            stroke(path, w - 15, deep, 0.62)
-            stroke(path, w * 0.72, deep, 0.45)
-        }
+
+        // The water fill covers the inner half of the snowy quay, leaving
+        // even narrow channels at their mapped width.
+        stroke(water, 18, shadow, 0.36)
+        stroke(water, 12, frost, 0.72)
+        stroke(water, 7, 0x48627a, 0.94)
+        stroke(water, 3, ink, 0.91)
         c.saveGState()
-        c.beginPath()
-        for (path, w) in channels {
-            c.addPath(path.copy(strokingWithWidth: w, lineCap: .round, lineJoin: .round, miterLimit: 2))
-        }
-        c.clip()
-        for lane in layout.waterways {
-            for (i, p) in lane.points.enumerated() where bounds.contains(p.cg) {
-                if i.isMultiple(of: 5) { glow(p, lane.width, i.isMultiple(of: 10) ? surf : ink, 0.22, aspect: 0.7) }
-                for _ in 0..<5 {
-                    let spread = lane.width / 2
-                    let q = p + Vec2(x: rnd(-spread, spread), y: rnd(-spread, spread))
-                    let length = rnd(4, 44)
-                    oval(q, length, rnd(1, 3.3), surf, rnd(0.14, 0.49))
-                    oval(q + Vec2(x: 5, y: -4), length * 0.53, 1.5, frost, 0.33)
-                }
-                if n == 1, i.isMultiple(of: 2) {
-                    let q = p + Vec2(x: rnd(-73, 73), y: rnd(-43, 43))
-                    bar(q, q + Vec2(x: 55, y: 29), 2.5, frost, 0.29)
-                    bar(q + Vec2(x: 37, y: 19), q + Vec2(x: 60, y: 19), 1.5, frost, 0.22)
-                }
+        defer { c.restoreGState() }
+        clipToWater()
+        let colors = [deep, surface, deep, surface, deep].map { UIColor(winter: $0).cgColor }
+        let depth = CGGradient(colorsSpace: space, colors: colors as CFArray, locations: [0, 0.25, 0.46, 0.76, 1])!
+        c.drawLinearGradient(depth, start: CGPoint(x: area.minX, y: area.minY),
+                             end: CGPoint(x: area.maxX, y: area.maxY), options: [])
+        stroke(water, 46, surf, 0.10)
+        stroke(water, 19, surf, 0.18)
+        stroke(water, 9, ink, 0.38)
+        stroke(water, 3, ink, 0.72)
+
+        // Bake clusters of ripples in three passes. The water mask clips
+        // every glint and its shadow, even along tiny inlets and piers.
+        let troughs = CGMutablePath(), ripples = CGMutablePath(), glints = CGMutablePath()
+        let count = Int(area.width * area.height / 1250) + 1
+        for i in 0..<count {
+            let x = rnd(area.minX, area.maxX), y = rnd(area.minY, area.maxY)
+            let w = rnd(6, 37)
+            ripples.move(to: CGPoint(x: x - w / 2, y: y))
+            ripples.addQuadCurve(to: CGPoint(x: x + w / 2, y: y), control: CGPoint(x: x, y: y + rnd(-3, 3)))
+            troughs.move(to: CGPoint(x: x - w / 3, y: y - 3))
+            troughs.addLine(to: CGPoint(x: x + w / 2, y: y - 3))
+            if i.isMultiple(of: 3) {
+                glints.move(to: CGPoint(x: x, y: y + 5))
+                glints.addLine(to: CGPoint(x: x + w * 0.42, y: y + 5))
+            }
+            if n == 1, i.isMultiple(of: 23) {
+                let joint = CGPoint(x: x + 28, y: y + 19)
+                glints.move(to: CGPoint(x: x, y: y))
+                glints.addLine(to: joint)
+                glints.addLine(to: CGPoint(x: x + 54, y: y + 25))
+                glints.move(to: joint)
+                glints.addLine(to: CGPoint(x: x + 32, y: y + 32))
             }
         }
+        stroke(troughs, 2.4, ink, 0.20)
+        stroke(ripples, 1.9, surf, 0.35)
+        stroke(glints, 1.6, frost, 0.39)
         for lamp in layout.lamps {
             guard let p = lamp.reflection else { continue }
             glow(p, 29, lamp.color, 0.54, aspect: 2.8)
@@ -309,7 +373,6 @@ private final class TownPainter {
                 oval(center, w, rnd(1.5, 3.6), j.isMultiple(of: 3) ? 0xffedc2 : lamp.color, rnd(0.45, 0.82))
             }
         }
-        c.restoreGState()
     }
 
     private func miniature(_ lot: TownLayout.Lot) {
@@ -349,29 +412,9 @@ private final class TownPainter {
         }
     }
 
-    /// Handfuls of snow, low timber rails and a paired trail of footsteps
-    /// make each destination a yard. At the riverside it becomes a small quay.
+    /// The dry-ground clip trims snow, rails and footsteps at the bank.
     private func yard(_ p: Vec2, width w: Double, fence: Bool) {
-        let onBank = layout.water.contains(p.cg) || [0.0, 1.57, 3.14, 4.71].contains {
-            layout.water.contains((p + Vec2(x: cos($0), y: sin($0)) * (w * 0.44)).cg)
-        }
         let floor = p + Vec2(x: 0, y: -12)
-        if onBank {
-            let shore = CGMutablePath()
-            for i in 0..<16 {
-                let a = Double(i) * .pi / 8
-                let r = w * (0.49 + rnd(-0.028, 0.025))
-                let q = floor + Vec2(x: cos(a) * r, y: sin(a) * r * 0.85)
-                if i == 0 { shore.move(to: q.cg) } else { shore.addLine(to: q.cg) }
-            }
-            shore.closeSubpath()
-            stroke(shore, 24, ink, 0.64)
-            stroke(shore, 13, shadow)
-            stroke(shore, 7, frost, 0.90)
-            c.setFillColor(UIColor(winter: ground).cgColor)
-            c.addPath(shore)
-            c.fillPath()
-        }
         glow(floor, w * 0.75, frost, 0.78, aspect: 0.79)
         for i in 0...6 {
             let a = Double(i) * .pi / 3.5
@@ -390,13 +433,11 @@ private final class TownPainter {
                 oval(post + Vec2(x: 0, y: 8), 7, 5, frost)
             }
         }
-        if !onBank {
-            for i in 0...6 {
-                let step = Double(i)
-                let q = p + Vec2(x: 3 * step + (i.isMultiple(of: 2) ? -3 : 3), y: -65 - 6 * step)
-                oval(q, 4.5, 6, shadow, 0.56)
-                oval(q - Vec2(x: 0, y: 1.5), 4.5, 4, frost, 0.43)
-            }
+        for i in 0...6 {
+            let step = Double(i)
+            let q = p + Vec2(x: 3 * step + (i.isMultiple(of: 2) ? -3 : 3), y: -65 - 6 * step)
+            oval(q, 4.5, 6, shadow, 0.56)
+            oval(q - Vec2(x: 0, y: 1.5), 4.5, 4, frost, 0.43)
         }
     }
 
@@ -434,16 +475,83 @@ private final class TownPainter {
         }
     }
 
+    /// Draw a real span, including the dry abutments. The same function
+    /// paints the flat Watch plate and the occluding layer above live boats.
+    func deck(_ lane: TownLayout.Lane, principal: Bool) {
+        guard let first = lane.points.first, let last = lane.points.last else { return }
+        let w = lane.width
+        let path: CGPath
+        if principal, let bridge = layout.bridge {
+            // Rise from the quays to the snowy upper walkway. Leave both
+            // arches open all the way down to the reflected light.
+            let walkway = bridge.center - Vec2(x: 0, y: bridge.size * 0.17)
+            let reach = Vec2(x: bridge.size * 0.428, y: 0)
+            let step = first.x < last.x ? reach : reach * -1
+            path = TownLayout.Lane([first, walkway - step, walkway + step, last], width: w).path
+        } else {
+            path = lane.path
+        }
+        c.saveGState()
+        defer { c.restoreGState() }
+        c.setLineJoin(.round)
+        c.setLineCap(.butt)
+        c.saveGState()
+        c.translateBy(x: 2, y: -6)
+        stroke(path, w + 6, ink, 0.77)
+        c.restoreGState()
+        stroke(path, w + 5, 0x21314b)
+        stroke(path, w + 2, 0xac7c51)
+        stroke(path, w - 3, frost)
+        stroke(path, w - 8, 0x3c516b)
+        stroke(path, w - 12, 0x6e849d)
+        c.saveGState()
+        c.setLineDash(phase: 1, lengths: [3, 10])
+        stroke(path, 1.7, 0xffedbe, 0.85)
+        c.restoreGState()
+        for (end, next) in [(first, lane.points[1]), (last, lane.points[lane.points.count - 2])] {
+            let f = (next - end).normalized()
+            for side in [-1.0, 1.0] {
+                let p = end + Vec2(x: -f.y, y: f.x) * (w * 0.49 * side)
+                oval(p, 8, 8, ink)
+                glow(p, 21, 0xffb94d, 0.81)
+                oval(p, 5, 5, 0xffedaf)
+            }
+        }
+        guard principal else { return }
+        if let bridge = layout.bridge {
+            paint("city11a", bridge.center, bridge.size)
+            return
+        }
+
+        // Align the model's deck with the mapped crossing by shearing its
+        // ground plane. Towers, pylons and roofs remain upright on screen.
+        let delta = last - first
+        let center = first.lerp(last, 0.5)
+        let breadth = max(n == 1 ? 298 : n == 29 ? 125 : 207, abs(delta.x) * 1.09)
+        let baseline: (height: Double, incline: Double)
+        switch n {
+        case 1:  baseline = (0.23, 0.08)
+        case 7:  baseline = (0.18, -0.04)
+        case 8:  baseline = (0.13, -0.14)
+        case 14: baseline = (0.18, -0.06)
+        case 18: baseline = (0.16, -0.07)
+        case 19: baseline = (0.22, 0.08)
+        default: baseline = (0.15, -0.12)
+        }
+        let slope = delta.y / delta.x
+        c.translateBy(x: center.x, y: center.y)
+        c.concatenate(CGAffineTransform(a: 1, b: slope - baseline.incline, c: 0, d: 1, tx: 0, ty: 0))
+        paint(n == 29 ? "city29b" : String(format: "city%02da", n),
+              Vec2(x: 0, y: baseline.height * breadth), breadth)
+    }
+
     private func landmarks(separateBridge: Bool) {
         let center = TownPainting.landmarkPosition(city)
         if let bridge = layout.bridge {
             let foot = bridge.waterline
-            glow(foot, 142, ink, 0.84, aspect: 0.37)
-            for i in -1...1 {
-                let p = foot + Vec2(x: Double(i) * 2 * bridge.archOffset, y: -7)
-                glow(p, 54, ink, 0.93, aspect: 0.47)
-                glow(p + Vec2(x: 0, y: 55), 53, 0xffb758, 0.52)
-            }
+            glow(foot, 142, ink, 0.76, aspect: 0.37)
+            c.saveGState()
+            clipToWater()
             for side in [-1.0, 1.0] {
                 let p = foot + Vec2(x: side * bridge.archOffset, y: -15)
                 glow(p, 35, 0xffb457, 0.52, aspect: 1.7)
@@ -452,25 +560,26 @@ private final class TownPainter {
                     oval(p + Vec2(x: 4 * sin(j * 2), y: -j * 5), 18 - j, 2, 0xffdc89, 0.66 - j * 0.07)
                 }
             }
-            if !separateBridge { paint("city11a", bridge.center, bridge.size) }
-            return
+            c.restoreGState()
         }
+        if !separateBridge {
+            for lane in layout.bridges { deck(lane, principal: false) }
+            if let lane = layout.crossing { deck(lane, principal: true) }
+        }
+        let extra = TownLayout.otherSites(n)
         if n == 1 {
-            paint("city01b", Vec2(x: 419, y: 1095), 204)
-            paint("city01c", Vec2(x: 732, y: 212), 169)
+            paint("city01b", extra[0], 192)
+            paint("city01c", extra[1], 153)
         }
-        if n == 29 {
-            yard(Vec2(x: 283, y: 336), width: 184, fence: false)
-            paint("city29b", Vec2(x: 573, y: 254), 252)
-            paint("city29d", Vec2(x: 535, y: 985), 235)
-        }
+        if n == 29 { paint("city29d", extra[0], 220) }
+        if layout.crossing != nil && n != 29 { return }
         let anchor = String(format: "city%02da", n)
-        let span: Double = n == 1 ? 362 : (n == 29 ? 292 : city.landmarks.isEmpty ? 291 : 223)
-        let baseY = center.y - (city.landmarks.isEmpty ? 0 : n == 29 ? 90 : 55)
+        let span: Double = n == 29 ? 234 : city.landmarks.isEmpty ? 244 : 216
+        let baseY = center.y - (city.landmarks.isEmpty ? 0 : n == 29 ? 76 : 55)
         let groundPoint = Vec2(x: center.x, y: baseY - span * 0.18)
         glow(groundPoint + Vec2(x: 14, y: -10), span * 0.60, ink, 0.87, aspect: 0.45)
         glow(groundPoint, span * 0.56, layout.tint, 0.33, aspect: 0.57)
-        paint(anchor, Vec2(x: center.x + (n == 29 ? 24 : 0), y: baseY), span)
+        paint(anchor, Vec2(x: center.x, y: baseY), span)
         if city.landmarks.count == 2 {
             let p = city.landmarks[1].position
             glow(p - Vec2(x: -10, y: 103), 109, ink, 0.76, aspect: 0.52)
