@@ -1,0 +1,15 @@
+{
+  "city": "luz",
+  "number": 18,
+  "title": "Lucerne",
+  "reference": "https://www.luzern.com/en/the-city/sights/top-sights/lucernes-landmarks-the-chapel-bridge-and-its-water-tower",
+  "script": "scripts/art/winter.py",
+  "scene": "scripts/art/landmarks.py",
+  "renderPass": "cities",
+  "assets": [
+    "Shared/Art/Towns/city18a.png"
+  ],
+  "ground": "Echo/Christmas/Flight/TownPainting.swift",
+  "animation": "Echo/Christmas/Flight/CityFinale.swift",
+  "capture": "docs/santa/frames/18-luz.jpg"
+}

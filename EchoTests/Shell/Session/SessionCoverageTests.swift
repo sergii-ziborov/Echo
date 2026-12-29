@@ -1,5 +1,5 @@
 import XCTest
-@testable import Echo
+@testable import EchoLegacy
 
 @MainActor
 final class SessionCoverageTests: XCTestCase {
@@ -18,7 +18,9 @@ final class SessionCoverageTests: XCTestCase {
 
     func testTutorialDailyAndPause() {
         let model = CoverageFixtures.model()
-        CoverageHost.render(TutorialView(onDone: {}).environment(model))
+        for step in 0..<4 {
+            CoverageHost.render(TutorialView(stepIndex: step, onDone: {}).environment(model))
+        }
         CoverageHost.render(DailyChallengeView().environment(model))
         CoverageHost.render(
             PauseView(

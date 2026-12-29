@@ -1,0 +1,29 @@
+{
+  "cityID": "saf",
+  "rights": {
+    "review": "Omit copied gallery art, textile designs and religious figures. Use original lantern arrangements.",
+    "license": "Reference only. No third-party artwork, photo, logo, model, recording or map licensed for redistribution.",
+    "accessed": "2026-12-28"
+  },
+  "references": [
+    {
+      "subject": "Santa Fe Plaza",
+      "url": "https://www.santafe.org/listing/santa-fe-plaza/185/"
+    },
+    {
+      "subject": "The Cathedral Basilica of St. Francis of Assisi: Our Parish History",
+      "url": "https://www.cbsfa.org/our-parish-history"
+    },
+    {
+      "subject": "TOURISM Santa Fe Canyon Road",
+      "url": "https://www.santafe.org/visiting-santa-fe/neighborhoods/canyon-road/"
+    },
+    {
+      "subject": "8 Farolito Photos to Brighten The Holiday",
+      "url": "https://www.santafe.org/blog/post/8-farolito-photos-to-brighten-the-holiday/"
+    }
+  ],
+  "previousArtNotes": "Keep the plaza open and the two cathedral shoulders simple. Rounded adobe parapets and rows of farolitos carry the final scene.",
+  "briefReference": "https://www.visitsantafe.com/things-to-do/history-and-culture/historic-sites/",
+  "catalogRow": 30
+}

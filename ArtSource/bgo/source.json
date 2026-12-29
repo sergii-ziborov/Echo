@@ -1,0 +1,15 @@
+{
+  "city": "bgo",
+  "number": 5,
+  "title": "Bergen",
+  "reference": "https://en.visitbergen.com/things-to-do/bryggen-in-bergen-p878553",
+  "script": "scripts/art/winter.py",
+  "scene": "scripts/art/landmarks.py",
+  "renderPass": "cities",
+  "assets": [
+    "Shared/Art/Towns/city05a.png"
+  ],
+  "ground": "Echo/Christmas/Flight/TownPainting.swift",
+  "animation": "Echo/Christmas/Flight/CityFinale.swift",
+  "capture": "docs/santa/frames/05-bgo.jpg"
+}

@@ -94,7 +94,6 @@ extension GameView {
                 scene.burst(at: at, color: UIColor(red: 0.9, green: 0.4, blue: 1, alpha: 1))
                 offerHint(.collision)
             case .died:
-                archiveFinds = activeModel.progress.pendingArchiveDiscoveries
                 activeModel.audio.play(.death)
                 activeModel.audio.notify(.error)
             case .won(let result):
@@ -109,7 +108,6 @@ extension GameView {
                     )
                 }
                 activeModel.audio.notify(.success)
-                archiveFinds = activeModel.progress.pendingArchiveDiscoveries
             }
         }
     }
@@ -117,7 +115,6 @@ extension GameView {
     func restart(playSound: Bool = true) {
         if playSound { activeModel.audio.play(.tap) }
         overlay = .none
-        archiveFinds = []
         session.restart()
         scene.rebuild()
     }
@@ -125,7 +122,6 @@ extension GameView {
     func paradoxRewind() {
         overlay = .none
         if session.paradoxRewind() {
-            _ = activeModel.progress.markHint("archive.rewind")
             activeModel.audio.play(.rewind)
             scene.rebuild()
         } else {
@@ -153,28 +149,12 @@ extension GameView {
         }
     }
 
-    var hasFinishedAttempt: Bool {
-        switch session.phase {
-        case .won, .dead: true
-        default: false
-        }
-    }
-
-    func presentArchiveFinds() {
-        guard hasFinishedAttempt, !archiveFinds.isEmpty else { return }
-        overlay = .finds
-        activeModel.audio.play(.select)
-    }
-
-    func acknowledgeFinds() {
-        activeModel.progress.acknowledgeArchiveDiscoveries(archiveFinds)
-        if overlay == .finds { overlay = .none }
-    }
-
-    /// Encounters recover field notes quietly. They never interrupt input,
-    /// resume a paused run, or place a lesson over the arena.
     func offerHint(_ value: EncounterHint) {
-        _ = activeModel.progress.markHint(value.rawValue)
+        guard hint == nil, activeModel.progress.markHint(value.rawValue) else { return }
+        hint = value
+        if session.phase == .playing {
+            session.togglePause()
+        }
     }
 
     func offerAbilityHint(_ kind: BonusKind) {
@@ -197,6 +177,25 @@ extension GameView {
     func audioPan(for position: Vec2) -> Float {
         let normalized = position.x / max(1, session.level.worldWidth)
         return Float((normalized * 2 - 1) * 0.62)
+    }
+
+    func dismissHint() {
+        hint = nil
+        if session.phase == .paused {
+            session.togglePause()
+        }
+    }
+
+    /// The Signal has read where it landed; any encounter card waiting
+    /// underneath comes next.
+    func enterRegion() {
+        guard let arrival else { return }
+        activeModel.progress.markHint(arrival.key)
+        activeModel.audio.play(.tap)
+        self.arrival = nil
+        if hint == nil, session.phase == .paused {
+            session.togglePause()
+        }
     }
 
     /// Where on the Fold Road this run takes place, for the pause card.

@@ -1,0 +1,5 @@
+Build 35 processing VALID expired False
+preReleaseVersions {'version': '2.0.0'}
+betaGroups {'name': 'Keepers', 'isInternalGroup': True, 'hasAccessToAllBuilds': True}
+buildBetaDetails {'internalBuildState': 'IN_BETA_TESTING', 'externalBuildState': 'READY_FOR_BETA_SUBMISSION'}
+Delivery c5904da8-0785-4375-8197-e629a9f8578f

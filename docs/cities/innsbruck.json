@@ -1,0 +1,25 @@
+{
+  "cityID": "inn",
+  "rights": {
+    "review": "No reproduction of individual statues, mountain railway logos or commercial trail maps.",
+    "license": "Reference only. No third-party artwork, photo, logo, model, recording or map licensed for redistribution.",
+    "accessed": "2026-12-28"
+  },
+  "references": [
+    {
+      "subject": "Golden Roof – Innsbruck Region",
+      "url": "https://www.innsbruck.info/en/sightseeing/i/golden-roof.html"
+    },
+    {
+      "subject": "St. Anne's Column – Innsbruck Region",
+      "url": "https://www.innsbruck.info/en/sightseeing/i/st-anne-s-column.html"
+    },
+    {
+      "subject": "Innsbruck's highest viewpoint - Nordkette. Top of Innsbruck",
+      "url": "https://nordkette.com/en/top-of-innsbruck/"
+    }
+  ],
+  "previousArtNotes": "Use one glinting roof over a narrow balcony and a slender column below angular mountain peaks. Keep snow to the ridgelines.",
+  "briefReference": "https://www.innsbruck.info/en/sightseeing/i/golden-roof.html",
+  "catalogRow": 17
+}

@@ -1,7 +1,7 @@
 import CoreGraphics
 import SpriteKit
 import XCTest
-@testable import Echo
+@testable import EchoLegacy
 
 final class RockShapeTests: XCTestCase {
     private let seeds = (0..<160).map { UInt64($0) &* 0x9E37_79B9_7F4A_7C15 }

@@ -1,0 +1,15 @@
+{
+  "city": "ams",
+  "number": 8,
+  "title": "Amsterdam",
+  "reference": "https://www.iamsterdam.com/en/see-and-do/nature-and-active/walking-and-cycling-routes/amstel-river-walking-route",
+  "script": "scripts/art/winter.py",
+  "scene": "scripts/art/landmarks.py",
+  "renderPass": "cities",
+  "assets": [
+    "Shared/Art/Towns/city08a.png"
+  ],
+  "ground": "Echo/Christmas/Flight/TownPainting.swift",
+  "animation": "Echo/Christmas/Flight/CityFinale.swift",
+  "capture": "docs/santa/frames/08-ams.jpg"
+}

@@ -1,0 +1,25 @@
+{
+  "cityID": "vie",
+  "rights": {
+    "review": "No city seals, attraction branding or reproduction of artwork on cabins.",
+    "license": "Reference only. No third-party artwork, photo, logo, model, recording or map licensed for redistribution.",
+    "accessed": "2026-12-28"
+  },
+  "references": [
+    {
+      "subject": "St. Stephen's Cathedral – Vienna's Landmark - vienna.info",
+      "url": "https://www.wien.info/en/see-do/sights-from-a-to-z/st-stephens-cathedral-359690"
+    },
+    {
+      "subject": "Vienna City Hall: Historic landmark on Ringstrasse - vienna.info",
+      "url": "https://www.wien.info/en/see-do/sights-from-a-to-z/city-hall-343230"
+    },
+    {
+      "subject": "Giant Ferris Wheel - vienna.info",
+      "url": "https://www.wien.info/en/see-do/prater/giant-ferris-wheel-346994"
+    }
+  ],
+  "previousArtNotes": "The church roof, civic tower and open circle of the wheel distinguish the three points even with little room for ornament.",
+  "briefReference": "https://www.wien.info/en/see-do/sights-from-a-to-z/st-stephens-cathedral-359690",
+  "catalogRow": 15
+}

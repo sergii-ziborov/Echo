@@ -1,31 +1,23 @@
-# Privacy Policy — ECHO
+# Privacy policy for Santa’s Time Loop
 
-Last updated: 27 September 2026
+28 December 2026 · Version 2.0 · Sergii Ziborov
 
-ECHO does not collect personal data and does not require an account.
+## Playing the game
 
-## Data stored on the device
+You can play without a game account. City progress, records and preferences are stored locally. On update, the app keeps a local backup of compatible earlier ECHO progress and preferences. Version 2.0 has no in-app advertising, purchase prompts or ad tracking. Removing the app may delete local saves. The clock uses your device’s calendar and time zone. It does not need your location.
 
-Stars, shards, inventory, research, last map, and audio or haptic preferences are stored only on this device using Apple’s standard `UserDefaults`.
+The game records the sleigh’s positions in memory to replay the flight and rewind collisions. A short outline of your best clean route can be saved on the device with the postcard. Resetting the journey clears the new journey records while retaining preferences and earlier ECHO history. With a paired Apple Watch, Apple’s WatchConnectivity carries controls, game state and results between your devices. The developer does not receive your flight path or operate a server to store your saves.
 
-With a paired Apple Watch, wrist clears and relics pass between your iPhone and the watch through Apple’s WatchConnectivity, and a run steered from the watch sends its controls the same way. That traffic stays between your own devices; nothing goes to the developer.
+## Apple services
 
-## Game Center
+If you choose to open Game Center, Apple handles authentication and may show your profile and historical results according to your settings. The app can store a Game Center player identifier and pending best scores locally to keep accounts separate. The 2.0 build has new leaderboard submissions disabled. You can manage Game Center in device settings. Apple handles App Store ratings and reviews. See [Apple’s privacy policy](https://www.apple.com/legal/privacy/).
 
-If you are signed in to Game Center on the device, the app sends your two ratings (iPhone and Apple Watch) to its leaderboards and your achievement progress to Apple's Game Center. Game Center is Apple's service and works under Apple's privacy policy; the developer does not receive your Apple ID or contact details. Signing in is optional, and the game plays the same without it.
+## Contact and website
 
-## Bug reports
+If you email [sergii.ziborov@gmail.com](mailto:sergii.ziborov@gmail.com), the developer receives your address and the information you choose to send. These details are used for support. Please leave out payment information and passwords. You can use the same address to ask about your information or request deletion of a support message.
 
-**Settings → Report a bug** opens your mail app with a message to the developer that already names the app version, device model and system version. Nothing is sent unless you send it, and the message is used only to answer you and fix the problem.
+The website has no advertising scripts or analytics of its own. Its hosting provider may process technical information such as your IP address and browser type to serve and protect the site.
 
-## What the app does not do
+## Earlier versions
 
-The app does not include analytics, advertising, tracking, its own accounts, or network calls required to play.
-
-## Changes
-
-If this policy changes, the App Store listing and this file will be updated together.
-
-## Contact
-
-sergii.ziborov@gmail.com
+This policy covers Santa’s Time Loop 2.0. Some older versions of ECHO used advertising, purchase verification and privacy controls. See [the earlier ECHO policy](website/sources/legacy/privacy.en.md) for details about those versions.

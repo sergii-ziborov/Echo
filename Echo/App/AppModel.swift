@@ -27,7 +27,6 @@ final class AppModel {
     var screen: Screen = .splash
     var progress = ProgressStore()
     let audio = SoundPlayer()
-    var archiveFocus: ArchiveDiscovery?
 
     var continueLevel: LevelDefinition {
         progress.continueLevel()
@@ -47,7 +46,7 @@ final class AppModel {
     }
 
     func applyLaunchArgs(_ args: [String]) {
-        // Legacy preview flags mark region visits; live runs record them quietly.
+        // Screenshot runs skip the region arrival cards unless asked for one.
         if args.contains("-shot-arrival") {
             progress.seenHints.subtract(ArrivalCard.Arrival.allKeys)
             progress.persist()
@@ -55,15 +54,8 @@ final class AppModel {
             for key in ArrivalCard.Arrival.allKeys { _ = progress.markHint(key) }
         }
 #if DEBUG
-        if let flag = args.firstIndex(of: "-shot-language"), flag + 1 < args.count,
-           let language = AppLanguage(rawValue: args[flag + 1]) {
-            LanguagePreference.shared.selection = language
-        }
         if let flag = args.firstIndex(of: "-shot-progress"), flag + 1 < args.count, let count = Int(args[flag + 1]) {
             progress.debugShowcase(cleared: count)
-        }
-        if args.contains(where: { $0.hasPrefix("-shot-") }), !args.contains("-shot-archive-find") {
-            progress.acknowledgeArchiveDiscoveries(progress.pendingArchiveDiscoveries)
         }
 #endif
         if let flag = args.firstIndex(of: "-shot-level"), flag + 1 < args.count, let number = Int(args[flag + 1]),
@@ -93,7 +85,6 @@ final class AppModel {
             progress.markTutorialSeen()
             screen = .daily
         } else if args.contains("-shot-shop")
-            || args.contains("-shot-recharge")
             || args.contains("-shot-research")
             || args.contains("-shot-research-loadout")
             || args.contains("-shot-research-time")
@@ -103,9 +94,6 @@ final class AppModel {
             || args.contains("-shot-tech-loadout")
             || args.contains("-shot-tech-temporal")
             || args.contains("-shot-ability") {
-#if DEBUG
-            progress.debugLabShowcase()
-#endif
             progress.markTutorialSeen()
             screen = .shop
         } else if args.contains(where: { $0.hasPrefix("-shot-wiki") }) {
@@ -199,16 +187,6 @@ final class AppModel {
     }
 
     func openWiki() {
-        audio.play(.select)
-        let unread = progress.pendingArchiveDiscoveries
-        archiveFocus = unread.first
-        progress.acknowledgeArchiveDiscoveries(unread)
-        screen = .wiki
-    }
-
-    func readDiscovery(_ item: ArchiveDiscovery) {
-        progress.acknowledgeArchiveDiscoveries(progress.pendingArchiveDiscoveries)
-        archiveFocus = item
         audio.play(.select)
         screen = .wiki
     }

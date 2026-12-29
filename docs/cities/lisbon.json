@@ -1,0 +1,25 @@
+{
+  "cityID": "lis",
+  "rights": {
+    "review": "No transit logos, current route branding or copied tile art.",
+    "license": "Reference only. No third-party artwork, photo, logo, model, recording or map licensed for redistribution.",
+    "accessed": "2026-12-28"
+  },
+  "references": [
+    {
+      "subject": "Torre de Belém | Visit Lisboa",
+      "url": "https://www.visitlisboa.com/en/about-turismo-lisboa/associates/torre-de-belem"
+    },
+    {
+      "subject": "Praça do Comércio (Terreiro do Paço) | Visit Lisboa",
+      "url": "https://www.visitlisboa.com/pt-pt/locais/praca-do-comercio-terreiro-do-paco"
+    },
+    {
+      "subject": "No. 28 Tram | Visit Lisboa",
+      "url": "https://www.visitlisboa.com/en/places/no-28-tram"
+    }
+  ],
+  "previousArtNotes": "Place the riverside battlements against an open rectangular square. A small yellow tram carries colour up the hills.",
+  "briefReference": "https://www.visitlisboa.com/en/places/torre-de-belem",
+  "catalogRow": 22
+}

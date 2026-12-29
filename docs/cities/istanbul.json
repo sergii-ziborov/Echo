@@ -1,0 +1,25 @@
+{
+  "cityID": "ist",
+  "rights": {
+    "review": "No calligraphy, contemporary ferry brands or flags. Keep sacred architecture separate from delivery targets.",
+    "license": "Reference only. No third-party artwork, photo, logo, model, recording or map licensed for redistribution.",
+    "accessed": "2026-12-28"
+  },
+  "references": [
+    {
+      "subject": "Galata Tower",
+      "url": "https://muze.gov.tr/s3/MysFileLibrary/566f7fe8-c812-421d-9baa-86e7bb228337.pdf#page=2"
+    },
+    {
+      "subject": "Ayasofya | Go Türkiye",
+      "url": "https://goturkiye.com/tr/istanbul/ayasofya"
+    },
+    {
+      "subject": "Bosphorus Istanbul Travel Guide | Go Türkiye",
+      "url": "https://goturkiye.com/istanbul/bosphorus"
+    }
+  ],
+  "previousArtNotes": "Point the conical roof of Galata above the round central dome. Tiny ferries and open water mark the Bosphorus.",
+  "briefReference": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=GLT04",
+  "catalogRow": 23
+}

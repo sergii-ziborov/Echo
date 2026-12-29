@@ -1,0 +1,25 @@
+{
+  "cityID": "kyo",
+  "rights": {
+    "review": "Omit inscriptions, patron names and temple emblems. No private photographs or shrine merchandise.",
+    "license": "Reference only. No third-party artwork, photo, logo, model, recording or map licensed for redistribution.",
+    "accessed": "2026-12-28"
+  },
+  "references": [
+    {
+      "subject": "Hokan-ji Temple（Yasaka Pagoda） | Kyoto Travel",
+      "url": "https://kyoto.travel/en/destinations/hokanji-templeyasaka-pagoda/"
+    },
+    {
+      "subject": "Gion & Kiyomizu | Kyoto Travel",
+      "url": "https://www.kyoto.travel/en/areas/gion-kiyomizu/"
+    },
+    {
+      "subject": "Senbon Torii | Fushimi Inari Taisha",
+      "url": "https://inari.jp/en/map/spot_07/"
+    }
+  ],
+  "previousArtNotes": "Stack five eaves over a low row of wooden fronts. Repeat vermilion gates to express a receding path in a small footprint.",
+  "briefReference": "https://kyoto.travel/en/destinations/hokanji-templeyasaka-pagoda/",
+  "catalogRow": 25
+}

@@ -1,0 +1,25 @@
+{
+  "cityID": "bru",
+  "rights": {
+    "review": "Avoid market logos and event-specific lighting installations.",
+    "license": "Reference only. No third-party artwork, photo, logo, model, recording or map licensed for redistribution.",
+    "accessed": "2026-12-28"
+  },
+  "references": [
+    {
+      "subject": "Belfort (Belfry) of Bruges | Visit Bruges",
+      "url": "https://www.visitbruges.be/en/things-to-do/culture-and-heritage/belfort-belfry"
+    },
+    {
+      "subject": "Christmas Markets | Visit Bruges",
+      "url": "https://www.visitbruges.be/en/winter-glow/christmas-markets"
+    },
+    {
+      "subject": "Rozenhoedkaai (Rosary Quay) | Visit Bruges",
+      "url": "https://www.visitbruges.be/en/things-to-do/culture-and-heritage/rozenhoedkaai-rosary-quay"
+    }
+  ],
+  "previousArtNotes": "Bracket the market square with a stepped belfry and a small quay. A bend in the water opens up the clustered roofline.",
+  "briefReference": "https://www.visitbruges.be/en/things-to-do/culture-and-heritage/belfort-belfry",
+  "catalogRow": 9
+}

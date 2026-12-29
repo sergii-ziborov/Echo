@@ -76,7 +76,7 @@ extension ProgressStore {
     func resetProgress() {
         let progressKeys = [
             starsKey, shardsKey, inventoryKey, livesKey, lastLevelKey, tutorialKey,
-            dailyKey, hintsKey, upgradesKey, equippedKey, difficultyKey, completedDifficultyKey, endlessKey, archiveAnnouncementsKey,
+            dailyKey, hintsKey, upgradesKey, equippedKey, difficultyKey, completedDifficultyKey, endlessKey,
         ]
         progressKeys.forEach { defaults.removeObject(forKey: $0) }
         starsByLevel = [:]
@@ -92,11 +92,7 @@ extension ProgressStore {
         difficultyCycle = 0
         completedDifficultyCycles = 0
         endless = EndlessRecord()
-        announcedArchiveIDs = []
         sanitizeEquippedSkills()
-#if os(iOS)
-        seedArchiveCollectionIfNeeded()
-#endif
         persist()
     }
 
@@ -130,18 +126,6 @@ extension ProgressStore {
             )
         }
         shards = max(shards, 640)
-        persist()
-    }
-
-    func debugLabShowcase() {
-        upgrades[UpgradeKind.velocity.rawValue] = 2
-        upgrades[UpgradeKind.dashCapacitor.rawValue] = 1
-        upgrades[UpgradeKind.magnetism.rawValue] = 1
-        inventory[BonusKind.shield.rawValue] = 3
-        inventory[BonusKind.freeze.rawValue] = 1
-        inventory[BonusKind.surge.rawValue] = 2
-        inventory[BonusKind.magnet.rawValue] = 0
-        shards = 640
         persist()
     }
 #endif

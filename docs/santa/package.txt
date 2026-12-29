@@ -1,0 +1,3 @@
+com.sergiiziborov.Echo 2.0.0 31 iphoneos27.3 18.0 EN + RU, 30 city miniatures, release binary checked
+com.sergiiziborov.Echo.watchkitapp 2.0.0 31 watchos27.3 11.0 EN + RU, 30 city miniatures, release binary checked
+IPA 22879472 bytes 5392f762e297935018c203c566b9cc372427d54ab3d390fa4bbf1c27d7a9a4d5

@@ -1,0 +1,32 @@
+rov phone 586 watch 459 via None
+tll phone 635 watch 453 via None
+sto phone 672 watch 454 via None
+cph phone 637 watch 466 via None
+bgo phone 685 watch 506 via (280, 663)
+edi phone 711 watch 476 via (219, 688)
+lon phone 728 watch 502 via (305, 715)
+ams phone 751 watch 497 via (335, 711)
+bru phone 770 watch 533 via (335, 761)
+par phone 730 watch 468 via None
+sxb phone 783 watch 554 via (195, 770)
+cgn phone 755 watch 528 via (374, 732)
+nue phone 875 watch 630 via (618, 855)
+prg phone 824 watch 558 via (419, 806)
+vie phone 866 watch 603 via None
+szg phone 966 watch 545 via (419, 947)
+inn phone 1064 watch 713 via (367, 941)
+luz phone 983 watch 568 via (263, 971)
+ven phone 979 watch 524 via (371, 976)
+rom phone 904 watch 608 via None
+bcn phone 1295 watch 690 via (674, 1281)
+lis phone 1026 watch 632 via (269, 1010)
+ist phone 1011 watch 678 via (342, 994)
+jer phone 973 watch 600 via (314, 956)
+kyo phone 1019 watch 646 via None
+tyo phone 1223 watch 599 via None
+yvr phone 1147 watch 643 via (723, 1141)
+yqb phone 1146 watch 571 via (570, 1138)
+nyc phone 1322 watch 582 via (632, 1305)
+saf phone 1282 watch 573 via None
+Swift verified 30 normal, 30 relaxed, 30 wrist, 20 star detours, exact finish ticks
+Additional New York route, changed delivery order, five copies, no star, no rewind, tick 1302

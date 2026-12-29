@@ -1,0 +1,14 @@
+bound e9e82bc6-9da7-4105-bb5f-528ccc83ad03 34
+Build 34 valid and assigned
+Listing EN + RU, review details and rating verified
+en-US IPHONE_67 1 ['COMPLETE'] errors [] ['SantaFlight.mp4']
+ru IPHONE_67 1 ['COMPLETE'] errors [] ['SantaFlight.mp4']
+en-US APP_IPAD_PRO_3GEN_129 5 ['COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE'] errors [] ['01-nyc.jpg', '02-home.jpg', '03-atlas.jpg', '04-book.jpg', '05-rov.jpg']
+ru APP_IPAD_PRO_3GEN_129 5 ['COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE'] errors [] ['01-nyc.jpg', '02-home.jpg', '03-atlas.jpg', '04-book.jpg', '05-rov.jpg']
+en-US APP_IPHONE_67 5 ['COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE'] errors [] ['01-nyc.jpg', '02-home.jpg', '03-atlas.jpg', '04-book.jpg', '05-rov.jpg']
+ru APP_IPHONE_67 5 ['COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE'] errors [] ['01-nyc.jpg', '02-home.jpg', '03-atlas.jpg', '04-book.jpg', '05-rov.jpg']
+en-US APP_WATCH_SERIES_10 3 ['COMPLETE', 'COMPLETE', 'COMPLETE'] errors [] ['01-nyc.jpg', '02-home.jpg', '03-rov.jpg']
+ru APP_WATCH_SERIES_10 3 ['COMPLETE', 'COMPLETE', 'COMPLETE'] errors [] ['01-nyc.jpg', '02-home.jpg', '03-rov.jpg']
+Submission result WAITING_FOR_REVIEW 2026-12-29T01:20:00.322Z
+Submission 763bbd45-0076-49f3-a72a-7035b6cb0874 WAITING_FOR_REVIEW 2026-12-29T01:20:00.322Z
+979d06bd-48b6-4d3c-a440-9b9c586a6910 2.0.0 WAITING_FOR_REVIEW MANUAL 34

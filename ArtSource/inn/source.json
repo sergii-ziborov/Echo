@@ -1,0 +1,15 @@
+{
+  "city": "inn",
+  "number": 17,
+  "title": "Innsbruck",
+  "reference": "https://www.innsbruck.info/en/sightseeing/i/golden-roof.html",
+  "script": "scripts/art/winter.py",
+  "scene": "scripts/art/landmarks.py",
+  "renderPass": "cities",
+  "assets": [
+    "Shared/Art/Towns/city17a.png"
+  ],
+  "ground": "Echo/Christmas/Flight/TownPainting.swift",
+  "animation": "Echo/Christmas/Flight/CityFinale.swift",
+  "capture": "docs/santa/frames/17-inn.jpg"
+}

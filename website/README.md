@@ -1,19 +1,15 @@
-# ECHO — The Fold Road website
+# Local website preview
 
-A portable, bilingual static website for the world, philosophy, field guide, support and legal information of ECHO. Original lore and legal source text are retained in `sources/`; editorial interpretation is labeled as a reading of the game. Real game screenshots and existing ECHO artwork are optimized into `public/assets/`.
+Build and check from the repository root using Python 3. There are no third-party Python packages, remote assets, analytics scripts or contact forms.
 
-## Build and preview
+```sh
+python3 website/build.py
+python3 website/verify.py
+python3 -m http.server 8042 --bind 127.0.0.1 --directory website/dist
+```
 
-Run `python3 build.py` and `python3 verify.py`, then `python3 -m http.server 4173 --directory dist`. No package installation or external services are required. The English homepage is `/`; Russian is `/ru/`. Every page has its own title, description, canonical URL and alternate language links.
+Open [English](http://127.0.0.1:8042/) or [Русский](http://127.0.0.1:8042/ru/). The generated directory is ignored by Git. Rebuilding picks up available simulator screenshots in `docs/santa/screens`. Until then, the homepage uses the app’s own city models and labels them as illustrations. The route guide always uses the 30 city models. The two home pages use the actual iOS icon. No gameplay mockup or historical 1.x screenshot is used as evidence.
 
-## Move to another host
+The builder reads the English policies from [PRIVACY.md](../PRIVACY.md) and [TERMS.md](../TERMS.md), the Russian versions from [sources](sources), and the earlier ECHO policies from [sources/legacy](sources/legacy). Contact and canonical domain come from [site.json](site.json). Existing home, story, guide, support, press, terms and privacy paths are retained in both languages. The visible 1.x links lead to archived local policy pages.
 
-Change `origin` in `site.json` to the new HTTPS origin, rebuild, and upload all of `dist/` to any static host. Preserve directory URLs with `index.html` resolution. The sitemap and metadata rebuild for the new domain. `.openai/hosting.json` is only needed for the temporary Sites deployment.
-
-When the app is publicly available, update the release status and add the actual App Store URL. The site currently states that ECHO is coming to the App Store.
-
-## Content maintenance
-
-`build.py` contains bilingual editorial and guide text. `sources/canon.json` keeps the game’s localized region and Archive text. Refresh it from `Shared/Localization/Localizable.xcstrings` when canon changes. Keep the app Privacy Policy and Terms source files in sync with the Echo repository; the Russian legal pages are faithful translations. Website hosting and app data handling are described separately.
-
-The echo canvas is an explicitly labeled illustration, not a playable version of Echo. It pauses offscreen and does not autoplay when reduced motion is enabled. Its replay button supports keyboard use. The region atlas supports arrow keys, Home and End.
+**Preview only.** No build or verification command publishes a site. The host continues to own the existing `/monetization-policy.json` and `/app-ads.txt` endpoints for installed ECHO 1.x clients. This preview deliberately does not supply replacements. Before any separately authorized deployment, preserve those live endpoints and any platform-level routes. Never mirror this directory to the host with deletion enabled. Check the approved policies, support paths, contact address, press permissions and fresh media before release.

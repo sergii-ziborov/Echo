@@ -1,0 +1,18 @@
+{
+  "city": "nyc",
+  "number": 29,
+  "title": "New York City",
+  "reference": "https://www.nps.gov/stli/learn/statue-of-liberty-facts.htm",
+  "script": "scripts/art/winter.py",
+  "scene": "scripts/art/town.py",
+  "renderPass": "sites",
+  "assets": [
+    "Shared/Art/NewYork/city29a.png",
+    "Shared/Art/NewYork/city29b.png",
+    "Shared/Art/NewYork/city29c.png",
+    "Shared/Art/NewYork/city29d.png"
+  ],
+  "ground": "Echo/Christmas/Flight/TownPainting.swift",
+  "animation": "Echo/Christmas/Flight/CityFinale.swift",
+  "capture": "docs/santa/frames/29-nyc.jpg"
+}

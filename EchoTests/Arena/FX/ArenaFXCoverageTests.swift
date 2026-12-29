@@ -1,6 +1,6 @@
 import SpriteKit
 import XCTest
-@testable import Echo
+@testable import EchoLegacy
 
 @MainActor
 final class ArenaFXCoverageTests: XCTestCase {

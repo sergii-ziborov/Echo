@@ -1,0 +1,15 @@
+{
+  "city": "szg",
+  "number": 16,
+  "title": "Salzburg",
+  "reference": "https://www.salzburg.info/en/travel-info/infos/hohensalzburg-fortress_az_7955",
+  "script": "scripts/art/winter.py",
+  "scene": "scripts/art/landmarks.py",
+  "renderPass": "cities",
+  "assets": [
+    "Shared/Art/Towns/city16a.png"
+  ],
+  "ground": "Echo/Christmas/Flight/TownPainting.swift",
+  "animation": "Echo/Christmas/Flight/CityFinale.swift",
+  "capture": "docs/santa/frames/16-szg.jpg"
+}

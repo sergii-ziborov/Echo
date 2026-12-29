@@ -1,0 +1,15 @@
+{
+  "city": "jer",
+  "number": 24,
+  "title": "Jerusalem",
+  "reference": "https://www.tod.org.il/en/about-the-museum/",
+  "script": "scripts/art/winter.py",
+  "scene": "scripts/art/landmarks.py",
+  "renderPass": "cities",
+  "assets": [
+    "Shared/Art/Towns/city24a.png"
+  ],
+  "ground": "Echo/Christmas/Flight/TownPainting.swift",
+  "animation": "Echo/Christmas/Flight/CityFinale.swift",
+  "capture": "docs/santa/frames/24-jer.jpg"
+}

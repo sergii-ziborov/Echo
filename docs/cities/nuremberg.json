@@ -1,0 +1,25 @@
+{
+  "cityID": "nue",
+  "rights": {
+    "review": "No market identity, branded stalls or reproduction of the church clock figures.",
+    "license": "Reference only. No third-party artwork, photo, logo, model, recording or map licensed for redistribution.",
+    "accessed": "2026-12-28"
+  },
+  "references": [
+    {
+      "subject": "Imperial Castle",
+      "url": "https://tourismus.nuernberg.de/en/discover/places-of-interest/location/imperial-castle/"
+    },
+    {
+      "subject": "Frauenkirche",
+      "url": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/kirchen/location/frauenkirche/"
+    },
+    {
+      "subject": "Hauptmarkt (Main Market Square)",
+      "url": "https://tourismus.nuernberg.de/en/discover/places-of-interest/location/hauptmarkt"
+    }
+  ],
+  "previousArtNotes": "Let a raised keep overlook a triangular church front and a low market full of pitched roofs. Repeat warm timber tones.",
+  "briefReference": "https://tourismus.nuernberg.de/en/discover/places-of-interest/location/hauptmarkt",
+  "catalogRow": 13
+}

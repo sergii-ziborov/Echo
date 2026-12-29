@@ -1,0 +1,26 @@
+{
+  "cityID": "par",
+  "rights": {
+    "review": "Use only the historical tower form. SETE identifies protected illumination and sparkling effects. Avoid its lighting programme, beacon and branding.",
+    "guidance": "https://www.toureiffel.paris/en/business/use-image-of-eiffel-tower",
+    "license": "Reference only. No third-party artwork, photo, logo, model, recording or map licensed for redistribution.",
+    "accessed": "2026-12-28"
+  },
+  "references": [
+    {
+      "subject": "Using the image of the Eiffel Tower: Filming and shots",
+      "url": "https://www.toureiffel.paris/en/business/use-image-of-eiffel-tower"
+    },
+    {
+      "subject": "Arc de triomphe - CMN",
+      "url": "https://www.paris-arc-de-triomphe.fr/"
+    },
+    {
+      "subject": "Tours de la cathédrale Notre-Dame de Paris",
+      "url": "https://www.tours-notre-dame-de-paris.fr/"
+    }
+  ],
+  "previousArtNotes": "Pair a tapered iron arch with the triumphal arch and twin cathedral towers. Use sky colour and ambient moonlight across the skyline.",
+  "briefReference": "https://parisjetaime.com/eng/article/the-essentials-a264",
+  "catalogRow": 10
+}

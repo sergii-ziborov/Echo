@@ -1,0 +1,25 @@
+{
+  "cityID": "sto",
+  "rights": {
+    "review": "No civic crowns as a separate emblem or shop signs.",
+    "license": "Reference only. No third-party artwork, photo, logo, model, recording or map licensed for redistribution.",
+    "accessed": "2026-12-28"
+  },
+  "references": [
+    {
+      "subject": "Gamla Stan – Visit Stockholm",
+      "url": "https://www.visitstockholm.com/stockholms-districts/gamla-stan/"
+    },
+    {
+      "subject": "What to do in Gamla Stan – Visit Stockholm",
+      "url": "https://www.visitstockholm.com/see-do/attractions/attractions-in-gamla-stan/"
+    },
+    {
+      "subject": "Stockholm City Hall – City of Stockholm",
+      "url": "https://stadshuset.stockholm/en"
+    }
+  ],
+  "previousArtNotes": "Group the old town on an island. Save the tallest square tower for City Hall and pick out the market with paired coloured gables.",
+  "briefReference": "https://www.visitstockholm.com/o/stortorget/",
+  "catalogRow": 3
+}

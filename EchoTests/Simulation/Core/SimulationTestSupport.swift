@@ -1,5 +1,5 @@
 import XCTest
-@testable import Echo
+@testable import EchoLegacy
 
 func advance(_ sim: WorldSimulation, seconds: TimeInterval, target: Vec2) {
     let steps = Int((seconds * 60).rounded(.up))

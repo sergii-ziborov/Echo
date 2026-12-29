@@ -1,0 +1,17 @@
+{
+  "city": "rov",
+  "number": 1,
+  "title": "Rovaniemi",
+  "reference": "https://www.visitrovaniemi.fi/arctic-capital-architecture/",
+  "script": "scripts/art/winter.py",
+  "scene": "scripts/art/town.py",
+  "renderPass": "sites",
+  "assets": [
+    "Shared/Art/Rovaniemi/city01a.png",
+    "Shared/Art/Rovaniemi/city01b.png",
+    "Shared/Art/Rovaniemi/city01c.png"
+  ],
+  "ground": "Echo/Christmas/Flight/TownPainting.swift",
+  "animation": "Echo/Christmas/Flight/CityFinale.swift",
+  "capture": "docs/santa/frames/01-rov.jpg"
+}

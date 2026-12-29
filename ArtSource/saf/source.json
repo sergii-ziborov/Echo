@@ -1,0 +1,15 @@
+{
+  "city": "saf",
+  "number": 30,
+  "title": "Santa Fe",
+  "reference": "https://www.visitsantafe.com/things-to-do/history-and-culture/historic-sites/",
+  "script": "scripts/art/winter.py",
+  "scene": "scripts/art/landmarks.py",
+  "renderPass": "cities",
+  "assets": [
+    "Shared/Art/Towns/city30a.png"
+  ],
+  "ground": "Echo/Christmas/Flight/TownPainting.swift",
+  "animation": "Echo/Christmas/Flight/CityFinale.swift",
+  "capture": "docs/santa/frames/30-saf.jpg"
+}

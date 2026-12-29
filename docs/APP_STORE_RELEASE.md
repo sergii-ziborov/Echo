@@ -1,3 +1,7 @@
+# Santa’s Time Loop 2.0
+
+See the [current release notes](santa/status.md), [App Review checklist](app-store/REVIEW.md) and [TestFlight evidence](santa/README.md). The instructions below describe the archived ECHO 1.x release.
+
 # ECHO App Store release guide
 
 App Store Connect record: [ECHO: Survive Your Past](https://appstoreconnect.apple.com/apps/6811673094/distribution/ios/version/inflight). App ID `com.sergiiziborov.Echo`. Version **1.0.0**, local project build **22**. The listing is not public yet.

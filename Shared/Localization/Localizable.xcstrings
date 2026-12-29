@@ -1735,382 +1735,6 @@
         }
       }
     },
-    "archive.find.collection": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recovered: %lld / %lld"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Восстановлено: %lld / %lld"
-          }
-        }
-      }
-    },
-    "archive.find.continue": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Back to results"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "К результатам"
-          }
-        }
-      }
-    },
-    "archive.find.count": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld new fragment"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld new fragments"
-                }
-              }
-            }
-          }
-        },
-        "ru": {
-          "variations": {
-            "plural": {
-              "few": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld новых фрагмента"
-                }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld новых фрагментов"
-                }
-              },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld новый фрагмент"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld новых фрагментов"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "archive.find.eyebrow": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "KEEPER ARCHIVE · FRAGMENTS"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "АРХИВ ХРАНИТЕЛЕЙ · ФРАГМЕНТЫ"
-          }
-        }
-      }
-    },
-    "archive.find.read": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opens this recovered fragment in the Archive."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Открывает найденный фрагмент в Архиве."
-          }
-        }
-      }
-    },
-    "archive.find.reason.campaign": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The complete Fold Road was recovered."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вся Дорога Складок восстановлена."
-          }
-        }
-      }
-    },
-    "archive.find.reason.clear": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The %@ region is fully restored."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Регион «%@» полностью восстановлен."
-          }
-        }
-      }
-    },
-    "archive.find.reason.daily": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A Daily Rift route was confirmed."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Подтверждён маршрут ежедневного разлома."
-          }
-        }
-      }
-    },
-    "archive.find.reason.deep": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The Signal entered Deep Time."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сигнал вошёл в Глубокое время."
-          }
-        }
-      }
-    },
-    "archive.find.reason.encounter": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recovered from a phenomenon the Signal encountered."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Восстановлено по явлению, с которым встретился Сигнал."
-          }
-        }
-      }
-    },
-    "archive.find.reason.visit": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A route was confirmed in %@."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "В регионе «%@» подтверждён маршрут."
-          }
-        }
-      }
-    },
-    "archive.find.reason.watch": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The Chronometer returned its first room record."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Хронометр вернул первую запись комнаты."
-          }
-        }
-      }
-    },
-    "archive.find.require.daily": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clear a Daily Rift."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пройди ежедневный разлом."
-          }
-        }
-      }
-    },
-    "archive.find.require.deep": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Begin a Deep Time expedition."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Начни экспедицию в Глубокое время."
-          }
-        }
-      }
-    },
-    "archive.find.require.encounter": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Meet this phenomenon on the Road to recover the field note."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Встреть это явление на Дороге, чтобы восстановить полевую заметку."
-          }
-        }
-      }
-    },
-    "archive.find.require.rewind": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Use Paradox Rewind to recover this record."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Примени парадоксальный откат, чтобы восстановить запись."
-          }
-        }
-      }
-    },
-    "archive.find.require.visit": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clear a first map in %@."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пройди первую карту в регионе «%@»."
-          }
-        }
-      }
-    },
-    "archive.find.require.watch": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clear a Chronometer room on Apple Watch."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пройди комнату Хронометра на Apple Watch."
-          }
-        }
-      }
-    },
-    "archive.find.saved": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "These fragments stay in your Archive."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Эти фрагменты остаются в твоём Архиве."
-          }
-        }
-      }
-    },
-    "archive.find.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Brought back from the Road."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Находки с Дороги."
-          }
-        }
-      }
-    },
     "archive.header.subtitle": {
       "extractionState": "manual",
       "localizations": {
@@ -3046,6 +2670,40 @@
         }
       }
     },
+    "branch.passives.summary": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shields and the bonuses picked up on the road."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Щиты и бонусы, которые собираются на дороге."
+          }
+        }
+      }
+    },
+    "branch.passives.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PASSIVES"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ПАССИВКИ"
+          }
+        }
+      }
+    },
     "branch.temporal.summary": {
       "extractionState": "manual",
       "localizations": {
@@ -3076,6 +2734,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "СИНХРОНИЗАЦИЯ"
+          }
+        }
+      }
+    },
+    "branch.traits.summary": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speed, reach, dash and the clocks the Signal keeps."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скорость, радиус сбора, рывок и часы Сигнала."
+          }
+        }
+      }
+    },
+    "branch.traits.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CHARACTERISTICS"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ХАРАКТЕРИСТИКИ"
           }
         }
       }
@@ -7246,312 +6938,6 @@
         }
       }
     },
-    "lab.inGame": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "IN GAME"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "В ИГРЕ"
-          }
-        }
-      }
-    },
-    "lab.tapReplace": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tap a slot to change its skill"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Нажми на слот, чтобы заменить способность"
-          }
-        }
-      }
-    },
-    "lab.otherSkills": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OTHER SKILLS"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ДРУГИЕ СПОСОБНОСТИ"
-          }
-        }
-      }
-    },
-    "lab.lockedSkills": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Locked skills · %lld"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Закрытые способности · %lld"
-          }
-        }
-      }
-    },
-    "lab.noCharges": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No charges"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Нет зарядов"
-          }
-        }
-      }
-    },
-    "lab.recharge.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "REFILL CHARGES"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ПОПОЛНИТЬ ЗАРЯДЫ"
-          }
-        }
-      }
-    },
-    "lab.recharge.price": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+1 · ◆ %lld"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+1 · ◆ %lld"
-          }
-        }
-      }
-    },
-    "lab.recharge.note": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Price is for one charge. The skill stays unlocked."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Цена за один заряд. Способность остаётся открытой."
-          }
-        }
-      }
-    },
-    "lab.chooseSkill": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose a skill"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Выбери способность"
-          }
-        }
-      }
-    },
-    "lab.removeSkill": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remove from slot"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Убрать из слота"
-          }
-        }
-      }
-    },
-    "lab.upgradePrice": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "UPGRADE · ◆ %lld"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "УЛУЧШИТЬ · ◆ %lld"
-          }
-        }
-      }
-    },
-    "lab.metric.duration": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Effect: %@ s"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Эффект: %@ с"
-          }
-        }
-      }
-    },
-    "lab.metric.layers": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Shield layers: %lld"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Слоёв щита: %lld"
-          }
-        }
-      }
-    },
-    "lab.metric.echoDelay": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Echo delay: +%@ s"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Задержка эха: +%@ с"
-          }
-        }
-      }
-    },
-    "lab.metric.radius": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Radius: %@"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Радиус: %@"
-          }
-        }
-      }
-    },
-    "lab.metric.distance": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Distance: %@"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Дистанция: %@"
-          }
-        }
-      }
-    },
-    "lab.metric.timeScale": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Time: %@%%"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Время: %@%%"
-          }
-        }
-      }
-    },
-    "lab.metric.grace": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Grace: %@ s"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Защита: %@ с"
-          }
-        }
-      }
-    },
     "lab.loadout.title": {
       "extractionState": "manual",
       "localizations": {
@@ -7592,13 +6978,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose a branch. Only fully unlocked nodes can be opened."
+            "value": "Tap a row to read it. The button on the right buys the next rank."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Выбери ветвь. Открываются только узлы, у которых выполнены все условия."
+            "value": "Нажми строку, чтобы прочитать. Кнопка справа берёт следующий ранг."
           }
         }
       }
@@ -7966,13 +7352,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "DEVELOPMENT"
+            "value": "RESEARCH"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "РАЗВИТИЕ"
+            "value": "ИССЛЕДОВАНИЯ"
           }
         }
       }
@@ -8172,13 +7558,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "SKILLS & PERMANENT RESEARCH"
+            "value": "PASSIVES & CHARACTERISTICS"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "СПОСОБНОСТИ И ПОСТОЯННЫЕ ИССЛЕДОВАНИЯ"
+            "value": "ПАССИВКИ И ХАРАКТЕРИСТИКИ"
           }
         }
       }
@@ -16723,23 +16109,6 @@
         }
       }
     },
-    "settings.language.auto": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auto"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Авто"
-          }
-        }
-      }
-    },
     "settings.language.detail": {
       "extractionState": "manual",
       "localizations": {
@@ -16753,23 +16122,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ · меняется в настройках iOS"
-          }
-        }
-      }
-    },
-    "settings.language.inApp": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auto follows the device. Choose a language here."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Авто следует языку устройства. Можно выбрать вручную."
           }
         }
       }
@@ -22906,13 +22258,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every listed prerequisite is required. Spend points in the Signal Lab."
+            "value": "Passives and characteristics. Spend points in the Signal Lab."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Нужны все указанные условия. Очки тратятся в Лаборатории Сигнала."
+            "value": "Пассивки и характеристики. Очки тратятся в Лаборатории Сигнала."
           }
         }
       }
@@ -23476,91 +22828,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Опора, а не часы Вселенной"
-          }
-        }
-      }
-    },
-    "wiki.story.philosophy.body": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The Keepers tried to preserve a living world. Their machine preserved the sequence instead. ECHO asks what happens when memory becomes an instruction—and what lets the Signal choose a new line. This is one reading of the story; the Road leaves room for yours."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Хранители хотели сохранить живой мир. Их машина сохранила порядок действий. ECHO спрашивает, что происходит, когда память становится приказом, и что позволяет Сигналу выбрать новую линию. Это одно прочтение истории; Дорога оставляет место для твоего."
-          }
-        }
-      }
-    },
-    "wiki.story.philosophy.eyebrow": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A READING OF THE ROAD"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ПРОЧТЕНИЕ ДОРОГИ"
-          }
-        }
-      }
-    },
-    "wiki.story.philosophy.fact1": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Echoes carry a route, not an intention."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Эхо переносит маршрут, а не намерение."
-          }
-        }
-      }
-    },
-    "wiki.story.philosophy.fact2": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Returning is another choice, not the same moment."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Возвращение — новый выбор, а не тот же момент."
-          }
-        }
-      }
-    },
-    "wiki.story.philosophy.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Memory can become a path"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Память может стать путём"
           }
         }
       }
@@ -26045,363 +25312,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Рывок на часах"
-          }
-        }
-      }
-    },
-    "archive.find.continueHome": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Close collection"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Закрыть коллекцию"
-          }
-        }
-      }
-    },
-    "archive.find.open": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Read fragment"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Прочитать фрагмент"
-          }
-        }
-      }
-    },
-    "archive.find.return": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Back to results"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "К результатам"
-          }
-        }
-      }
-    },
-    "archive.find.reward": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keeper Archive · collected on this route"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Архив Хранителей · находки маршрута"
-          }
-        }
-      }
-    },
-    "tutorial.practice.1.detail": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hold and drag: the cyan light follows your finger. Lift to stop."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Удерживай и веди палец: голубой свет движется к нему. Отпусти, чтобы остановиться."
-          }
-        }
-      }
-    },
-    "tutorial.practice.1.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lead the Signal"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Веди Сигнал"
-          }
-        }
-      }
-    },
-    "tutorial.practice.2.detail": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Collect the three gold sparks. Their light opens the ring in the corner."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Собери три золотые искры. Их свет откроет кольцо в углу."
-          }
-        }
-      }
-    },
-    "tutorial.practice.2.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gather sparks, reach the exit"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Собери искры и дойди до выхода"
-          }
-        }
-      }
-    },
-    "tutorial.practice.3.detail": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A violet echo repeats your route after a delay. Keep moving; avoid crossing its path."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Фиолетовое эхо повторяет твой маршрут с задержкой. Двигайся дальше и не пересекай его путь."
-          }
-        }
-      }
-    },
-    "tutorial.practice.3.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your past follows"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Прошлое идёт следом"
-          }
-        }
-      }
-    },
-    "tutorial.practice.a11y": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Practice arena. Drag toward three sparks, then the exit. A delayed echo follows your route."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Тренировочное поле. Веди палец к трём искрам, затем к выходу. Эхо повторяет маршрут с задержкой."
-          }
-        }
-      }
-    },
-    "tutorial.practice.collision": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your echo caught up. Try another route — your sparks are still here."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Эхо догнало тебя. Попробуй другой маршрут — собранные искры сохранены."
-          }
-        }
-      }
-    },
-    "tutorial.practice.eyebrow": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FIRST SIGNAL"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ПЕРВЫЙ СИГНАЛ"
-          }
-        }
-      }
-    },
-    "tutorial.practice.finished": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Route complete. Your Signal is ready for the Road."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Маршрут пройден. Твой Сигнал готов к Дороге."
-          }
-        }
-      }
-    },
-    "tutorial.practice.optional": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Practice is optional. No charges are spent."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Практика по желанию. Заряды не расходуются."
-          }
-        }
-      }
-    },
-    "tutorial.practice.subtitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Collect three sparks. See your own echo appear."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Собери три искры. Посмотри, как появляется твоё эхо."
-          }
-        }
-      }
-    },
-    "tutorial.practice.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your first route."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Первый маршрут."
-          }
-        }
-      }
-    },
-    "tutorial.practice.touch": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Touch inside to move"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Коснись поля, чтобы двигаться"
-          }
-        }
-      }
-    },
-    "tutorial.practice.1.short": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Movement"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Движение"
-          }
-        }
-      }
-    },
-    "tutorial.practice.2.short": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sparks"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Искры"
-          }
-        }
-      }
-    },
-    "tutorial.practice.3.short": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Echo"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Эхо"
           }
         }
       }

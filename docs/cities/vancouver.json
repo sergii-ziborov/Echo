@@ -1,0 +1,25 @@
+{
+  "cityID": "yvr",
+  "rights": {
+    "review": "Use simplified canvas peaks. Check contemporary design rights before release. Exclude operator marks, light shows and Indigenous carvings.",
+    "license": "Reference only. No third-party artwork, photo, logo, model, recording or map licensed for redistribution.",
+    "accessed": "2026-12-28"
+  },
+  "references": [
+    {
+      "subject": "Stanley Park | City of Vancouver",
+      "url": "https://vancouver.ca/parks-recreation-culture/stanley-park.aspx"
+    },
+    {
+      "subject": "Canada Place | Destination Vancouver",
+      "url": "https://www.destinationvancouver.com/things-to-do/listings/canada-place"
+    },
+    {
+      "subject": "Vancouver Neighbourhoods: Coal Harbour | Destination Vancouver",
+      "url": "https://www.destinationvancouver.com/inspirations/city/vancouver-neighbourhoods-coal-harbour"
+    }
+  ],
+  "previousArtNotes": "Separate the park’s dark conifers, a group of white sail-like roofs and the open inlet. Leave a channel for seaplanes.",
+  "briefReference": "https://vancouver.ca/Parks-Recreation-Culture/Stanley-Park.aspx",
+  "catalogRow": 27
+}

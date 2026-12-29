@@ -1,0 +1,5 @@
+UPLOAD SUCCEEDED with no errors
+Delivery UUID: c5904da8-0785-4375-8197-e629a9f8578f
+Transferred 48809776 bytes in 16.256 seconds (3.0MB/s, 24.021Mbps)
+==========================================
+No errors uploading archive at 'build/export-santa35/Echo.ipa'.

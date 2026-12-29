@@ -1,0 +1,25 @@
+{
+  "cityID": "luz",
+  "rights": {
+    "review": "Omit the bridge paintings and city heraldry.",
+    "license": "Reference only. No third-party artwork, photo, logo, model, recording or map licensed for redistribution.",
+    "accessed": "2026-12-28"
+  },
+  "references": [
+    {
+      "subject": "Chapel Bridge | Lucerne's landmark",
+      "url": "https://www.luzern.com/en/the-city/sights/top-sights/lucernes-landmarks-the-chapel-bridge-and-its-water-tower/All"
+    },
+    {
+      "subject": "Chapel Bridge | Sightseeing in Lucerne",
+      "url": "https://www.luzern.com/en/poi/chapel-bridge/"
+    },
+    {
+      "subject": "Museggmauer und ihre neun Türme | Sehenswürdigkeiten",
+      "url": "https://www.luzern.com/de/stadt/sehenswuerdigkeiten/top-sehenswuerdigkeiten/museggmauer/"
+    }
+  ],
+  "previousArtNotes": "Simplify the wooden bridge to a covered angled strip. The octagonal tower stands apart from the repeated turrets of the city wall.",
+  "briefReference": "https://www.luzern.com/en/the-city/sights/top-sights/lucernes-landmarks-the-chapel-bridge-and-its-water-tower",
+  "catalogRow": 18
+}

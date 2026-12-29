@@ -1,7 +1,7 @@
 import SpriteKit
 import UIKit
 import XCTest
-@testable import Echo
+@testable import EchoLegacy
 
 @MainActor
 final class VisualAssetTests: XCTestCase {

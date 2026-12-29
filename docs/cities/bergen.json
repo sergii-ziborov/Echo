@@ -1,0 +1,25 @@
+{
+  "cityID": "bgo",
+  "rights": {
+    "review": "Omit operator livery and wharf signage.",
+    "license": "Reference only. No third-party artwork, photo, logo, model, recording or map licensed for redistribution.",
+    "accessed": "2026-12-28"
+  },
+  "references": [
+    {
+      "subject": "Bryggen in Bergen - visitBergen.com",
+      "url": "https://en.visitbergen.com/things-to-do/bryggen-in-bergen-p878553"
+    },
+    {
+      "subject": "Fløibanen Funicular | Ride to Mount Fløyen, Bergen - Fløyen",
+      "url": "https://www.floyen.no/en/floibanen/"
+    },
+    {
+      "subject": "Fish Market in Bergen - visitBergen.com",
+      "url": "https://en.visitbergen.com/things-to-do/fish-market-in-bergen-p822253"
+    }
+  ],
+  "previousArtNotes": "Steep timber wharf roofs give way to the diagonal funicular and an open harbour edge. Leave the mouth of the harbour uncluttered.",
+  "briefReference": "https://en.visitbergen.com/things-to-do/bryggen-in-bergen-p878553",
+  "catalogRow": 5
+}

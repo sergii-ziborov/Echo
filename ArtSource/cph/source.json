@@ -1,0 +1,15 @@
+{
+  "city": "cph",
+  "number": 4,
+  "title": "Copenhagen",
+  "reference": "https://www.visitcopenhagen.com/copenhagen/planning/nyhavn-gdk474735",
+  "script": "scripts/art/winter.py",
+  "scene": "scripts/art/landmarks.py",
+  "renderPass": "cities",
+  "assets": [
+    "Shared/Art/Towns/city04a.png"
+  ],
+  "ground": "Echo/Christmas/Flight/TownPainting.swift",
+  "animation": "Echo/Christmas/Flight/CityFinale.swift",
+  "capture": "docs/santa/frames/04-cph.jpg"
+}

@@ -1,6 +1,6 @@
 import UIKit
 import XCTest
-@testable import Echo
+@testable import EchoLegacy
 
 @MainActor
 final class AudioCoverageTests: XCTestCase {

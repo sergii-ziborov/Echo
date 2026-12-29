@@ -1,0 +1,15 @@
+{
+  "city": "yvr",
+  "number": 27,
+  "title": "Vancouver",
+  "reference": "https://vancouver.ca/Parks-Recreation-Culture/Stanley-Park.aspx",
+  "script": "scripts/art/winter.py",
+  "scene": "scripts/art/landmarks.py",
+  "renderPass": "cities",
+  "assets": [
+    "Shared/Art/Towns/city27a.png"
+  ],
+  "ground": "Echo/Christmas/Flight/TownPainting.swift",
+  "animation": "Echo/Christmas/Flight/CityFinale.swift",
+  "capture": "docs/santa/frames/27-yvr.jpg"
+}

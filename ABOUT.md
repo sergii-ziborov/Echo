@@ -1,14 +1,15 @@
-# About ECHO
+# Santa’s Time Loop
 
-ECHO is a route-planning survival puzzle for iPhone, iPad and Apple Watch, in English and Russian. After the Break, the Keepers' recovery network replays recorded movement. Guide the Signal down the Fold Road through eleven regions, collect every spark, and outlive the route you just drew.
+Steer Santa’s sleigh toward a rooftop with a ribbon. A present drops as you fly past, and a window lights up. A few seconds later, another sleigh follows the exact route you took. Leave yourself room to pass.
 
-It has 77 campaign maps, the Deep Time expedition, a Daily Rift, and thirty-six Keeper Chronometer rooms on the watch, which can also steer a run on the phone. Home keeps two ratings, one per device.
+The 30-city journey starts in Rovaniemi and ends in Santa Fe. The cities, weather and flights are fictional interpretations. Play offline on iPhone, iPad or a paired Apple Watch in English or Russian.
 
-The App Store build is a paid download. There are no ads, subscriptions, or in-app purchases. Progress stays on your devices.
+## Updating from ECHO
 
-- Version: 1.0.0 (20)
-- Bundle ID: `com.sergiiziborov.Echo`
-- Developer: Sergii Ziborov
-- Support and bug reports: [sergii.ziborov@gmail.com](mailto:sergii.ziborov@gmail.com), **Settings → Report a bug** in the app, or [GitHub Issues](https://github.com/sergii-ziborov/Echo/issues)
+This is a major update to [the same app](https://apps.apple.com/app/id6811673094). Everyone plays without ads or in-app purchases in version 2.0. You do not need to buy or restore Remove Ads to play. The new cities replace the original campaign, research and archive. If previous local results are available, look in Settings → ECHO history. Earlier levels cannot be replayed in this version.
 
-See [Terms of Use](TERMS.md) and the [Privacy Policy](PRIVACY.md).
+## Support
+
+For help, email [Sergii Ziborov](mailto:sergii.ziborov@gmail.com). Include your app version, device, city and the steps leading to the problem. Leave out passwords, receipts and payment details.
+
+[Terms of use](TERMS.md) · [Privacy policy](PRIVACY.md)

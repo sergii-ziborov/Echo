@@ -1,0 +1,15 @@
+{
+  "city": "sxb",
+  "number": 11,
+  "title": "Strasbourg",
+  "reference": "https://www.visitstrasbourg.fr/en/fiche-sit/F223007617_the-covered-bridges-strasbourg/",
+  "script": "scripts/art/winter.py",
+  "scene": "scripts/art/landmarks.py",
+  "renderPass": "cities",
+  "assets": [
+    "Shared/Art/Towns/city11a.png"
+  ],
+  "ground": "Echo/Christmas/Flight/TownPainting.swift",
+  "animation": "Echo/Christmas/Flight/CityFinale.swift",
+  "capture": "docs/santa/frames/11-sxb.jpg"
+}

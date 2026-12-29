@@ -1,0 +1,25 @@
+{
+  "cityID": "yqb",
+  "rights": {
+    "review": "No hotel name on the sprite, chain logos, official Parks Canada imagery or shop signs.",
+    "license": "Reference only. No third-party artwork, photo, logo, model, recording or map licensed for redistribution.",
+    "accessed": "2026-12-28"
+  },
+  "references": [
+    {
+      "subject": "Château Frontenac Tours | Visit Québec City Attractions",
+      "url": "https://www.quebec-cite.com/en/what-to-do-quebec-city/tour-chateau-frontenac"
+    },
+    {
+      "subject": "Explore the Petit-Champlain | Visit Québec City",
+      "url": "https://www.quebec-cite.com/en/old-quebec-city/petit-champlain"
+    },
+    {
+      "subject": "Plan your visit - Fortifications of Québec National Historic Site",
+      "url": "https://parks.canada.ca/lhn-nhs/qc/fortifications/visit"
+    }
+  ],
+  "previousArtNotes": "Green turrets mark the château above a narrow shopping lane. The angular city walls distinguish the high ground.",
+  "briefReference": "https://www.quebec-cite.com/en/old-quebec-city",
+  "catalogRow": 28
+}

@@ -1,7 +1,7 @@
 import CoreGraphics
 import SpriteKit
 import XCTest
-@testable import Echo
+@testable import EchoLegacy
 
 @MainActor
 final class GraphicsTests: XCTestCase {

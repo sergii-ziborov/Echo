@@ -1,5 +1,5 @@
 import XCTest
-@testable import Echo
+@testable import EchoLegacy
 
 final class PathRecorderTests: XCTestCase {
     func testInterpolatesBetweenSamples() {

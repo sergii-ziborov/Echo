@@ -1,0 +1,1 @@
+rov appeared tick=0 gifts=0

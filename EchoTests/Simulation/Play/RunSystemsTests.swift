@@ -1,5 +1,5 @@
 import XCTest
-@testable import Echo
+@testable import EchoLegacy
 
 extension WorldSimulationTests {
     func testDashCapacitorAndAegisTuningApplyToRun() {
