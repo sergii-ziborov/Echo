@@ -1,0 +1,73 @@
+Test Suite 'AppModelCoverageTests' passed at 2026-12-29 09:02:35.961.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.387 (0.390) seconds
+Test Suite 'ArenaDebrisTests' passed at 2026-12-29 09:02:36.256.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.295 (0.295) seconds
+Test Suite 'ArenaFXCoverageTests' passed at 2026-12-29 09:02:36.387.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.130 (0.130) seconds
+Test Suite 'ArenaPickupTests' passed at 2026-12-29 09:02:36.755.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.367 (0.368) seconds
+Test Suite 'ArenaSceneCoverageTests' passed at 2026-12-29 09:02:37.388.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.632 (0.633) seconds
+Test Suite 'AsteroidScaleTests' passed at 2026-12-29 09:02:37.390.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'AtlasCoverageTests' passed at 2026-12-29 09:02:39.509.
+	 Executed 1 test, with 0 failures (0 unexpected) in 2.119 (2.119) seconds
+Test Suite 'AudioCoverageTests' passed at 2026-12-29 09:02:40.118.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.609 (0.609) seconds
+Test Suite 'BonusFramingTests' passed at 2026-12-29 09:02:40.534.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.415 (0.415) seconds
+Test Suite 'ChromeCoverageTests' passed at 2026-12-29 09:02:40.757.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.223 (0.223) seconds
+Test Suite 'DemoCoverageTests' passed at 2026-12-29 09:02:48.053.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 7.296 (7.296) seconds
+Test Suite 'EndlessModeTests' passed at 2026-12-29 09:02:51.614.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 3.560 (3.561) seconds
+Test Suite 'GameSessionCoverageTests' passed at 2026-12-29 09:02:51.618.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'GameViewCoverageTests' passed at 2026-12-29 09:02:54.117.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 2.498 (2.499) seconds
+Test Suite 'GraphicsTests' passed at 2026-12-29 09:02:54.185.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.064 (0.067) seconds
+Test Suite 'HUDCoverageTests' passed at 2026-12-29 09:02:54.559.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.374 (0.374) seconds
+Test Suite 'HomeCoverageTests' passed at 2026-12-29 09:02:56.330.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 1.770 (1.771) seconds
+Test Suite 'LabCoverageTests' passed at 2026-12-29 09:03:00.660.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 4.329 (4.330) seconds
+Test Suite 'LevelGeometryAuditTests' passed at 2026-12-29 09:03:01.690.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 1.028 (1.029) seconds
+Test Suite 'LocalizationTests' passed at 2026-12-29 09:03:01.828.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.137 (0.138) seconds
+Test Suite 'LoreTests' passed at 2026-12-29 09:03:01.885.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.055 (0.057) seconds
+Test Suite 'OverlayCoverageTests' passed at 2026-12-29 09:03:03.189.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 1.303 (1.304) seconds
+Test Suite 'PathRecorderTests' passed at 2026-12-29 09:03:03.193.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.004) seconds
+Test Suite 'ProgressStoreTests' passed at 2026-12-29 09:03:03.376.
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.179 (0.183) seconds
+Test Suite 'RecordsTests' passed at 2026-12-29 09:03:03.831.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.454 (0.455) seconds
+Test Suite 'RockShapeTests' passed at 2026-12-29 09:03:04.034.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.202 (0.203) seconds
+Test Suite 'RulesCoverageTests' passed at 2026-12-29 09:03:04.037.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'SessionCoverageTests' passed at 2026-12-29 09:03:05.407.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 1.369 (1.370) seconds
+Test Suite 'StarRatingTests' passed at 2026-12-29 09:03:05.410.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'VisualAssetTests' passed at 2026-12-29 09:03:05.778.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.366 (0.367) seconds
+Test Suite 'WikiCoverageTests' passed at 2026-12-29 09:03:06.554.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.776 (0.776) seconds
+Test Suite 'WorldSimulationTests' passed at 2026-12-29 09:03:06.672.
+	 Executed 59 tests, with 0 failures (0 unexpected) in 0.107 (0.118) seconds
+Test Suite 'WristLinkTests' passed at 2026-12-29 09:03:06.687.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.013 (0.014) seconds
+Test Suite 'WristProgressTests' passed at 2026-12-29 09:03:06.824.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.136 (0.137) seconds
+Test Suite 'EchoLegacyTests.xctest' passed at 2026-12-29 09:03:06.824.
+	 Executed 185 tests, with 0 failures (0 unexpected) in 31.201 (31.253) seconds
+Test Suite 'All tests' passed at 2026-12-29 09:03:06.824.
+	 Executed 185 tests, with 0 failures (0 unexpected) in 31.201 (31.254) seconds
+** TEST SUCCEEDED **
