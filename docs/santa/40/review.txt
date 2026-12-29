@@ -1,0 +1,13 @@
+Validated 6811673094 464035ae-2b0d-4e70-8bd2-c87cf9e908f7 40 VALID APP_STORE_ELIGIBLE
+Replacing 2.0.0 (39) only fcc5e471-be30-4abc-8227-3ad4c96b94da
+Selected 2.0.0 (40) 464035ae-2b0d-4e70-8bd2-c87cf9e908f7
+Build 40 valid and assigned
+Listing EN + RU, review details and rating verified
+Added appStoreVersion 979d06bd-48b6-4d3c-a440-9b9c586a6910 READY_FOR_REVIEW
+Added gameCenterLeaderboardVersion 960b1337-a61d-4cbf-a60f-b61f9b37d9ee READY_FOR_REVIEW
+Added gameCenterLeaderboardVersion f2107814-abff-4a62-8440-e0576789da20 READY_FOR_REVIEW
+Submission result WAITING_FOR_REVIEW 2026-12-29T14:39:42.033Z
+Submission 76a727d5-fc2c-4a8f-8894-938771a9fc27 WAITING_FOR_REVIEW 2026-12-29T14:39:42.033Z
+979d06bd-48b6-4d3c-a440-9b9c586a6910 2.0.0 WAITING_FOR_REVIEW MANUAL 40
+Game Center enabled for 2.0.0
+Confirmed App Review 2.0.0 (40) 76a727d5-fc2c-4a8f-8894-938771a9fc27 WAITING_FOR_REVIEW

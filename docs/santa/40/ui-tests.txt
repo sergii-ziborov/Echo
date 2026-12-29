@@ -1,0 +1,10 @@
+Test Case '-[EchoStoryUITests.SantaMinuteUITests testBookPauseAndSkipReturnToReading]' passed (24.139 seconds).
+Test Case '-[EchoStoryUITests.SantaMinuteUITests testFirstDeliveryWithTouchSteering]' passed (11.848 seconds).
+Test Case '-[EchoStoryUITests.SantaMinuteUITests testPrologueReachesRovaniemi]' passed (23.535 seconds).
+Test Suite 'SantaMinuteUITests' passed at 2026-12-29 16:30:56.488.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 59.522 (59.538) seconds
+Test Suite 'EchoStoryUITests.xctest' passed at 2026-12-29 16:30:56.493.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 59.522 (59.543) seconds
+Test Suite 'All tests' passed at 2026-12-29 16:30:56.493.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 59.522 (59.545) seconds
+** TEST SUCCEEDED **

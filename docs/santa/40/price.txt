@@ -1,0 +1,9 @@
+Base price 6811673094 USA USD 1.99 {'manual': True, 'startDate': None, 'endDate': None}
+Automatic price entries 174
+AUS 2.99 {'manual': False, 'startDate': None, 'endDate': None}
+CAN 2.99 {'manual': False, 'startDate': None, 'endDate': None}
+DEU 1.99 {'manual': False, 'startDate': None, 'endDate': None}
+FRA 1.99 {'manual': False, 'startDate': None, 'endDate': None}
+GBR 1.99 {'manual': False, 'startDate': None, 'endDate': None}
+ISR 4.9 {'manual': False, 'startDate': None, 'endDate': None}
+UKR 1.99 {'manual': False, 'startDate': None, 'endDate': None}

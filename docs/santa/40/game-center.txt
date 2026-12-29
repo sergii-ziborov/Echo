@@ -1,0 +1,6 @@
+santa.journey.v1 7a36c3aa-a540-47b2-8e05-dfafa519e9b5 INTEGER BEST_SCORE DESC SHOW_FOR_ALL
+960b1337-a61d-4cbf-a60f-b61f9b37d9ee {'version': 1, 'state': 'WAITING_FOR_REVIEW'}
+Names [('en-US', 'Journey'), ('ru', 'Путешествие')]
+santa.endless.v1 19ad9034-188d-4821-8cec-07d4c6057be8 INTEGER BEST_SCORE DESC SHOW_FOR_ALL
+f2107814-abff-4a62-8440-e0576789da20 {'version': 1, 'state': 'WAITING_FOR_REVIEW'}
+Names [('en-US', 'Endless Night'), ('ru', 'Бесконечная ночь')]
