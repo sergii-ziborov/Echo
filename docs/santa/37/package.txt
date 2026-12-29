@@ -1,0 +1,7 @@
+com.sergiiziborov.Echo Game Center signed, debugging disabled
+Bundled city atlas matches the checked-in geography
+com.sergiiziborov.Echo 2.0.0 37 iphoneos27.3 18.0 EN + RU, 30 city miniatures, release binary checked
+com.sergiiziborov.Echo.watchkitapp Game Center signed, debugging disabled
+All 30 Watch maps match the current iPhone export
+com.sergiiziborov.Echo.watchkitapp 2.0.0 37 watchos27.3 11.0 EN + RU, 30 city miniatures, release binary checked
+IPA 50385738 bytes 6b68f3ecafe97dde523142aa71e2963086a01274b8e52a0afef91193dfa7d0db
