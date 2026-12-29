@@ -35,7 +35,7 @@ struct FlightViewAngle {
 struct FlightHarness {
     static let leader = 8
     static let watchScale = 1.15
-    // Only the head has contact geometry. A shorter, lighter echo keeps
+    // Only the head collides with traffic. A shorter, lighter echo keeps
     // the remaining gifts legible even with five past flights on screen.
     static let echoScale = 0.72
     static func width(_ i: Int) -> Double { i == leader ? 79 : 65 }
@@ -67,6 +67,13 @@ struct FlightHarness {
     private let departure: Double
     private let launch: [Double]
     private let scale: Double
+    private let origin: Vec2?
+    private var trace = [Knot]()
+    private var chain = [Vec2]()
+    private struct Knot {
+        let position: Vec2
+        let distance: Double
+    }
 
     private static func unit(_ angle: Double) -> Vec2 {
         Vec2(x: cos(angle), y: sin(angle))
@@ -98,6 +105,7 @@ struct FlightHarness {
     }
 
     init(departure: Double, origin: Vec2? = nil, scale: Double = 1) {
+        self.origin = origin
         self.departure = departure
         self.scale = scale
         launch = origin.map { Self.berth(at: $0, toward: departure, scale: scale) }
@@ -105,17 +113,64 @@ struct FlightHarness {
         heading = departure
         bearings = launch
         hullCourse = launch[0]
+        resetTrace()
+    }
+
+    /// Leave one sample at each launch hitch. The track moves by distance,
+    /// not by wall time, so a stop, a star and a rewind all keep the same tow.
+    private mutating func resetTrace() {
+        guard let origin else { return }
+        var point = origin
+        var distance = 0.0
+        trace = [Knot(position: origin, distance: 0)]
+        for i in launch.indices.reversed() {
+            point = point - Self.unit(launch[i]) * (Self.spans[i] * scale)
+            distance -= Self.spans[i] * scale
+            trace.append(Knot(position: point, distance: distance))
+        }
+        trace.reverse()
+        chain = trace.map { ($0.position - origin) / scale }
+    }
+
+    /// Follow the actual curved route instead of towing the tail in a
+    /// straight line across a corner. Retain just one team length of track.
+    private mutating func followTrace(to point: Vec2, length: Double) {
+        let distance = trace[trace.count - 1].distance + length
+        // Bound the number of points even when a tower leaves subpixel motion.
+        if trace.count > 2 && distance - trace[trace.count - 2].distance < 7 {
+            trace.removeLast()
+        }
+        trace.append(Knot(position: point, distance: distance))
+        var cursor = trace.count - 1
+        var behind = 0.0
+        for i in Self.spans.indices.reversed() {
+            behind += Self.spans[i] * scale
+            let at = distance - behind
+            while cursor > 1, trace[cursor - 1].distance > at { cursor -= 1 }
+            let a = trace[cursor - 1], b = trace[cursor]
+            let u = min(1, max(0, (at - a.distance) / (b.distance - a.distance)))
+            chain[i] = (a.position.lerp(b.position, u) - point) / scale
+            let axis = chain[i + 1] - chain[i]
+            if axis.length > 8 {
+                let diff = atan2(axis.y, axis.x) - bearings[i]
+                let bend = atan2(sin(diff), cos(diff))
+                bearings[i] += min(0.15, max(-0.15, bend))
+            }
+        }
+        if cursor > 1 { trace.removeFirst(cursor - 1) }
     }
 
     private func link(_ i: Int) -> Vec2 { Self.unit(bearings[i]) * Self.spans[i] }
 
-    var seat: Vec2 { bearings.indices.reduce(Vec2.zero) { $0 - link($1) } }
+    var seat: Vec2 { chain.first ?? bearings.indices.reduce(Vec2.zero) { $0 - link($1) } }
     var seatOffset: Vec2 { seat * scale }
+    var towLength: Double { Self.spans.reduce(0, +) * scale }
 
     /// Restore all five joints and, when needed, the trail behind the seat.
     mutating func follow(_ path: [Vec2], through end: Int, onStep: (Int, Vec2) -> Void = { _, _ in }) {
         guard path.indices.contains(end) else { return }
         if end < tick {
+            resetTrace()
             bearings = launch
             heading = departure
             hullCourse = launch[0]
@@ -153,6 +208,20 @@ struct FlightHarness {
         turnRate += (desired - turnRate) * 0.52
         heading += turnRate
 
+        if let previous = trace.last {
+            followTrace(to: point ?? (previous.position + delta), length: length)
+        } else {
+            tow(by: delta, near: point)
+        }
+        let drift = bearings[0] - hullCourse
+        hullCourse += min(0.125, max(-0.125, drift * 0.39))
+        let rear = bearings[2] - hullCourse, front = bearings[4] - bearings[2]
+        let curve = atan2(sin(rear), cos(rear)) * 1.08 + atan2(sin(front), cos(front)) * 0.34
+        bank += (min(1, max(-1, curve)) - bank) * 0.23
+    }
+
+    // Free-standing menu illustrations have no recorded map path.
+    private mutating func tow(by delta: Vec2, near point: Vec2?) {
         // Move only the lead directly. Reproject each trailing axle onto
         // the circle around its new hitch and pass that displacement back.
         // A small steering term breaks the deadlock of a straight reversal.
@@ -188,10 +257,6 @@ struct FlightHarness {
             pull = pull + arm - link(row)
             front = bearings[row]
         }
-        let drift = bearings[0] - hullCourse
-        hullCourse += min(0.125, max(-0.125, drift * 0.39))
-        let curve = (bearings[2] - hullCourse) * 1.08 + (bearings[4] - bearings[2]) * 0.34
-        bank += (min(1, max(-1, curve)) - bank) * 0.23
     }
 
     func runners(phase gait: Double, reduced: Bool) -> [Runner] {
@@ -201,8 +266,10 @@ struct FlightHarness {
         result.reserveCapacity(9)
         var center = seat
         for row in 0...4 {
-            center = center + link(row)
-            let angle = row == 4 ? heading : (bearings[row] + bearings[row + 1]) * 0.5
+            center = chain.isEmpty ? center + link(row) : chain[row + 1]
+            let turn = row < 4 ? bearings[row + 1] - bearings[row] : 0
+            let bendAngle = atan2(sin(turn), cos(turn))
+            let angle = row == 4 ? heading : bearings[row] + bendAngle * 0.5
             let forward = Self.unit(angle)
             let normal = Vec2(x: -forward.y, y: forward.x)
             for slot in 0..<(row == 4 ? 1 : 2) {
@@ -213,7 +280,6 @@ struct FlightHarness {
                 let surge = reduced ? 0 : (0.75 + pace * 2.1) * sin(step - 0.48)
                 // Inside runners shorten their line when the adjacent
                 // traces fold into a bend. Keep their antlers apart.
-                let turn = row < 4 ? bearings[row + 1] - bearings[row] : 0
                 let tuck = min(6.0, max(0, sign * turn - 0.30) * 17)
                 let spread = 27.5 - Double(row) * 0.85 - sign * bend * 2.0 - tuck
                 let drift = reduced ? 0 : 1.25 * sin(0.39 * gait + Double(i) * 1.79)

@@ -17,6 +17,9 @@ struct TreatPouch: Equatable, Sendable {
 struct FlightSnapshot {
     var tick = 0
     var player: Vec2
+    var harness: FlightHarness
+    var flyby: FlightFlyby?
+    var lastAim: [Int: Double] = [:]
     var velocity: Vec2 = .zero
     var distance = 0.0
     var delivered: Set<Int> = []

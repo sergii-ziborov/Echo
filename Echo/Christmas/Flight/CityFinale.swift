@@ -311,6 +311,7 @@ final class FlightDemo {
         // A deliberate near miss and a return across the first echo.
         // This recording uses normal steering, pickups and collision checks.
         if args.contains("-treatsDemo"), city.id == "vie" {
+            goals[3].x -= 45
             goals[3].y += 92
             goals.insert(goals[3], at: 4)
             goals.insert(goals[0], at: 5)

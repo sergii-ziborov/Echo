@@ -6,7 +6,7 @@ struct City: Identifiable, Equatable, Sendable {
     static let bounds = AABB(x: 0, y: 0, width: 1_000, height: 1_500)
     static let movementBounds = bounds.expanded(-52)
     static let catalogRevision = 3
-    static let rulesVersion = 3
+    static let rulesVersion = 4
 
     let number: Int
     let id: String

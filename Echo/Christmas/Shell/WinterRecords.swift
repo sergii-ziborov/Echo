@@ -7,6 +7,7 @@ struct WinterRecords: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     private var locale: Locale { Locale(identifier: book.russian ? "ru_RU" : "en_US") }
     @State private var calm = false
+    private let center = WinterCenter.shared
 
     var body: some View {
         StoryPage(book.text("Records", "Рекорды"), backLabel: book.text("Back", "Назад"), back: { dismiss() }) {
@@ -35,6 +36,7 @@ struct WinterRecords: View {
                         .shadow(color: .black.opacity(0.29), radius: 4, y: 3)
                     }.buttonStyle(.plain)
                         .accessibilityElement(children: .combine)
+                    leaderboards
                 }
             } right: {
                 VStack(spacing: 14) {
@@ -42,15 +44,57 @@ struct WinterRecords: View {
                     StoryChoice(options: [book.text("Journey", "Путешествие"), book.text("Unhurried", "Без спешки")],
                                 selected: calm ? 1 : 0) { calm = $0 == 1 }
                     routes
-                    Button { WinterCenter.shared.open(book) } label: {
-                        Label("Game Center", systemImage: "gamecontroller.fill")
-                    }.buttonStyle(StoryButtonStyle(secondary: true))
-                    Text(book.text("Records stay on this device. Online leaderboards are not yet available.",
-                                   "Рекорды хранятся на устройстве. Онлайн-таблицы пока недоступны."))
-                        .font(.footnote).foregroundStyle(Color.snowBlue).multilineTextAlignment(.center)
                 }
             }
         }
+        .onAppear { center.sync(book) }
+        .onDisappear { center.leaveRecords() }
+    }
+
+    private var leaderboards: some View {
+        StoryPanel(frost: false) {
+            VStack(spacing: 12) {
+                Toggle(isOn: Binding(get: { center.enabled }, set: { center.setEnabled($0, book: book) })) {
+                    Label("Game Center", systemImage: "gamecontroller.fill")
+                        .font(.system(.headline, design: .rounded, weight: .bold))
+                }
+                .tint(Color.spruce)
+                .accessibilityIdentifier("records.gameCenter")
+                switch center.connection {
+                case .off:
+                    note("Turn on Game Center to share your best scores from future flights.",
+                         "Включите Game Center, чтобы делиться лучшими результатами новых полётов.")
+                case .connecting:
+                    ProgressView(book.text("Connecting…", "Подключаемся…")).tint(Color.winterGold)
+                case .signIn, .unavailable:
+                    if center.connection == .unavailable {
+                        note("Records are safe on this device. Check your connection and sign in to Game Center in Settings.",
+                             "Рекорды сохранены. Проверьте сеть и вход в Game Center в настройках устройства.")
+                    }
+                    Button(book.text("Sign in", "Войти")) { center.signIn(book) }
+                        .buttonStyle(StoryButtonStyle(secondary: true))
+                case .connected:
+                    Button { center.open(.journey, book: book) } label: {
+                        Label(book.text("Journey", "Путешествие"), systemImage: "trophy.fill")
+                    }.buttonStyle(StoryButtonStyle(secondary: true))
+                    Button { center.open(.endless, book: book) } label: {
+                        Label(book.text("Endless Night", "Бесконечная ночь"), systemImage: "infinity")
+                    }.buttonStyle(StoryButtonStyle(secondary: true))
+                    if !center.waiting.isEmpty {
+                        note("Your score is saved. We’ll retry when you play or reopen Records.",
+                             "Рекорд сохранён. Повторим отправку после полёта или при открытии рекордов.")
+                    } else {
+                        note("Only flights started while signed in count. Unhurried and standalone Watch scores stay local.",
+                             "В зачёт идут полёты после входа. Результаты «Без спешки» и игры на часах остаются на устройстве.")
+                    }
+                }
+            }
+        }
+    }
+
+    private func note(_ en: String, _ ru: String) -> some View {
+        Text(book.text(en, ru)).font(.footnote).foregroundStyle(Color.snowBlue)
+            .fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.center)
     }
 
     private var trophyCase: some View {

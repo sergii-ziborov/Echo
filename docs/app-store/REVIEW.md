@@ -19,9 +19,9 @@ Staging paths for the existing host are listed below. They are **proposed destin
 
 Santa’s Time Loop is a major update to ECHO: Survive Your Past. Players still steer with one finger and meet delayed replays of their own path. Thirty cities replace the space campaign. Research, upgrades, daily challenges and the story archive have been retired. Previous local results appear under Settings → ECHO history on devices with compatible old saves. The former levels are no longer playable.
 
-Tap Play. Drag toward a rooftop with a ribbon. Delivery is automatic. After several seconds, a silver sleigh starts following your earlier route. The final delivery starts the pocket-watch transition automatically. To try Unhurried, open Settings and turn it on before starting a flight. Lift your finger to pause the city. The chapter starts offline without a game account.
+Tap Play. Drag the lead reindeer in the gold ring toward a marked roof. Keep your finger on the roof or fly beyond it so Santa’s sleigh passes overhead. The gift drops automatically. After several seconds, a silver sleigh starts following your earlier route. The final delivery starts the pocket-watch transition automatically. To try Unhurried, open Settings and turn it on before starting a flight. Lift your finger to pause the city. The chapter starts offline without a game account.
 
-All players have ad-free play. The previous Remove Ads purchase is not offered or required in this version. Game Center is optional. The new rankings are local in this build. The companion watch app has short standalone routes and can control a flight on a paired iPhone.
+All players have ad-free play. The previous Remove Ads purchase is not offered or required in this version. To try the optional Game Center leaderboards, open Records, enable Game Center and sign in. Journey keeps the best scores per city under standard rules. Endless Night counts gifts in one run. Unhurried and standalone Apple Watch scores stay local. The companion watch app has short standalone routes and can control a flight on a paired iPhone.
 
 ## TestFlight notes
 

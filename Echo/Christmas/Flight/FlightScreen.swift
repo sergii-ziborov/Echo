@@ -10,7 +10,10 @@ struct FlightScreen:View {
     @Environment(\.accessibilityReduceMotion) private var reduce
     @State private var scene:FlightScene
     @State private var count=0
-    @State private var guiding=true
+    @State private var guiding = true
+    @State private var teaching = false
+    @AppStorage("santa.tutorial.sleighDelivery") private var learnedDelivery = false
+    @AppStorage("santa.tutorial.clockLeader") private var learnedClock = false
     @State private var pouch = TreatPouch()
     @State private var notice: String?
     @State private var noticeTimer: Task<Void, Never>?
@@ -67,7 +70,19 @@ struct FlightScreen:View {
             }
             #endif
             scene.onEvent=receive
-            scene.onTakeoff={ guiding=false }
+            let beginner = request.city.number == 1 && !request.replay && !request.endless && book.completed == 0
+            teaching = beginner && (!learnedDelivery || preview)
+            scene.showGesture = teaching
+            scene.onTakeoff = {
+                withAnimation(reduce ? nil : .easeOut(duration: 0.18)) { guiding = false }
+            }
+            if beginner && (!learnedClock || preview) {
+                scene.onFirstEcho = {
+                    guard live, !departed else { return }
+                    if !preview { learnedClock = true }
+                    announce(text("Avoid the silver leader with the clock", "Облетай серебряного оленя с часами"))
+                }
+            }
             scene.onPause={ togglePause() }
             scene.onRetry={ retry() }
             scene.onRewind={ rewind() }
@@ -97,6 +112,7 @@ struct FlightScreen:View {
             noticeTimer?.cancel()
             scene.detach()
             scene.onTakeoff=nil
+            scene.onFirstEcho=nil
             scene.onEvent=nil;scene.onPause=nil;scene.onRetry=nil;scene.onRewind=nil
         }
         .onChange(of:appPhase) {
@@ -150,12 +166,22 @@ struct FlightScreen:View {
                     .buttonStyle(.plain).accessibilityLabel(text("Pause", "Пауза"))
             }.padding(.horizontal, 17).padding(.top, 6)
             if let tip = notice ?? firstTip {
-                Text(tip)
+                HStack(spacing: 8) {
+                    if notice == nil {
+                        if guiding {
+                            Image(systemName: "hand.draw.fill").foregroundStyle(Color.winterGold).accessibilityHidden(true)
+                        } else {
+                            StoryArt("parcel").frame(width: 24, height: 24).accessibilityHidden(true)
+                        }
+                    }
+                    Text(tip).fixedSize(horizontal: false, vertical: true)
+                }
                     .font(.system(.subheadline, design: .rounded, weight: .semibold))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 14).padding(.vertical, 8)
                     .background(LinearGradient.velvet, in: Capsule())
                     .overlay(Capsule().strokeBorder(LinearGradient.brass, lineWidth: 1))
+                    .frame(maxWidth: 410)
                     .padding(.horizontal, 12)
                     .allowsHitTesting(false)
             }
@@ -163,9 +189,19 @@ struct FlightScreen:View {
         }.foregroundStyle(Color.winterCream)
     }
 
+    private var preview: Bool {
+        #if DEBUG
+        return ShellPreview.requested
+        #else
+        return false
+        #endif
+    }
+
     private var firstTip: String? {
-        guard guiding && request.city.number == 1 && !request.replay && !request.endless else { return nil }
-        return text("Guide the red-nosed reindeer to each gift", "Веди оленя с красным носом к подаркам")
+        guard teaching, count == 0 else { return nil }
+        return guiding
+            ? text("Drag the reindeer in the golden ring", "Потяни за оленя в золотом круге")
+            : text("Fly the sleigh over a roof to drop a gift", "Проведи сани над крышей, и Санта бросит подарок")
     }
 
     private func benefit(_ kind: FlightTreat) -> String {
@@ -236,6 +272,9 @@ struct FlightScreen:View {
                     }.buttonStyle(StoryButtonStyle(secondary: paused || scene.world.canRewind))
                     if paused {
                         VStack(alignment: .leading, spacing: 7) {
+                            Label(text("Drag the golden ring past a roof or hold your finger there until Santa flies over it.",
+                                       "Веди оленя дальше за крышу или задержи на ней палец, пока Санта не сбросит подарок."),
+                                  systemImage: "hand.draw.fill")
                             Label(text("Avoid the reindeer with the clock. The rest of its team is safe.",
                                        "Опасен только вожак с часами. Над остальными можно пролетать."),
                                   systemImage: "clock.fill")
@@ -287,7 +326,13 @@ struct FlightScreen:View {
     private func receive(_ event:FlightEvent) {
         guard live,!departed else{return}
         switch event {
-        case .delivery: withAnimation(reduce ? nil : .spring(duration:0.23)){count=scene.world.delivered.count}
+        case .delivery:
+            if teaching {
+                if !preview { learnedDelivery = true }
+                teaching = false
+                announce(text("The lights are on! Find the next roof", "Окна зажглись! Лети к следующей крыше"))
+            }
+            withAnimation(reduce ? nil : .spring(duration:0.23)) { count = scene.world.delivered.count }
         case .pickup(let kind):
             withAnimation(reduce ? nil : .spring(duration: 0.32)) { pouch = scene.world.treats }
             if request.city.number <= 3 { announce(benefit(kind)) }

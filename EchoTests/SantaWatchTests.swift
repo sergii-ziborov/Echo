@@ -93,7 +93,7 @@ final class SantaWatchTests: XCTestCase {
             let world = FlightWorld(city: city)
             for target in city.houses.map(\.position) {
                 for _ in 0..<500 {
-                    guard world.phase == .playing, world.player.distance(to: target) > 18 else { break }
+                    guard world.phase == .playing, (target == city.houses.last?.position || world.player.distance(to: target) > 18) else { break }
                     world.step(dt: 1.0 / 60, target: target)
                 }
                 let frame = WristFrame(world: world, paused: false, run: 12, revision: 2, sequence: 555, visitIndex: 9)

@@ -13,6 +13,36 @@ enum FlightEvent: Equatable, Sendable {
     case pickup(FlightTreat), used(FlightTreat)
 }
 
+/// Holding a roof lets the lead clear it for the last pair and the sleigh.
+/// A new drag always takes precedence, including during the approach.
+struct FlightFlyby {
+    let target: Vec2
+    let exit: Vec2
+    let house: Int
+
+    init(city: City, target: Vec2, origin: Vec2, incoming: Vec2, house: Int,
+         clearance: (Vec2) -> Double) {
+        self.target = target
+        self.house = house
+        let bearing = atan2(incoming.y, incoming.x)
+        // Prefer continuing straight. Near an edge or a spire choose the
+        // shallowest clear turn that fits the whole team inside the map.
+        var best = City.bounds.center
+        var score = Double.infinity
+        for i in -12...12 {
+            let angle = bearing + Double(i) * .pi / 12
+            let end = origin + Vec2(x: cos(angle), y: sin(angle)) * 370
+            guard City.movementBounds.contains(end),
+                  city.landmarks.allSatisfy({ $0.position.distance(toSegmentFrom: origin, to: end) >= $0.radius + 26 })
+            else { continue }
+            let cost = abs(Double(i)) + end.distance(to: City.bounds.center) / 1500
+                + max(0, 80 - clearance(end))
+            if cost < score { score = cost; best = end }
+        }
+        exit = best
+    }
+}
+
 /// Deterministic 60 Hz simulation. There is no presentation, I/O or wall clock
 /// here. A nil target denotes a released finger, not a command to fly home.
 final class FlightWorld {
@@ -49,6 +79,7 @@ final class FlightWorld {
     var echoInterval: TimeInterval { city.echoInterval }
     var hasStarted: Bool { tickIndex > 0 }
     var player: Vec2 { state.player }
+    var santaPosition: Vec2 { player + state.harness.seatOffset }
     var velocity: Vec2 { state.velocity }
     var distance: Double { state.distance }
     var delivered: Set<Int> { state.delivered }
@@ -87,7 +118,10 @@ final class FlightWorld {
         treatSpots = city.treatSpots
         self.endless = endless
         self.relaxed = relaxed && !endless
-        let ready = FlightSnapshot(player: city.arrival)
+        let dir = (city.houses.first?.position ?? city.arrival) - city.arrival
+        let harness = FlightHarness(departure: atan2(dir.y, dir.x), origin: city.arrival,
+                                    scale: city.miniature ? FlightHarness.watchScale : 1)
+        let ready = FlightSnapshot(player: city.arrival, harness: harness)
         state = ready
         history = FlightHistory(start: ready, delay: city.echoTicks, copies: city.echoLimit)
         path = [city.arrival]
@@ -133,13 +167,60 @@ final class FlightWorld {
         return events
     }
 
+    private func course(toward target: Vec2?) -> Vec2 {
+        guard let target else { state.flyby = nil; return .zero }
+        if treats.gingerbread == .held {
+            for house in city.houses where !delivered.contains(house.id) &&
+                target.distance(to: house.position) <= house.radius + 54 &&
+                player.distance(to: house.position) <= house.radius + 90 {
+                state.lastAim[house.id] = distance
+            }
+        }
+        if let flyby = state.flyby, flyby.target.distance(to: target) < 32 {
+            return delivered.contains(flyby.house) ? .zero : flyby.exit - player
+        }
+        state.flyby = nil
+        let delta = target - player
+        guard delta.length <= Self.stoppingDistance,
+              let house = city.houses.first(where: { house in
+                  guard !delivered.contains(house.id) else { return false }
+                  let reach = house.radius + (treats.gingerbread == .held ? 54 : 0)
+                  return player.distance(to: house.position) <= reach
+              }) else { return delta }
+        let flyby = FlightFlyby(city: city, target: target, origin: player,
+                                incoming: velocity, house: house.id, clearance: clearance)
+        state.flyby = flyby
+        return flyby.exit - player
+    }
+
+    /// A held roof must not steer the lead into a crossing on the way out.
+    /// Only sample established history. A newly forming copy is harmless.
+    private func clearance(to exit: Vec2) -> Double {
+        var gap = Double.infinity
+        let step = (exit - player).normalized() * (city.speed / 60)
+        for ahead in stride(from: 3, through: city.miniature ? 78 : 70, by: 3) {
+            let point = player + step * Double(ahead)
+            for i in echoes.indices {
+                let t = tickIndex + ahead - (i + 1) * city.echoTicks
+                if t >= 24 && t <= tickIndex { gap = min(gap, history.position(at: t).distance(to: point)) }
+            }
+            for flight in city.airways where !(relaxed && flight.kind == .jet) {
+                let t = tickIndex + ahead
+                if (flight.startTick...flight.endTick).contains(t) {
+                    gap = min(gap, flight.point(at: t).distance(to: point) - 12)
+                }
+            }
+        }
+        return gap
+    }
+
     private func tick(target: Vec2?, events: inout [FlightEvent]) {
         #if DEBUG
         replay.record(target: target)
         #endif
         let origin = player
         let oldEchoes = echoes
-        let delta = (target ?? origin) - origin
+        let delta = course(toward: target)
         state.tick += 1
         // Read the previous tick's set so a rewind restores the load exactly.
         // Echoes replay recorded positions and never apply this multiplier again.
@@ -149,13 +230,19 @@ final class FlightWorld {
         let segments = FlightSegment.path(from: origin, by: movement, around: city.landmarks)
         updateTraffic()
         if oldEchoes.count < echoes.count { events.append(.copy) }
-        let hits = contacts(on: segments, from: oldEchoes, aimingAt: target)
+        let leadEnd = segments.last?.end ?? origin
+        var team = state.harness
+        team.advance(by: leadEnd - origin, near: leadEnd)
+        let sleigh = FlightSegment(start: santaPosition, end: leadEnd + team.seatOffset, lower: 0, upper: 1)
+        let hits = contacts(on: segments, sleigh: sleigh, from: oldEchoes)
         let endTime = resolve(hits, events: &events)
         for segment in segments where segment.lower <= endTime {
             let end = segment.location(at: endTime)
             state.distance += segment.start.distance(to: end)
             state.player = end
         }
+        if endTime == 1 { state.harness = team }
+        else { state.harness.advance(by: player - origin, near: player) }
         state.velocity = phase == .playing ? (player - origin) * 60 : .zero
         path.append(player)
         guard phase == .playing else { return }
@@ -184,7 +271,7 @@ final class FlightWorld {
         }
     }
 
-    private func contacts(on segments: [FlightSegment], from old: [Vec2], aimingAt target: Vec2?) -> [FlightContact] {
+    private func contacts(on segments: [FlightSegment], sleigh: FlightSegment, from old: [Vec2]) -> [FlightContact] {
         var hits: [FlightContact] = []
         func check(_ a: Vec2, _ b: Vec2, _ radius: Double, _ kind: FlightContact.Kind) {
             for segment in segments {
@@ -193,25 +280,28 @@ final class FlightWorld {
                 break
             }
         }
-        for house in city.houses where !state.delivered.contains(house.id) {
-            check(house.position, house.position, house.radius, .house(house.id))
+        // The initial berth can curl across a nearby roof on a small map.
+        // Deliver only on the route actually flown after leaving the clock.
+        let underway = distance + player.distance(to: segments.last?.end ?? player) >= state.harness.towLength
+        for house in city.houses where underway && !state.delivered.contains(house.id) {
+            if let time = sleigh.entry(house.position, house.position, radius: house.radius) {
+                hits.append(FlightContact(time: time, kind: .house(house.id)))
+            }
         }
         for spot in treatSpots where delivered.count >= spot.after && treats[spot.kind] == .available {
             check(spot.position, spot.position, 59, .pickup(spot.kind))
         }
         // A gingerbread man catches one near miss. Wait for the closest
         // approach so a direct hit never spends it or changes its timing.
-        if treats.gingerbread == .held, let end = segments.last?.end {
+        if underway && treats.gingerbread == .held {
             let miss = city.houses.filter { house in
-                let reach = house.radius + 54
-                // Passing a different roof on the way to a precise target
-                // must not consume a charge or shortcut that delivery.
-                guard !delivered.contains(house.id),
-                      (target ?? player).distance(to: house.position) <= reach else { return false }
-                let gap = player.distance(to: house.position)
-                return gap > house.radius && gap <= reach &&
-                    end.distance(to: house.position) >= gap
-            }.min { player.distance(to: $0.position) < player.distance(to: $1.position) }
+                guard !delivered.contains(house.id), let aim = state.lastAim[house.id],
+                      distance - aim <= 410 else { return false }
+                let gap = sleigh.start.distance(to: house.position)
+                return gap > house.radius && gap <= house.radius + 54 &&
+                    sleigh.end.distance(to: house.position) > gap &&
+                    sleigh.entry(house.position, house.position, radius: house.radius) == nil
+            }.min { sleigh.start.distance(to: $0.position) < sleigh.start.distance(to: $1.position) }
             if let miss { hits.append(FlightContact(time: 0, kind: .rescue(miss.id))) }
         }
         if tickIndex > state.protectedUntil {

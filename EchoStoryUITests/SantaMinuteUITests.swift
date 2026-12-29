@@ -39,7 +39,7 @@ final class SantaMinuteUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-santa", "rov", "-russian"]
         app.launch()
-        let hint = app.staticTexts["Веди оленя с красным носом к подаркам"]
+        let hint = app.staticTexts["Потяни за оленя в золотом круге"]
         XCTAssertTrue(hint.waitForExistence(timeout: 15))
         let count = app.descendants(matching: .any)["Подарков доставлено"]
         XCTAssertEqual(count.value as? String, "0 / 5")
@@ -53,7 +53,7 @@ final class SantaMinuteUITests: XCTestCase {
         let target = app.coordinate(withNormalizedOffset: .zero)
             .withOffset(CGVector(dx: screen.width / 2 - 320 * scale,
                                  dy: (top + bottom) / 2 - screen.minY + 400 * scale))
-        target.press(forDuration: 2.4)
+        target.press(forDuration: 3.0)
         XCTAssertFalse(hint.exists)
         XCTAssertEqual(count.value as? String, "1 / 5")
     }

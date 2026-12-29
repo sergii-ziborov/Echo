@@ -18,7 +18,7 @@ final class SantaBookTests: XCTestCase {
     private func fly(_ request: FlightRequest) -> FlightWorld {
         let run = FlightWorld(city: request.city, relaxed: request.relaxed, endless: request.endless)
         for house in request.city.houses {
-            while run.phase == .playing, run.player.distance(to: house.position) > 18, run.tickIndex < 3600 {
+            while run.phase == .playing, (house == request.city.houses.last || run.player.distance(to: house.position) > 18), run.tickIndex < 3600 {
                 run.step(dt: 1 / 60, target: house.position)
             }
         }

@@ -121,6 +121,9 @@ final class Sleigh {
     private let future = SKShapeNode()
     private let rim: SKShapeNode
     private let ghost: Bool
+    private var cueOutline: SKShapeNode?
+    private var cueWave: SKShapeNode?
+    private var cueGlint: SKSpriteNode?
     private var rig: FlightHarness
     private var seatPath: [Vec2]
     private var lastTick = -1
@@ -155,7 +158,7 @@ final class Sleigh {
         light = node.halo(radius: ghost ? 76 : 103, color: tint, z: -1)
         team = SleighTeam(ghost: ghost)
         node.addChild(team.root)
-        rim = node.ring(ghost ? 16 : 34, ghost ? 0x174864 : 0xffedbc, 3.6, z: 4)
+        rim = node.ring(ghost ? 16 : 40, ghost ? 0x174864 : 0xffdf89, ghost ? 3.6 : 4.5, z: 4)
         if ghost {
             rim.fillColor = UIColor(winter: 0xdaffff, 0.93)
             rim.position = CGPoint(x: -23, y: -20)
@@ -169,6 +172,20 @@ final class Sleigh {
             glyph.lineWidth = 3
             glyph.zPosition = 5
             rim.addChild(glyph)
+        } else {
+            // The first deer is at the origin of the whole team. Keep the
+            // handle independent of the banking, bobbing and trail.
+            let outline = node.ring(40, 0x382312, 8.5, z: 3.8)
+            outline.alpha = 0.70
+            cueOutline = outline
+            let wave = node.ring(40, 0xffde80, 3, z: 3.7)
+            wave.glowWidth = 4
+            cueWave = wave
+            let glint = SnowLight.point(0xfff3ba, size: 21, flare: true)
+            glint.position = CGPoint(x: 28, y: 28)
+            glint.zPosition = 1
+            rim.addChild(glint)
+            cueGlint = glint
         }
         wake = SleighWake(ghost: ghost, decoration: decoration)
         sky.addChild(wake.root)
@@ -226,9 +243,23 @@ final class Sleigh {
             plume.alpha = armed ? (world.echoes.count > 3 ? 0.44 : 0.66) : 0.25
         } else {
             let milk = world.treats.milk == .held
-            rim.isHidden = !world.protected && !milk
-            rim.strokeColor = UIColor(winter: milk ? 0x95edff : 0xffedbc)
-            rim.alpha = reduced || milk ? 0.83 : 0.75 + sin(clock * 13) * 0.24
+            let ready = !world.hasStarted
+            let active = world.phase == .playing
+            let phase = reduced ? 0 : (clock / (ready ? 1.55 : 2.05)).truncatingRemainder(dividingBy: 1)
+            let breath = reduced ? 0.55 : 0.5 - 0.5 * cos(phase * 2 * .pi)
+            let size = ready ? 1.08 + 0.12 * breath : 0.93 + 0.08 * breath
+            let color = UIColor(winter: milk ? 0x95edff : world.protected ? 0xffffec : 0xffdc79)
+            rim.strokeColor = color
+            rim.isHidden = !active
+            rim.setScale(size)
+            rim.alpha = ready || milk || world.protected ? 1 : 0.73 + 0.24 * breath
+            rim.glowWidth = ready || world.protected || milk ? 4 : 1.5
+            cueOutline?.isHidden = !active
+            cueOutline?.setScale(size)
+            cueWave?.isHidden = !ready || reduced || !active
+            cueWave?.setScale(1.1 + phase * 0.76)
+            cueWave?.alpha = 0.7 * sin(.pi * phase)
+            cueGlint?.alpha = ready ? 1 : 0.5 + 0.4 * breath
         }
         wake.draw(path: seatPath, tick: tick, head: position + seat, boost: !ghost && world.boostRemaining > 0,
                   busy: world.echoes.count > 3, reduced: reduced)
@@ -257,6 +288,9 @@ final class Sleigh {
     /// Once the last parcel lands there is no more steering input. Keep the
     /// team galloping into a climbing turn as the watch closes over the city.
     func depart() {
+        rim.isHidden = true
+        cueOutline?.isHidden = true
+        cueWave?.isHidden = true
         plume.run(.fadeOut(withDuration: 0.62))
         future.run(.fadeOut(withDuration: 0.12))
         let duration = ghost ? 1.48 : 2.86

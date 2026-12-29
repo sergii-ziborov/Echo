@@ -9,8 +9,10 @@ final class WatchArenaScene: SKScene {
     private let sleigh = SKNode()
     private let team = SleighTeam()
     private let houseCount: Int
-    private let launch: WristMotion
-    private let echoLaunch: WristMotion
+    private var launch: WristMotion
+    private var echoLaunch: WristMotion
+    private let departure: Vec2
+    private let initialHeading: Double
     private var motion: WristMotion
     private var idle = 0.0
     private var trails: [WristTrail] = []
@@ -33,6 +35,8 @@ final class WatchArenaScene: SKScene {
         houseCount = city.houses.count
         let departure = (city.houses.first?.position ?? city.arrival) - city.arrival
         let heading = atan2(departure.y, departure.x)
+        self.departure = city.arrival
+        initialHeading = heading
         launch = WristMotion(start: city.arrival, heading: heading, scale: WristMotion.teamScale)
         echoLaunch = WristMotion(start: city.arrival, heading: heading, scale: WristMotion.echoScale)
         motion = launch
@@ -140,8 +144,18 @@ final class WatchArenaScene: SKScene {
         guard reset || gap > 0 || waiting || previous?.phase != frame.phase else { return }
         if newRun {
             idle = 0
+            // A remote flight uses the phone's exact rope length. Scaling the
+            // harness like a wrist route would put Santa behind the drop point.
+            let scale = frame.run == 0 ? WristMotion.teamScale : 1
+            let silverScale = scale * FlightHarness.echoScale
+            launch = WristMotion(start: departure, heading: initialHeading, scale: scale)
+            echoLaunch = WristMotion(start: departure, heading: initialHeading, scale: silverScale)
             motion = launch
-            for i in echoes.indices { echoes[i].motion = echoLaunch }
+            team.root.setScale(scale)
+            for i in echoes.indices {
+                echoes[i].motion = echoLaunch
+                echoes[i].team.root.setScale(silverScale)
+            }
         }
         if reset {
             team.shell.removeAction(forKey: "crash")
@@ -160,7 +174,12 @@ final class WatchArenaScene: SKScene {
         team.cargo?.update(delivered: frame.delivered.nonzeroBitCount, total: houseCount,
                            animated: !reset && !reduced)
         let milk = frame.treats.milk == .held
-        halo.isHidden = !frame.boosted && !frame.shielded && !milk
+        let charged = frame.boosted || frame.shielded || milk
+        let pulse = reduced ? 0.5 : 0.5 - 0.5 * cos(time * 3.8)
+        halo.isHidden = !frame.phase.acceptsInput
+        halo.setScale((frame.phase == .ready ? 0.89 : 0.75) + 0.11 * pulse)
+        halo.alpha = charged || frame.phase == .ready ? 1 : 0.66 + 0.24 * pulse
+        halo.glowWidth = charged ? 13 : 3
         halo.strokeColor = milk ? SKColor(red: 0.55, green: 0.96, blue: 1, alpha: 1)
                                 : SKColor(red: 1, green: 0.8, blue: 0.35, alpha: 1)
         for (spot, item) in treats {

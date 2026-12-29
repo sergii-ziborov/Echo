@@ -1,4 +1,5 @@
 import json, sys
+from bisect import bisect_left
 if not __debug__: raise RuntimeError("Run without -O")
 from pathlib import Path
 
@@ -21,22 +22,33 @@ def test(row,watch,via=None,*,gain=0):
     route = list(goals)
     if via is not None:
         route = [point(star[:2]) if k==0 else goals[k-1] for k in via]
+    # Under rules 4 the lead tows the sleigh along its track. Interpolate
+    # travelled distance independently of the game's bounded hitch samples.
+    tow = (297 * (1.15 if watch else 1)) if gain else 0
+    lengths = [0.0]
+    seat = p[0]
     for target in route:
-        while abs(target-p[-1])>18 and len(seen)<len(goals):
+        while len(seen)<len(goals):
+            coasting = abs(target-p[-1])<=18
+            if coasting and (not tow or target != route[-1]): break
             n = len(p)
             a = p[-1]
             j = n-boosted if boosted else 0
             factor = 1+0.25*min(1,j/15,(181-j)/15) if 1<=j<=180 else 1
-            b = a + (target-a)/abs(target-a)*(260/60)*(1+gain*len(seen))*factor
+            travel = (260/60)*(1+gain*len(seen))*factor
+            # The terminal flyby moves the seat over the already-recorded
+            # approach. Swift checks the exit heading and traffic directly.
+            b = a if coasting else a + (target-a)/abs(target-a)*travel
+            lengths.append(lengths[-1] + travel)
             assert n<3600, key
-            for x,y,r in towers:
+            for x,y,r in ([] if coasting else towers):
                 c = point([x,y])
                 assert gap(a-c,b-c)>24+10*r, (key,n,"tower")
-            for i in range(1,1+min(cap,n//D)):
+            for i in range(1,1+min(cap,n//D)) if not coasting else ():
                 t = n-i*D
                 if t==0: assert abs(b-p[0])>48, (key,n,"spawn")
                 else: assert gap(a-p[t-1],b-p[t])>48, (key,n,"echo")
-            for kind,t,side,y0,y1 in planes:
+            for kind,t,side,y0,y1 in ([] if coasting else planes):
                 length = dict(P=300,S=300,H=360,J=180)[kind]
                 if t<n<=t+length:
                     x0,x1 = (-80,1080) if side=="R" else (1080,-80)
@@ -48,9 +60,15 @@ def test(row,watch,via=None,*,gain=0):
                 if gap(a-c,b-c)<=54 and boosted is None:
                     assert via is not None, (key,n,"star on route")
                     boosted = n
-            for j,c in enumerate(goals):
-                if gap(a-c,b-c)<=64: seen.add(j)
             p.append(b)
+            behind = lengths[-1] - tow
+            if behind >= 0:
+                i = max(1, bisect_left(lengths, behind))
+                u = (behind-lengths[i-1]) / (lengths[i]-lengths[i-1])
+                new_seat = p[i-1] + u * (p[i]-p[i-1])
+                for j,c in enumerate(goals):
+                    if gap(seat-c,new_seat-c)<=64: seen.add(j)
+                seat = new_seat
     assert len(seen)==len(goals), (key,len(seen))
     if via is not None:
         assert boosted and len(p)-1>boosted
@@ -84,7 +102,7 @@ via_cases = {'bgo': [2, 281, 669],
 
 
 def controls(rows, *, gain=0.003):
-    """Rules 2 give each unique delivery a 0.3% speed bonus. Use zero for Appendix B."""
+    """Rules 4 use the sleigh and a 0.3% speed bonus. Use zero for the original Appendix B."""
     assert set(via_cases)=={r[0] for r in rows if r[7]}
     for row in rows:
         key=row[0]

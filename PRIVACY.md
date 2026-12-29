@@ -1,6 +1,6 @@
 # Privacy policy for Santa’s Time Loop
 
-28 December 2026 · Version 2.0 · Sergii Ziborov
+29 December 2026 · Version 2.0 · Sergii Ziborov
 
 ## Playing the game
 
@@ -10,7 +10,7 @@ The game records the sleigh’s positions in memory to replay the flight and rew
 
 ## Apple services
 
-If you choose to open Game Center, Apple handles authentication and may show your profile and historical results according to your settings. The app can store a Game Center player identifier and pending best scores locally to keep accounts separate. The 2.0 build has new leaderboard submissions disabled. You can manage Game Center in device settings. Apple handles App Store ratings and reviews. See [Apple’s privacy policy](https://www.apple.com/legal/privacy/).
+If you turn on Game Center in Records, Apple handles sign-in and the game submits eligible Journey and Endless Night scores earned under your account. A Game Center player identifier and pending best scores are kept on the device so retries go to the same account. You can turn this off in Records. Apple manages profile visibility, leaderboards, App Store ratings and reviews. See [Apple’s privacy policy](https://www.apple.com/legal/privacy/).
 
 ## Contact and website
 

@@ -39,7 +39,7 @@ struct WinterPolicy: View {
     }
 
     private static let privacyEN = """
-    28 December 2026 · Version 2.0 · Sergii Ziborov
+    29 December 2026 · Version 2.0 · Sergii Ziborov
 
     ## Playing the game
 
@@ -49,7 +49,7 @@ struct WinterPolicy: View {
 
     ## Apple services
 
-    If you choose to open Game Center, Apple handles authentication and may show your profile and historical results according to your settings. The app can store a Game Center player identifier and pending best scores locally to keep accounts separate. The 2.0 build has new leaderboard submissions disabled. You can manage Game Center in device settings. Apple handles App Store ratings and reviews. See [Apple’s privacy policy](https://www.apple.com/legal/privacy/).
+    Game Center is optional. Turn it on or off in Records. When you sign in, the game sends Apple your best Journey and Endless Night scores earned while connected. It stores your Game Center player identifier and pending scores locally so it can retry for the same account. Apple handles authentication, profile visibility, leaderboards and App Store reviews. See [Apple’s privacy policy](https://www.apple.com/legal/privacy/).
 
     ## Contact and website
 
@@ -63,7 +63,7 @@ struct WinterPolicy: View {
     """
 
     private static let privacyRU = """
-    28 декабря 2026 года · Версия 2.0 · Sergii Ziborov
+    29 декабря 2026 года · Версия 2.0 · Sergii Ziborov
 
     ## Во время игры
 
@@ -73,7 +73,7 @@ struct WinterPolicy: View {
 
     ## Сервисы Apple
 
-    Если вы открываете Game Center, Apple отвечает за вход и может показывать ваш профиль и прежние результаты в соответствии с настройками. Для разделения записей приложение может сохранять на устройстве идентификатор игрока Game Center и лучшие результаты, ожидающие отправки. Отправка результатов в новые таблицы в этой сборке 2.0 отключена. Параметры Game Center доступны в настройках устройства. Оценки и отзывы в App Store обрабатывает Apple. Подробнее в [политике конфиденциальности Apple](https://www.apple.com/legal/privacy/).
+    Game Center можно включить и выключить в разделе «Рекорды». После входа игра отправляет в Apple лучшие результаты «Путешествия» и «Бесконечной ночи», полученные под вашей учётной записью. Идентификатор игрока и неотправленные результаты хранятся на устройстве, чтобы повторить отправку только для этого игрока. Apple отвечает за вход, видимость профиля, таблицы лидеров и отзывы в App Store. Подробнее в [политике конфиденциальности Apple](https://www.apple.com/legal/privacy/).
 
     ## Связь и сайт
 

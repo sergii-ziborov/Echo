@@ -143,13 +143,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Drag to fly"
+            "value": "Steer the lead deer"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Веди пальцем"
+            "value": "Веди за вожаком"
           }
         }
       }

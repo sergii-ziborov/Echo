@@ -28,7 +28,8 @@ with tempfile.TemporaryDirectory() as d:
     assert result == (DOCS / 'preflight-v3.txt').read_text(), 'Independent preflight differs from the original controls'
     executable = Path(d) / 'production'
     subprocess.run(['swiftc', '-swift-version', '6', *sorted((SIM / 'Flight').glob('*.swift')),
-                    SIM / 'Core/Vec2.swift', ROOT / 'EchoTests/FlightRouteFixtures.swift',
+                    SIM / 'Core/Vec2.swift', ROOT / 'Shared/Flight/FlightHarness.swift',
+                    ROOT / 'EchoTests/FlightRouteFixtures.swift',
                     TOOLS / 'main.swift', '-o', executable], check=True)
     records = json.loads(subprocess.check_output([executable]))
 
@@ -45,11 +46,11 @@ for record, (key, phone, wrist, via) in zip(records, controls(rows)):
         assert record['via']['ticks'] == finish < phone, key
         assert record['via']['star'] == [pickup], key
     print(key, 'phone', phone, 'watch', wrist, 'via', via)
-assert records[0]['normal']['deliveries'] == [78, 243, 350, 459, 586]
-assert records[0]['normal']['eaves'][0] < 78
+assert records[0]['normal']['deliveries'] == [147, 311, 418, 528, 655]
+assert records[0]['normal']['eaves'][0] < 147
 if args.write:
     REPORT.write_text('[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in records) + '\n]\n')
 else:
     assert json.loads(REPORT.read_text()) == records, 'Review changes in measured outcomes before --write'
 print('Swift verified 30 normal, 30 relaxed, 30 wrist, 20 star detours, exact finish ticks')
-print('Additional New York route, changed delivery order, five copies, no star, no rewind, tick 1302')
+print('Additional New York route, changed delivery order, five copies, no star, no rewind, tick 1368')

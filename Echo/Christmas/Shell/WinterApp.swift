@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 
 @main
@@ -32,6 +33,17 @@ private struct WinterRoot: View {
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @State private var reading = false
     @State private var screening: MinuteScreening?
+    @Environment(\.requestReview) private var requestReview
+    @AppStorage("santa.review.requestedVersion") private var reviewedVersion = ""
+    @State private var earnedPostcard = false
+
+    // The next flight starts automatically. Wait until the player chooses
+    // to rest at home, and cancel the delay if they start anything else.
+    private var reviewOpportunity: Bool {
+        earnedPostcard && book.completed >= 3 && page.home && phase == .active &&
+        !capture && sheet == nil && !reading && screening == nil && !book.writeFailed &&
+        !promptNight && leavingNight == nil && retry == nil
+    }
 
     var body: some View {
         ZStack {
@@ -80,6 +92,18 @@ private struct WinterRoot: View {
         .statusBarHidden()
         .environment(\.locale, Locale(identifier: book.russian ? "ru_RU" : "en_US"))
         .onAppear(perform: bootstrap)
+        .onChange(of: book.completed) { before, after in
+            earnedPostcard = after > before
+        }
+        .task(id: reviewOpportunity) {
+            guard reviewOpportunity,
+                  let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
+                  version != reviewedVersion else { return }
+            do { try await Task.sleep(for: .seconds(2)) } catch { return }
+            guard !Task.isCancelled, reviewOpportunity, version != reviewedVersion else { return }
+            reviewedVersion = version
+            requestReview()
+        }
         .onChange(of: phase, initial: true) {
             audio()
             if phase == .active { WinterCenter.shared.sync(book) }
@@ -171,6 +195,7 @@ private struct WinterRoot: View {
         }
         if ShellPreview.requested { return }
         #endif
+        WinterCenter.shared.restore(book)
         FlightPhoneLink.shared.onScore = { [weak book] score, relaxed in book?.recordWatch(score, relaxed: relaxed) }
         FlightPhoneLink.shared.activate()
         switch book.destination {
@@ -281,6 +306,9 @@ enum ShellPreview {
                     while world.phase == .playing && world.player.distance(to: house.position) > 18 && world.tickIndex < 3600 {
                         world.step(dt: 1 / 60, target: house.position)
                     }
+                }
+                while world.phase == .playing, world.tickIndex < 3600, let goal = city.houses.last?.position {
+                    world.step(dt: 1 / 60, target: goal)
                 }
                 guard world.phase == .won else { break }
                 state.records[city.id, default: CityRecord()].save(distance: world.distance, calm: false,

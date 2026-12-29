@@ -18,6 +18,8 @@ final class FlightScene: SKScene {
     private var life: SKNode?
     var onEvent: ((FlightEvent)->Void)?
     var onTakeoff:(()->Void)?
+    var onFirstEcho: (() -> Void)?
+    var showGesture = false
     var onPause:(()->Void)?
     var onRetry:(()->Void)?
     var onRewind:(()->Void)?
@@ -295,6 +297,10 @@ final class FlightScene: SKScene {
             case .delivery(let i):
                 let house=roofs[i]
                 WinterSound.shared.play(.gift)
+                // A frame may advance several ticks. Place the cargo on the
+                // crossing pose before starting the parcel's arc.
+                sleds[0].update(at: world.player, tick: world.tickIndex, index: 0,
+                                world: world, clock: last ?? 0, reduced: reduce)
                 let origin = sleds[0].giftOrigin(in: effects)
                 let dst = house.house.position
                 let distance = origin.distance(to: dst)
@@ -394,6 +400,9 @@ final class FlightScene: SKScene {
     }
     private func sync(_ clock:Double) {
         let tick=world.tickIndex
+        // Leave a single, unambiguous control at takeoff. The clock belongs
+        // to the launch site and becomes visible once the leader clears it.
+        seam.isHidden = !world.hasStarted || (world.echoes.isEmpty && world.player.distance(to: world.city.arrival) < 90)
         if let delay=world.nextEchoIn {
             let path=CGMutablePath()
             let rot=2*Double.pi*delay/world.echoInterval
@@ -431,11 +440,18 @@ final class FlightScene: SKScene {
             onTakeoff = nil
             takeoff()
         }
-        pointer.isHidden=world.hasStarted || readyTime<2.5
-        if !pointer.isHidden, let h=world.city.houses.first {
-            let t=readyTime.truncatingRemainder(dividingBy:2.5)/2.5
-            pointer.position=(world.city.arrival.lerp(h.position,reduce ? 0.5 : t)+Vec2(x:30,y:-49)).cg
-            pointer.alpha=0.82*sin(t*Double.pi)
+        if !echoes.isEmpty, let warn = onFirstEcho {
+            onFirstEcho = nil
+            warn()
+        }
+        pointer.isHidden = !showGesture || world.hasStarted || contact != nil || readyTime < 0.6
+        if !pointer.isHidden, let h = world.city.houses.first {
+            let t = (readyTime - 0.6).truncatingRemainder(dividingBy: 3.35) / 3.35
+            let u = min(1, max(0, (t - 0.23) / 0.58))
+            let travel = reduce ? 0 : u * u * (3 - 2 * u)
+            pointer.position = (world.city.arrival.lerp(h.position, travel) + Vec2(x: 34, y: -48)).cg
+            pointer.alpha = reduce ? 0.85 : min(0.93, min(t, 1 - t) * 7)
+            pointer.setScale(reduce ? 1 : 1 - 0.15 * sin(.pi * min(1, t / 0.33)))
         }
         #if DEBUG
         if let hit=map.childNode(withName:"hit") {hit.position=world.player.cg}

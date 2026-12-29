@@ -22,7 +22,7 @@ def check_distribution_entitlements(binary, bundle):
 
 
 file=Path(sys.argv[1])
-expected_build = sys.argv[2] if len(sys.argv)>2 else "39"
+expected_build = sys.argv[2] if len(sys.argv)>2 else "40"
 with zipfile.ZipFile(file) as archive:
     assert archive.testzip() is None
     names=set(archive.namelist())
@@ -68,6 +68,16 @@ with zipfile.ZipFile(file) as archive:
                 assert int.from_bytes(header[offset:offset+4], "big") == 19 * cell, filename
                 assert int.from_bytes(header[offset+4:offset+8], "big") == rows * cell, filename
             assert b"-teamCamera" not in binary
+        if int(expected_build) >= 40:
+            for sdk in (b"GADMobileAds", b"ca-app-pub-", b"ATTrackingManager", b"UnityAds", b"ApplovinSDK"):
+                assert sdk not in binary, sdk
+            if base == ios:
+                for board in (b"santa.journey.v1", b"santa.endless.v1"):
+                    assert board in binary, board
+                movie = Path(__file__).resolve().parents[1] / "Echo/Christmas/Story/Minute.mp4"
+                assert archive.read(base + movie.name) == movie.read_bytes()
+                print("Journey and Endless Night board IDs and new story film verified")
+            print(bundle, "no advertising SDK or tracking prompt detected")
         if int(expected_build) >= 39:
             side = 96 if base == watch else 192
             for name in ("milk.png", "gingerbread.png"):

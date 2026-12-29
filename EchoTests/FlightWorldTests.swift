@@ -19,6 +19,30 @@ final class FlightWorldTests: XCTestCase {
         return events
     }
 
+    func testLeadClearsRoofBeforeSantaThrowsAndHoldingWorksAtMapEdges() {
+        for city in [City.all[0], City.all[0].wrist] {
+            let w = FlightWorld(city: city)
+            let roof = city.houses[0]
+            let aim = roof.position - city.arrival
+            var drawn = FlightHarness(departure: atan2(aim.y, aim.x), origin: city.arrival,
+                                      scale: city.miniature ? FlightHarness.watchScale : 1)
+            run(w, 89, roof.position)
+            XCTAssertLessThan(w.player.distance(to: roof.position), 18)
+            XCTAssertGreaterThan(w.santaPosition.distance(to: roof.position), roof.radius)
+            XCTAssertTrue(w.delivered.isEmpty)
+            for _ in 0..<95 where w.delivered.isEmpty {
+                run(w, 1, roof.position)
+                drawn.follow(w.path, through: w.tickIndex)
+                XCTAssertEqual(w.santaPosition, w.player + drawn.seatOffset)
+                XCTAssertTrue(City.movementBounds.contains(w.player))
+            }
+            XCTAssertEqual(w.delivered, [0])
+            XCTAssertLessThanOrEqual(w.santaPosition.distance(to: roof.position), roof.radius)
+            XCTAssertGreaterThan(w.player.distance(to: roof.position), 150)
+            XCTAssertFalse(run(w, 30, roof.position).contains(.delivery(0)))
+        }
+    }
+
     func testReadyPauseLiftAndRelaxedFreeze() {
         let w = FlightWorld(city: City.all[0])
         run(w, 7200, nil)
@@ -56,7 +80,7 @@ final class FlightWorldTests: XCTestCase {
         let targets = city.houses.map(\.position)
         // The same input breakpoints are fed to every display cadence, including
         // the odd tick at which a touch changes on a 30 Hz device.
-        let holds = [89, 164, 107, 109, 117]
+        let holds = [89, 164, 107, 109, 210]
         var reference: [Vec2]?, referenceEvents: [FlightEvent]?
         for cadence in [[2.0], [1], [0.5], [0.25, 0.75, 3.5, 1.5, 2]] {
             let w = FlightWorld(city: city)
@@ -71,7 +95,7 @@ final class FlightWorldTests: XCTestCase {
                 }
             }
             XCTAssertEqual(w.phase, .won)
-            XCTAssertEqual(w.tickIndex, 586)
+            XCTAssertEqual(w.tickIndex, 654)
             if let reference { XCTAssertEqual(w.path, reference) }
             if let referenceEvents { XCTAssertEqual(events, referenceEvents) }
             reference = w.path
@@ -86,7 +110,7 @@ final class FlightWorldTests: XCTestCase {
         run(w, 89, goals[0])
         run(w, 155, goals[1])
         XCTAssertEqual(w.tickIndex, 244)
-        XCTAssertEqual(w.velocity.length, city.speed * 1.006, accuracy: 1e-6)
+        XCTAssertEqual(w.velocity.length, city.speed * 1.003, accuracy: 1e-6)
         let original = w.path
         run(w, 200, goals[0])
         XCTAssertEqual(w.cause, .past)
@@ -105,7 +129,7 @@ final class FlightWorldTests: XCTestCase {
         XCTAssertEqual(w.velocity.length, city.speed * 1.003, accuracy: 1e-6)
         var events = [FlightEvent]()
         for target in goals.dropFirst() {
-            while w.player.distance(to: target) > 18 && w.phase == .playing && w.tickIndex < 700 {
+            while (target == goals.last || w.player.distance(to: target) > 18) && w.phase == .playing && w.tickIndex < 700 {
                 events += w.step(dt: dt, target: target)
             }
         }
@@ -113,7 +137,7 @@ final class FlightWorldTests: XCTestCase {
         XCTAssertEqual(w.delivered.count, 5)
         XCTAssertEqual(w.rewinds, 1)
         XCTAssertEqual(events.filter { $0 == .won }.count, 1)
-        XCTAssertEqual(w.tickIndex, 586)
+        XCTAssertEqual(w.tickIndex, 655)
         #if DEBUG
         let replay = try XCTUnwrap(w.replay.playback())
         XCTAssertEqual(w.path, replay.path)
@@ -150,18 +174,18 @@ final class FlightWorldTests: XCTestCase {
 
     func testContactTimeWinsBeforeHazardAndOnTiesButNotAfter() {
         var city = quietCity()
-        city.speed = 12000
-        let plane = Airway(.plane, at: -110, right: false, from: 110, to: 110)
+        city.speed = 27000
+        let plane = Airway(.plane, at: -35, right: false, from: 110, to: 110)
         city.airways = [plane]
-        let impact = (plane.point(at: 0).x - 500 - 60) / (200 + 1160.0 / 300)
+        let impact = (plane.point(at: 0).x - 500 - 60) / (440 + 1160.0 / 300)
         for delta in [-0.1, 0, 0.0000005, 0.1] {
-            let x = 500 + 200 * (impact + delta) + 64
+            let x = 500 - 297 + 440 * (impact + delta) + 64
             city.houses = [House(id: 0, position: Vec2(x: x, y: 110), radius: 64)]
             let w = FlightWorld(city: city)
             let events = run(w, 1, right)
             let wins = delta < 0.000001
             XCTAssertEqual(events, wins ? [.delivery(0), .won] : [.crash])
-            XCTAssertEqual(w.distance, 200 * (impact + (wins ? delta : 0)), accuracy: 1e-6)
+            XCTAssertEqual(w.distance, 440 * (impact + (wins ? delta : 0)), accuracy: 1e-6)
             XCTAssertEqual(w.player.x, 500 + w.distance, accuracy: 1e-6)
             XCTAssertTrue(run(w, 10, right).isEmpty)
         }
@@ -202,29 +226,29 @@ final class FlightWorldTests: XCTestCase {
     }
 
     func testLighterLoadSpeedsUpNextTickAndStacksWithStar() {
-        var city = quietCity()
-        city.houses.append(House(id: 1, position: Vec2(x: 600, y: 110), radius: 64))
-        city.houses.append(House(id: 2, position: Vec2(x: 775, y: 110), radius: 64))
-        city.starTick = 58
-        city.starPosition = Vec2(x: 781, y: 110)
+        let city = City(1, "rov", "Test", "Тест", "", "", echoes: 0, every: 270,
+                        start: (425, 600), houses: [(460, 600), (620, 600), (800, 1350)],
+                        towers: [], airways: [], star: (915, 600, 110))
+        let destination = Vec2(x: 940, y: 600)
         for route in [city, city.wrist] {
             let w = FlightWorld(city: route)
-            XCTAssertEqual(run(w, 9, right), [.delivery(1)])
-            XCTAssertEqual(w.velocity.length, 260, accuracy: 1e-6)
-            run(w, 1, right)
-            XCTAssertEqual(w.velocity.length, 260.78, accuracy: 1e-6)
-            XCTAssertEqual(run(w, 48, right), [.delivery(2)])
-            XCTAssertEqual(w.velocity.length, 261.56, accuracy: 1e-6)
-            XCTAssertEqual(run(w, 1, right), route.miniature ? [] : [.star])
-            run(w, 15, right)
+            for step in 1...111 {
+                let before = w.delivered.count
+                let events = run(w, 1, destination)
+                XCTAssertEqual(w.velocity.length, 260 * (1 + Double(before) * 0.003), accuracy: 1e-6)
+                if step == 111 { XCTAssertEqual(events, route.miniature ? [] : [.star]) }
+            }
+            XCTAssertEqual(w.delivered, [0, 1])
+            let north = Vec2(x: w.player.x, y: 1200)
+            run(w, 15, north)
             XCTAssertEqual(w.velocity.length, 261.56 * (route.miniature ? 1 : 1.25), accuracy: 1e-6)
             run(w, 165, nil)
             XCTAssertEqual(w.velocity, .zero)
-            run(w, 1, right)
+            run(w, 1, north)
             XCTAssertEqual(w.velocity.length, 261.56, accuracy: 1e-6)
 
             let retry = FlightWorld(city: route)
-            run(retry, 1, right)
+            run(retry, 1, destination)
             XCTAssertEqual(retry.velocity.length, 260, accuracy: 1e-6)
         }
     }
@@ -318,7 +342,7 @@ extension FlightWorldTests {
         let before = run(world, 150, first)
         XCTAssertEqual(world.cause, .aircraft)
         XCTAssertTrue(before.contains(.roof(city.houses[0].eave)))
-        XCTAssertTrue(before.contains(.delivery(0)))
+        XCTAssertFalse(before.contains(.delivery(0)), "The sleigh has not reached the first roof yet")
         XCTAssertTrue(world.rewind())
         XCTAssertEqual(world.tickIndex, 0)
         XCTAssertTrue(world.delivered.isEmpty)
@@ -357,17 +381,20 @@ extension FlightWorldTests {
         city.airways = [jet, jet, Airway(.jet, at: 160, right: true, from: 200, to: 200)]
         let w = FlightWorld(city: city)
         let target = city.houses[0].position
-        let events = run(w, 180, target)
+        // Hover instead of holding the chimney. A held target starts a
+        // flyby that deliberately avoids the oncoming jets in this test.
+        let events = run(w, 135, target) + run(w, 45, nil)
         XCTAssertEqual(events.filter { $0 == .pickup(.milk) }.count, 1)
         XCTAssertEqual(events.filter { $0 == .used(.milk) }.count, 1)
         XCTAssertTrue(w.protected)
         XCTAssertEqual(w.phase, .playing)
         XCTAssertEqual(w.treats.milk, .spent)
-        XCTAssertTrue(run(w, 160, target).contains(.crash))
+        XCTAssertTrue(run(w, 160, nil).contains(.crash))
         XCTAssertEqual(w.cause, .aircraft)
         XCTAssertTrue(w.rewind())
         XCTAssertEqual(w.treats.milk, .held)
-        XCTAssertTrue(run(w, 80, target).contains(.used(.milk)))
+        let again = run(w, 135 - w.tickIndex, target) + run(w, 45, nil)
+        XCTAssertTrue(again.contains(.used(.milk)))
         #if DEBUG
         let replay = try XCTUnwrap(w.replay.playback())
         XCTAssertEqual(w.treats, replay.treats)
@@ -383,10 +410,11 @@ extension FlightWorldTests {
         run(w, 150, city.houses[1].position)
         XCTAssertTrue(run(w, 100, spot.position).contains(.pickup(.gingerbread)))
         let offTarget = city.houses[2].position + Vec2(x: 0, y: 90)
-        let events = run(w, 112, offTarget)
+        let events = run(w, 190, offTarget)
         XCTAssertEqual(events.filter { $0 == .used(.gingerbread) }.count, 1)
         XCTAssertEqual(events.filter { $0 == .delivery(2) }.count, 1)
-        XCTAssertGreaterThan(w.player.distance(to: city.houses[2].position), 64)
+        XCTAssertGreaterThan(w.santaPosition.distance(to: city.houses[2].position), 64)
+        XCTAssertLessThanOrEqual(w.santaPosition.distance(to: city.houses[2].position), 118)
         XCTAssertEqual(w.treats.gingerbread, .spent)
         run(w, 160, city.houses[3].position + Vec2(x: 90, y: 0))
         XCTAssertEqual(w.delivered, [0, 1, 2])
@@ -403,7 +431,7 @@ extension FlightWorldTests {
                 XCTAssertTrue(city.landmarks.allSatisfy { spot.position.distance(to: $0.position) > $0.radius + 85 })
             }
             for house in city.houses {
-                while w.phase == .playing && w.player.distance(to: house.position) > 18 && w.tickIndex < 2000 {
+                while w.phase == .playing && (house == city.houses.last || w.player.distance(to: house.position) > 18) && w.tickIndex < 2000 {
                     w.step(dt: dt, target: house.position)
                 }
             }

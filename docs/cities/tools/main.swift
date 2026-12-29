@@ -8,11 +8,14 @@ func fly(_ city: City, relaxed: Bool = false, detour: Int? = nil) -> [String: An
     var pickups = [Int](), copies = [Int](), durations = [Int](), deliveries = [Int](), snow = [Int]()
     for target in targets where world.phase == .playing {
         let start = world.tickIndex
-        while world.player.distance(to: target) > 18 && world.phase == .playing && world.tickIndex - start < 900 {
+        while (target == targets.last || world.player.distance(to: target) > 18) && world.phase == .playing && world.tickIndex - start < 900 {
             let events = world.step(dt: FlightWorld.tickDuration, target: target)
             for event in events {
                 switch event {
-                case .delivery: deliveries.append(world.tickIndex)
+                case .delivery(let id):
+                    let home = city.houses[id]
+                    precondition(world.santaPosition.distance(to: home.position) <= home.radius + 0.001)
+                    deliveries.append(world.tickIndex)
                 case .star: pickups.append(world.tickIndex)
                 case .copy: copies.append(world.tickIndex)
                 case .roof: snow.append(world.tickIndex)
@@ -52,7 +55,7 @@ func verifyAlternateHarborRoute() {
     var visited = [Int](), copies = [Int]()
     for house in [12, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 1, 13, 14, 15] {
         let target = city.houses[house - 1].position
-        while world.phase == .playing && world.player.distance(to: target) > 18 && world.tickIndex <= 1302 {
+        while world.phase == .playing && (house == 15 || world.player.distance(to: target) > 18) && world.tickIndex <= 1700 {
             let previous = world.tickIndex
             for event in world.step(dt: FlightWorld.tickDuration, target: target) {
                 switch event {
@@ -67,6 +70,6 @@ func verifyAlternateHarborRoute() {
     }
     precondition(visited == [10, 3, 12, 2, 4, 5, 6, 7, 8, 9, 11, 1, 15, 13, 14])
     precondition(copies == [252, 504, 756, 1008, 1260])
-    precondition(world.phase == .won && world.tickIndex == 1302 && world.rewinds == 0)
+    precondition(world.phase == .won && world.tickIndex == 1368 && world.rewinds == 0)
 }
 verifyAlternateHarborRoute()

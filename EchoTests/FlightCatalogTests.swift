@@ -36,13 +36,17 @@ final class FlightCatalogTests: XCTestCase {
         if let via { targets.insert(try XCTUnwrap(city.starPosition), at: via) }
         var deliveries: [Int] = [], copies: [Int] = [], stars: [Int] = [], wins = 0
         for target in targets {
-            while world.phase == .playing && world.player.distance(to: target) > 18 && world.tickIndex <= finish {
+            while world.phase == .playing && (target == city.houses.last?.position || world.player.distance(to: target) > 18) && world.tickIndex <= finish {
                 let previous = world.tickIndex
                 let events = world.step(dt: 1.0 / 60, target: target)
                 guard world.tickIndex > previous else { XCTFail("Frozen: \(city.id)"); return }
                 for event in events {
                     switch event {
-                    case .delivery: deliveries.append(world.tickIndex)
+                    case .delivery(let id):
+                        deliveries.append(world.tickIndex)
+                        let house = city.houses[id]
+                        XCTAssertLessThanOrEqual(world.santaPosition.distance(to: house.position),
+                                                 house.radius + 0.001, city.id)
                     case .star: stars.append(world.tickIndex)
                     case .copy: copies.append(world.tickIndex)
                     case .won: wins += 1
@@ -65,7 +69,7 @@ final class FlightCatalogTests: XCTestCase {
         XCTAssertTrue(world.step(dt: 0.1, target: .zero).isEmpty)
         XCTAssertEqual(world.tickIndex, finish)
         if city.id == "rov" && !city.miniature {
-            XCTAssertEqual(deliveries, [78, 243, 350, 459, 586])
+            XCTAssertEqual(deliveries, [147, 311, 418, 528, 655])
             XCTAssertEqual(world.eaveHits[0], 64)
         }
         if city.id == "nyc" && !city.miniature {

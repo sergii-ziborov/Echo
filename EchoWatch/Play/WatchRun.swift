@@ -135,9 +135,9 @@ final class WatchRun {
 
     private func demoTarget() -> Vec2? {
         let route = world.city.route
-        if waypoint >= route.count { waypoint = 0 }
-        if route[waypoint].distance(to: world.player) <= 18 { waypoint += 1 }
-        return waypoint < route.count ? route[waypoint] : nil
+        guard !route.isEmpty else { return nil }
+        if waypoint + 1 < route.count, route[waypoint].distance(to: world.player) <= 18 { waypoint += 1 }
+        return route[waypoint]
     }
 #endif
 }

@@ -81,6 +81,7 @@ bind(i,tilly)
 i=len(parts)
 ell(0,.209,.031,2.28,1.72,2.08,auburn)
 ell(0,0,0,2.155,1.806,1.89,skin)
+cheeks=[]
 for side in (-1,1):
     # Swept ears and a warm concha inside each pointed tip.
     sweep([(.78*side,.035,-.063,.172),(1.076*side,.013,-.122,.3),
@@ -93,10 +94,13 @@ for side in (-1,1):
         ell((.841+.053*j)*side,-.175-.043*j,-.52-.146*j,.435,.405,.4,copperHair if j==1 else auburn)
     ell(.956*side,-.411,.17,.331,.479,.77,auburn,.186*side)
     # Carved cheeks, dots of raspberry paint, fine freckles.
+    flush=hinge('Cheek and freckles', parent=face); cheeks.append(flush)
+    first_dot=len(parts)
     cheek=ell(.71*side,-.635,-.222,.323,.083,.162,'F6806A',.11*side)
     cheek.rotation_euler.z=side*.645
     for u,v,sz in [(.63,-.197,.044),(.706,-.251,.033),(.738,-.159,.042),(.807,-.231,.034)]:
         ell(side*u,-.677+(u-.71)*.765,v,sz*.86,.023,sz*.86,'A63624')
+    bind(first_dot,flush)
     for u,v in [(.236,-.129),(.307,-.154),(.333,-.101)]:
         y=-.904*sqrt(1-(u/1.077)**2-(v/.945)**2)
         ell(side*u,y-.008,v,.027,.021,.027,'C36036')
@@ -133,7 +137,7 @@ for j in range(8):
     a=j*tau/8
     ell(.436+.159*cos(a),-.068,-.555+.162*sin(a),.156,.286,.154,redcoat)
 bind(i,cap)
-pendants=[]; eyes=[]; irises=[]; brows=[]
+pendants=[]; eyes=[]; irises=[]; brows=[]; lashes=[]
 for side in (-1,1):
     pend=hinge('Shooting star',(side*1.121,-.241,-.286),face); pendants.append(pend)
     i=len(parts)
@@ -156,17 +160,51 @@ for side in (-1,1):
     ell(-.055,-.133,.085,.084,.029,.079,'FFFFFF+')
     ell(.069,-.128,-.049,.035,.018,.035,'FFFFFF+')
     bind(i,iris)
+    # A closed eye should read as a curved eyelash, not a squeezed iris.
+    lash=hinge('Closed eyelid',(.432*side,-.835,.045),face); lashes.append(lash)
+    lash.rotation_euler.z=.30*side
+    i=len(parts)
+    sweep([(-.20*side,.023,.019,.006),(-.109*side,-.02,-.031,.014),
+           (.051*side,-.032,-.051,.021),(.189*side,-.01,-.004,.024),
+           (.244*side,.004,.053,.004)],cocoaHair,n=10)
+    bind(i,lash)
     brow=hinge('Brow',(.427*side,-.73,.376),face); brows.append(brow)
     brow.rotation_euler.z=.32*side
     i=len(parts)
     sweep([(-.149*side,-.044,-.008,.018),(-.099*side,-.051,.023,.039),
            (.034*side,-.052,.036,.036),(.151*side,-.038,-.002,.008)],cocoaHair)
     bind(i,brow)
-lip=hinge('Words',(0,-.837,-.344),face)
-i=len(parts)
-ell(0,0,0,.221,.064,.178,'591625')
-ell(0,-.031,-.038,.153,.029,.074,'F8716C')
-bind(i,lip)
+# The three ribbons hug the curved face. The two lip corners, tongue and
+# front teeth share the same jaw, so that a closed consonant seals cleanly.
+mouth=[]
+columns=32
+for tint in ('57162B','F47877','FFF2D7'):
+    surface([(j/columns,0,k) for j in range(columns+1) for k in (0,1)],
+            [(2*j,2*j+2,2*j+3,2*j+1) for j in range(columns)],tint)
+    parts[-1].parent=face
+    mouth.append(parts[-1])
+
+def articulate(width,opening,curl,tilt,teeth):
+    for layer,strip in enumerate(mouth):
+        strip.hide_render = (layer==1 and opening<.059) or (layer==2 and teeth<.013)
+        for j in range(columns+1):
+            u=(2*j/columns-1)*[1,.78,.81][layer]
+            x=width*u
+            taper=sqrt(max(.0001,1-u*u))
+            mid=-.35+curl*u*u+tilt*u-.16*opening
+            top=mid+.43*opening*taper
+            bottom=mid-.57*opening*taper
+            arc=max(0,1-(2*j/columns-1)**2)
+            if layer==1:
+                bottom+=.008
+                top=bottom+.37*opening*arc
+            if layer==2:
+                top-=.005
+                bottom=top-teeth*arc**.4
+            for k,z in enumerate((bottom,top)):
+                y=-.903*sqrt(1-(x/1.0775)**2-(z/.945)**2)
+                strip.data.vertices[2*j+k].co=(x,y-.013-.005*layer,z)
+        strip.data.update()
 
 parcelRig=hinge('The last box')
 i=len(parts)
@@ -317,14 +355,35 @@ def pose(t):
                          -.102*(1-rise)+.076*look-.093*lift-.117*worry+.017*sin(4*t),
                          -.138*(1-rise)+.224*look-.12*count-.053*worry)
     cap.rotation_euler.y=.125*sin(t*4.5)+.377*pulse(.353,.102)-.34*pulse(.604,.111)+.158*pulse(.818,.151)+.127*nod
+    # Tilly spots the clock before she turns her head, checks the parcel,
+    # then looks up for an answer. Each eye movement leads the neck.
+    call=pulse(.55,.26)
+    glance=ease(.418,.602)-ease(1.881,2.079)
+    down=ease(2.079,2.31)-ease(2.771,2.95)
+    appeal=ease(3.086,3.462)
+    startle=pulse(3.08,.23)+.8*pulse(4.278,.135)
+    catch=pulse(2.76,.16)
+    face.rotation_euler.z+=.092*glance-.094*appeal+.071*pulse(4.548,.22)
+    face.rotation_euler.y+=.10*catch-.119*appeal+.08*pulse(4.261,.28)
+    face.rotation_euler.x+=.044*call+.049*startle-.054*catch
     for ix in range(2):
         side=(-1,1)[ix]
         pendants[ix].rotation_euler.y=.19*sin(8*t+.6*side)*(.3+.691*exp(-.7*t))-.132*look+.196*worry-.25*spring
-        blink=max(pulse(t0,.049) for t0 in [.263,1.859,2.998,4.683])
-        eyes[ix].scale.z=max(.04,(1-blink)*(.901+.14*look+.102*worry+.084*spring))
-        irises[ix].location=(.052*look-.041*count-.027*side,-.055,.049*look-.056*count+.012*worry)
-        brows[ix].location.z=.351+.024*look+.01*side+.011*sin(7*t)+.017*nod+.013*worry
-        brows[ix].rotation_euler.y=side*(.095+.17*look+.31*worry-.121*count)+.059*sin(t*5)
+        blink=max(pulse(t0+.008*side,width) for t0,width in
+                  [(.25,.062),(2,.074),(2.833,.06),(4.75,.069)])
+        eyes[ix].scale.z=max(.025,(1-blink)*(.885+.12*glance+.124*appeal+.078*call-.146*down))
+        for child in eyes[ix].children:
+            if child.type=='MESH': child.hide_render=blink>.69
+        for child in irises[ix].children: child.hide_render=blink>.69
+        for child in lashes[ix].children: child.hide_render=blink<=.69
+        irises[ix].location=(.054*glance-.021*down-.029*appeal-.036*side,-.050,
+                             .052*glance-.061*down+.018*appeal+.012*startle)
+        pupilSize=.995-.124*call-.102*startle-.081*glance+.041*appeal
+        irises[ix].scale=(pupilSize,1,pupilSize)
+        brows[ix].location.z=.331+.035*glance+.057*call+.036*startle+.03*appeal-.046*down+.021*side*(glance-appeal)
+        brows[ix].rotation_euler.y=side*(.078+.22*glance+.53*appeal-.325*down)+.095*sin(t*5)
+        cheeks[ix].location.z=.028*(down+call)-.011*startle
+        cheeks[ix].location.y=-.007*(down+call)
     # Mouth shapes are timed to the Russian line, with a held intake of breath
     # between the two clauses. Mouth motion also drives the tiny chin bob.
     phonemes=[(.587,.9),(.873,.69),(1.109,.51),(1.328,.79),(1.51,.65),(1.72,.54),
@@ -332,9 +391,13 @@ def pose(t):
               (3.437,.8),(3.673,.9),(3.87,.73),(4.088,.66),(4.25,.72),(4.434,.94),(4.596,.44)]
     vowel=min(1,sum(amp*pulse(at,.081) for at,amp in phonemes))
     roundO=max(pulse(u,.09) for u in [1.121,1.467,2.354,3.668,4.094,4.428])
-    lip.scale=(.817+.367*vowel-.414*roundO,.974,.183+.93*vowel+.114*look+.227*worry)
-    lip.location.z=-.342-.034*vowel
-    lip.location.y=-.851+.02*vowel
+    seal=max(pulse(u,.066) for u in [1.99,2.755,3.0,4.83])
+    opening=(.036+.14*vowel+.039*roundO+.032*call)*(1-.64*seal)
+    width=.137+.045*vowel-.076*roundO+.038*call+.034*appeal-.031*seal
+    curl=.061*call-.035*glance-.058*appeal+.021*down+.034*seal
+    teeth=.032*vowel*(1-roundO)*(1-seal)
+    articulate(width,opening,curl,.017*(appeal-down),teeth)
+    face.rotation_euler.x-=.022*vowel
     parcelRig.location=(.045*sin(t*3.163)-.092*lift,-1.191+.07*count,
                        -.088-.414*ease(.19,.633)+.225*lift+.029*sin(t*4.54)+.037*nod)
     parcelRig.rotation_euler=(.009-.046*lift,.073-.086*rise+.064*lift+.021*sin(t*4.02),-.073+.144*lift+.03*sin(t*3.9))

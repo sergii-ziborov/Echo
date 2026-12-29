@@ -8,7 +8,9 @@ A row contains the stable ID, maximum copies, delay in 60 Hz ticks, arrival, ind
 
 The Swift importer output in [CityAtlas.swift](../../Echo/Simulation/Flight/CityAtlas.swift) omits finish ticks, alternative routes and test expectations. Production reads Swift values only. The [test fixtures](../../EchoTests/FlightRouteFixtures.swift) live outside the app targets. House IDs are zero-based. The star detour index is the number of houses already visited.
 
-## Flight rules 2
+## Flight rules 4
+
+The red-nosed lead steers, collects treats and stars and avoids traffic. Santa throws a gift only when the sleigh reaches a roof. The team follows 297 units of the flown track on iPhone and 341.55 units on a standalone Apple Watch. A held roof sends the lead past the target along a clear approach. Dragging to the next roof takes control immediately. A gingerbread charge can rescue an aimed near miss by the sleigh.
 
 The sleigh starts at 260 units per second. Each distinct delivery adds 0.3% of the starting speed from the next tick onward. On the last leg in New York, 14 deliveries bring the sleigh to 270.92 units per second. The star multiplies that speed by up to 1.25. A rewind restores the delivered set and the corresponding speed. Each copy follows the stored positions exactly. City data and save catalog revision 3 are unchanged.
 
@@ -21,16 +23,34 @@ python3 docs/cities/tools/import_v3.py --check
 python3 docs/cities/tools/verify.py
 ```
 
-Verification checks Appendix B with the original rules against [the archived controls](preflight-v3.txt). It then runs the independent Python simulation with the new delivery bonus, compiles the production Swift simulation without UI frameworks and checks both the updated timings and the [recorded traces](routes-v3.json). No signing, network, simulator or original attachment is required. Rebuilding Swift from reviewed data uses `python3 docs/cities/tools/import_v3.py`. To reimport the original Markdown explicitly, pass `--brief /path/to/file.md`. Only use `python3 docs/cities/tools/verify.py --write` after reviewing a change. It checks the independent controls before writing measured traces.
+Verification checks Appendix B with the original rules against [the archived controls](preflight-v3.txt). It then runs the independent Python simulation with the distance between Santa and the lead, plus the delivery bonus, compiles the production Swift simulation without UI frameworks and checks both the updated timings and the [recorded traces](routes-v3.json). No signing, network, simulator or original attachment is required. Rebuilding Swift from reviewed data uses `python3 docs/cities/tools/import_v3.py`. To reimport the original Markdown explicitly, pass `--brief /path/to/file.md`. Only use `python3 docs/cities/tools/verify.py --write` after reviewing a change. It checks the independent controls before writing measured traces.
 
-For each trace, start at rest and hold each chimney position for its corresponding count in `perTarget`. For `via` insert the star after `viaAfter` targets. For `wrist` use the shortened list. These are deterministic input recordings. They do not measure human play time or device performance.
+For each trace, start at rest and hold each chimney position for its corresponding count in `perTarget`. The lead can turn at the next waypoint before the previous roof lights up. Hold the last target until the sleigh reaches it. For `via` insert the star after `viaAfter` targets. For `wrist` use the shortened list. These are deterministic input recordings. They do not measure human play time or device performance.
 
 ## Recorded results
 
-All 30 ordinary, 30 Unhurried, 30 standalone Watch and 20 optional star routes finished without rewinds. The 30 ordinary routes total 27,348 simulation ticks (455.8 seconds). Rovaniemi has its first snow event on tick 64, its first delivery on 78, the first copy on 288 and the final delivery on 586. Turning back after tick 244 causes an encounter at 383. The rewind restores tick 203 and one light. The corrected route finishes on 586. New York City finishes on tick 1322, or on 1305 after collecting the star on 632.
+All 30 ordinary, 30 Unhurried, 30 standalone Watch and 20 optional star routes finished without rewinds. The 30 ordinary routes total 29,406 simulation ticks (490.10 seconds). Rovaniemi has its first snow event on tick 64, its first delivery on 147, the first copy on 288 and the final delivery on 655. Turning back after tick 244 causes an encounter at 383. The rewind restores tick 203 and one light. The corrected route finishes on 655. New York City finishes on tick 1388, or on 1371 after collecting the star on 634.
+
+## Steering simulations
+
+The stress check used 2,060 simulated attempts. Each attempt ended at the first crash, without rewinds. In the timing trials the pilot changed course 100 or 250 ms after the lead reached each waypoint. In the reaction trials it waited 5–16 ticks after Santa threw the gift. The final target stayed held until delivery. Touch offsets were sampled uniformly within a disk in map coordinates. Each case with offsets used ten seeds per city.
+
+| Simulated input | Finished |
+| --- | ---: |
+| 100 or 250 ms timing delay | 60 / 60 |
+| Aim error up to 30 units | 300 / 300 |
+| Reaction delay and up to 30 units of error | 287 / 300 |
+| Reaction delay and up to 75 units of error | 289 / 300 |
+| Reaction delay and a detour toward the star | 189 / 200 |
+| Standalone Watch with reaction delay | 297 / 300 |
+| Nearest remaining roof first | 253 / 300 |
+| Swap two adjacent deliveries | 279 / 300 |
+| Total | 1,954 / 2,060 |
+
+Every trial in the first ten cities finished. The star trial measures completion even when the star has expired. These simulations describe steering rules and route difficulty. Human completion rates require playtesting.
 
 ## Reference use
 
 The notes below describe issues for a release review. References identify architectural details. The links do not license photographs, textures, maps, trademarks, light installations or 3D assets. Confirm the rendered forms and promotional images for the intended territories. For example, check the [Paris tower lighting](https://www.toureiffel.paris/en/business/use-image-of-eiffel-tower), [Tokyo Tower](https://www.tokyotower.co.jp/inquiry/license/), [Colosseum park](https://trasparenza.cultura.gov.it/index.php?id_doc=87&id_oggetto=5), [Barcelona](https://blog.sagradafamilia.org/en/legal-notice/) and [New York skyline](https://www.esbnyc.com/licensing-application). No endorsement is implied.
 
-An extra check in [the Swift runner](tools/main.swift) sends the sleigh toward chimney 12 first in New York. It lights 10 and 3 on the way there. The changed delivery order finishes on tick 1302 without a star or rewind and verifies all five copy births. This check sits outside the 110 original controls.
+An extra check in [the Swift runner](tools/main.swift) sends the sleigh toward chimney 12 first in New York. It lights 10 and 3 on the way there. The changed delivery order finishes on tick 1368 without a star or rewind and verifies all five copy births. This check sits outside the 110 original controls.
