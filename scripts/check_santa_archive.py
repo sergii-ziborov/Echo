@@ -1,8 +1,28 @@
 """Inspect an exported, signed iOS IPA without contacting any services."""
-import plistlib, sys, zipfile, hashlib
+import plistlib, sys, zipfile, hashlib, subprocess, tempfile
 from pathlib import Path
+
+
+def check_distribution_entitlements(binary, bundle):
+    # Check the signed executable. A profile can authorize Game Center even
+    # when the target omitted the entitlement from the actual signature.
+    with tempfile.TemporaryDirectory() as directory:
+        exe = Path(directory) / "executable"
+        exe.write_bytes(binary)
+        signature = subprocess.run(
+            ["codesign", "-d", "--entitlements", ":-", str(exe)],
+            capture_output=True, check=True,
+        )
+        entitlements = plistlib.loads(signature.stdout)
+    if entitlements.get("com.apple.developer.game-center") is not True:
+        raise ValueError(f"{bundle} lacks the signed Game Center entitlement")
+    if entitlements.get("get-task-allow") is not False:
+        raise ValueError(f"{bundle} does not have a distribution signature")
+    print(bundle, "Game Center signed, debugging disabled")
+
+
 file=Path(sys.argv[1])
-expected_build = sys.argv[2] if len(sys.argv)>2 else "33"
+expected_build = sys.argv[2] if len(sys.argv)>2 else "34"
 with zipfile.ZipFile(file) as archive:
     assert archive.testzip() is None
     names=set(archive.namelist())
@@ -31,6 +51,8 @@ with zipfile.ZipFile(file) as archive:
         for lang,display in (("en","Santa’s Time Loop"),("ru","Петля Санты")):
             assert plistlib.loads(archive.read(base+lang+".lproj/InfoPlist.strings"))["CFBundleDisplayName"]==display
         binary=archive.read(base+info["CFBundleExecutable"])
+        if int(expected_build) >= 34:
+            check_distribution_entitlements(binary, bundle)
         for word in (b'GoogleMobileAds',b'UserMessagingPlatform',b'GADApplicationIdentifier',b'com.sergiiziborov.Echo.removeAds',b'monetization-policy.json',b'echo.rating.iphone',b'echo.rating.watch',b'-minuteIntro',b'-minuteBook',b'-minutePage',b'-citySheet',b'-beforeSheet',b'-watchPlates',b'-sampleAlbum',b'-pauseMenu',b'-flightTrace',b'-santa',b'-colliders',b'FlightDemo'):
             assert word not in binary,word
         assert not any(x in info for x in ('SKAdNetworkItems','NSUserTrackingUsageDescription','GADApplicationIdentifier'))

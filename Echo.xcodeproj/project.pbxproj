@@ -842,6 +842,7 @@
 		F0CD386766E11A150643E346 /* past.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = past.png; sourceTree = "<group>"; };
 		F1E629412D14789B950FF9CF /* ActorFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActorFactory.swift; sourceTree = "<group>"; };
 		F1F382707B17E73A4923C1E5 /* RemoteHUD.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteHUD.swift; sourceTree = "<group>"; };
+		F2661C784D226E1326CA7E24 /* EchoWatch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = EchoWatch.entitlements; sourceTree = "<group>"; };
 		F768272D77830DEA4DA75922 /* FlightHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightHistory.swift; sourceTree = "<group>"; };
 		F77FDFB6FA0A364BE0A349A3 /* AppModelCoverageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModelCoverageTests.swift; sourceTree = "<group>"; };
 		F85F62EF7C58D511077F5DE7 /* HomeDecor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeDecor.swift; sourceTree = "<group>"; };
@@ -910,6 +911,7 @@
 			isa = PBXGroup;
 			children = (
 				448E748591A86C32373B9AC7 /* Assets.xcassets */,
+				F2661C784D226E1326CA7E24 /* EchoWatch.entitlements */,
 				6575D44A19953377E6B616FB /* PrivacyInfo.xcprivacy */,
 				649C211D21651F5462C6427B /* TillyWrist.jpg */,
 				1FAFAB436D2D69028107B4D9 /* App */,
@@ -2661,6 +2663,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = EchoWatch/EchoWatch.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				INFOPLIST_FILE = EchoWatch/Info.plist;
 				PRODUCT_BUNDLE_IDENTIFIER = com.sergiiziborov.Echo.watchkitapp;
@@ -2773,7 +2776,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 33;
+				CURRENT_PROJECT_VERSION = 34;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = XMS5ZC28UJ;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -2812,6 +2815,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = EchoWatch/EchoWatch.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				INFOPLIST_FILE = EchoWatch/Info.plist;
 				PRODUCT_BUNDLE_IDENTIFIER = com.sergiiziborov.Echo.watchkitapp;
@@ -2894,7 +2898,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 33;
+				CURRENT_PROJECT_VERSION = 34;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = XMS5ZC28UJ;
 				ENABLE_NS_ASSERTIONS = NO;

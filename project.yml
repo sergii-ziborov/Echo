@@ -14,7 +14,7 @@ settings:
     # One version for the phone app and its embedded watch app: App Store
     # validation rejects an archive whose two bundles disagree.
     MARKETING_VERSION: 2.0.0
-    CURRENT_PROJECT_VERSION: 33
+    CURRENT_PROJECT_VERSION: 34
     DEVELOPMENT_TEAM: XMS5ZC28UJ
     IPHONEOS_DEPLOYMENT_TARGET: "18.0"
     TARGETED_DEVICE_FAMILY: "1,2"
@@ -104,6 +104,11 @@ targets:
       - path: Echo/Simulation/Core/Vec2.swift
       - path: Echo/Simulation/Core/PathRecorder.swift
       - path: Echo/Simulation/Catalog/Generated/SplitMix64.swift
+    # App Review checks Game Center in both signed bundles, including Watch.
+    entitlements:
+      path: EchoWatch/EchoWatch.entitlements
+      properties:
+        com.apple.developer.game-center: true
     info:
       path: EchoWatch/Info.plist
       properties:
