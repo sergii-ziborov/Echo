@@ -1,0 +1,9 @@
+Validated 6811673094 8f8a7070-7e12-46c4-945b-19c9bf58e7cf 38 VALID APP_STORE_ELIGIBLE
+Replacing 2.0.0 (37) only 077eed31-a6e5-406a-86e3-47c8c2adfa61
+Selected 2.0.0 (38) 8f8a7070-7e12-46c4-945b-19c9bf58e7cf
+Build 38 valid and assigned
+Listing EN + RU, review details and rating verified
+Submission result WAITING_FOR_REVIEW 2026-12-29T10:39:35.214Z
+Submission d62205e9-056a-4526-b78b-8654ac228e96 WAITING_FOR_REVIEW 2026-12-29T10:39:35.214Z
+979d06bd-48b6-4d3c-a440-9b9c586a6910 2.0.0 WAITING_FOR_REVIEW MANUAL 38
+Confirmed App Review 2.0.0 (38) d62205e9-056a-4526-b78b-8654ac228e96 WAITING_FOR_REVIEW
