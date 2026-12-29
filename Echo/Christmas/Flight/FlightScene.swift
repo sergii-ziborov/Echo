@@ -95,7 +95,7 @@ final class FlightScene: SKScene {
         addChild(sky)
         sky.addChild(map)
         map.position=CGPoint(x:-500,y:-750)
-        let ground=SKSpriteNode(texture:SKTexture(image:TownPainting.render(city)))
+        let ground=SKSpriteNode(texture:SKTexture(image:TownPainting.render(city, separateBridge: true)))
         ground.size=TownPainting.size
         ground.zPosition = -20
         ground.position=CGPoint(x:500,y:750)
@@ -111,6 +111,11 @@ final class FlightScene: SKScene {
             map.addChild(bank)
         }
         life = LivingTown.install(city: city, on: map, reduced: reduce)
+        // Keep the bridge in front of passing ferries, even when the player
+        // changes Reduce Motion and the town animations are reinstalled.
+        if let bridge = TownLayout.plan(city).bridge {
+            map.art("city11a", bridge.size, at: bridge.center, z: -9)
+        }
         for h in city.houses {
             let roof=ChristmasRoof(city,h)
             roofs.append(roof)

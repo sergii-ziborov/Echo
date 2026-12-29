@@ -45,8 +45,8 @@ enum CityFinale {
         }
         func move(_ kind: TownMiniature.Kind, _ origin: Vec2, _ delta: Vec2, _ width: Double,
                   _ color: Int, delay: Double = 0, bend: Double = 0) {
+            guard let track = TownTrack(from: origin, delta: delta, bend: bend) else { return }
             let carrier = SKNode()
-            carrier.position = origin.cg
             carrier.zPosition = 10
             carrier.alpha = 0
             root.addChild(carrier)
@@ -54,11 +54,7 @@ enum CityFinale {
             halo.alpha = 0.80
             let actor = TownMiniature.make(kind, width: width)
             carrier.addChild(actor)
-            let track = CGMutablePath()
-            track.move(to: origin.cg)
-            let sideways = Vec2(x: -delta.y, y: delta.x).normalized()
-            track.addQuadCurve(to: (origin + delta).cg, control: (origin + delta * 0.5 + sideways * bend).cg)
-            let path = SKAction.follow(track, asOffset: false, orientToPath: true, duration: 1.86)
+            let path = track.action(on: carrier, duration: 1.86)
             path.timingMode = .easeInEaseOut
             carrier.run(.sequence([.wait(forDuration: start + delay), .group([path, .fadeIn(withDuration: 0.15)])]))
             if kind == .walker || kind == .cat || kind == .skater {

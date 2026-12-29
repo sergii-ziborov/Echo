@@ -5,6 +5,16 @@ import SpriteKit
 /// positions are in the original world, independent of the camera and clock.
 @MainActor
 struct TownLayout {
+    /// The gameplay circle still surrounds the middle roof. The deck sits
+    /// lower in the orthographic projection, over two open spans.
+    struct CoveredBridge {
+        let roof: Vec2
+        let size = 236.0
+        var center: Vec2 { roof - Vec2(x: 0, y: size * 86 / 384) }
+        var waterline: Vec2 { center - Vec2(x: 0, y: size * 110 / 384) }
+        var archOffset: Double { size / (5.44 * 1.08) }
+    }
+
     struct Lane {
         var points: [Vec2]
         var width: Double
@@ -42,6 +52,7 @@ struct TownLayout {
     }
 
     let city: City
+    let bridge: CoveredBridge?
     let streets: [Lane]
     let waterways: [Lane]
     let water: CGPath
@@ -58,6 +69,8 @@ struct TownLayout {
         self.city = city
         let n = city.number
         let center = TownPainting.landmarkPosition(city)
+        let crossing = n == 11 ? CoveredBridge(roof: center) : nil
+        bridge = crossing
         var random = SplitMix64(seed: city.seed &+ 802)
         func rnd(_ low: Double, _ high: Double) -> Double { Double.random(in: low...high, using: &random) }
         let accent = [
@@ -108,12 +121,13 @@ struct TownLayout {
         streets = roads
 
         var rivers = [Lane]()
-        func river(_ width: Double, _ path: [(Double, Double)]) {
+        func river(_ width: Double, _ path: [(Double, Double)], samples: [Int]? = nil) {
             let knots = path.map { Vec2(x: $0.0, y: $0.1) }
             var points = [knots[0]]
             for i in stride(from: 0, to: knots.count - 1, by: 3) {
-                for j in 1...90 {
-                    let t = Double(j) / 90
+                let count = samples?[i / 3] ?? 90
+                for j in 1...count {
+                    let t = Double(j) / Double(count)
                     let a = knots[i].lerp(knots[i + 1], t)
                     let b = knots[i + 1].lerp(knots[i + 2], t)
                     let c = knots[i + 2].lerp(knots[i + 3], t)
@@ -140,7 +154,11 @@ struct TownLayout {
         case 10:
             river(150, [(-330,-80),(685,345),(298,930),(1400,1590)])
         case 11:
-            river(124, [(254,-515),(863,432),(10,1030),(800,2090)])
+            if let p = crossing?.waterline {
+                river(132, [(254,-515),(718,60),(397,360),(397,545),
+                            (397,685),(p.x,p.y-135),(p.x,p.y),
+                            (p.x,p.y+390),(124,1390),(800,2090)], samples: [41,16,50])
+            }
             river(78, [(485,-540),(451,430),(1205,810),(404,2060)])
         case 12:
             river(242, [(820,-540),(870,350),(177,940),(520,2110)])
@@ -182,10 +200,12 @@ struct TownLayout {
         default: extra = []
         }
         let landmarks = [center] + city.landmarks.dropFirst().map(\.position) + extra
-        func clear(_ p: Vec2, near r: Double) -> Bool {
+        func clear(_ p: Vec2, near r: Double, underBridge: Bool = false) -> Bool {
             if p.distance(to: city.arrival) < 76 + r { return false }
             if let star = city.starPosition, p.distance(to: star) < 59 + r { return false }
-            if landmarks.contains(where: { $0.distance(to: p) < 98 + r }) { return false }
+            if !underBridge && landmarks.contains(where: { $0.distance(to: p) < 98 + r }) { return false }
+            if !underBridge, let crossing, abs(p.x - crossing.center.x) < crossing.size * 0.47 + r,
+               abs(p.y - crossing.center.y) < crossing.size * 0.34 + r { return false }
             return city.houses.allSatisfy { $0.position.distance(to: p) >= 89 + r }
         }
         let visible = AABB(x: -40, y: -114, width: 1080, height: 1728)
@@ -196,14 +216,21 @@ struct TownLayout {
         var wires = [(Vec2, Vec2)]()
         var sparkles = [Vec2]()
         var buildings = [Lot]()
-        func collect(_ lane: Lane, water: Bool) {
+        func collect(_ lane: Lane, water: Bool, passage: CoveredBridge? = nil) {
             var segment = [Vec2]()
             func finish() {
                 guard segment.count > 5 else { return }
                 if water { canals.append(segment) } else { roadPaths.append(segment) }
             }
-            for p in lane.points {
-                if visible.contains(p), clear(p, near: 8), water || !wet.contains(p.cg) {
+            for point in lane.points {
+                var p = point
+                if let passage {
+                    // Ease out of the channel centre to pass the left arch,
+                    // then return to midstream beyond the bridge.
+                    let t = min(1.0, abs(point.y - passage.waterline.y) / 190)
+                    p.x -= passage.archOffset * (1 - t * t * (3 - 2 * t))
+                }
+                if visible.contains(p), clear(p, near: 8, underBridge: passage != nil), water || !wet.contains(p.cg) {
                     segment.append(p)
                 } else if !segment.isEmpty {
                     finish()
@@ -212,8 +239,8 @@ struct TownLayout {
             }
             finish()
         }
-        for channel in rivers {
-            collect(channel, water: true)
+        for (index, channel) in rivers.enumerated() {
+            collect(channel, water: true, passage: index == 0 ? crossing : nil)
             let points = channel.points
             for j in stride(from: 1, to: points.count, by: 2) {
                 let p = points[j]
@@ -410,6 +437,81 @@ enum TownMiniature {
     }
 }
 
+/// The miniature artwork points along local +X (headlights and bows on the
+/// right). Sample position and heading in the same Y-up space as the streets.
+struct TownTrack: Sendable {
+    private struct Knot: Sendable {
+        let point: Vec2
+        let distance: Double
+        var tangent: Vec2
+    }
+
+    private let knots: [Knot]
+    var length: Double { knots[knots.count - 1].distance }
+
+    init?(_ route: [Vec2]) {
+        guard let first = route.first else { return nil }
+        var points = [Knot(point: first, distance: 0, tangent: .zero)]
+        points.reserveCapacity(route.count)
+        for point in route.dropFirst() {
+            let i = points.count - 1
+            let step = point - points[i].point
+            let span = step.length
+            guard span > 0.0001 else { continue }
+            let direction = step / span
+            let joint = points[i].tangent + direction
+            points[i].tangent = joint.lengthSquared > 0.0001 ? joint.normalized() : direction
+            points.append(Knot(point: point, distance: points[i].distance + span, tangent: direction))
+        }
+        guard points.count > 1 else { return nil }
+        knots = points
+    }
+
+    /// A finale uses a single quadratic Bézier. Its end derivatives reproduce
+    /// the exact curve with the same Hermite sampler used for multi-stop lanes.
+    init?(from origin: Vec2, delta: Vec2, bend: Double) {
+        let span = delta.length
+        guard span > 0.0001 else { return nil }
+        let axis = delta / span
+        let turn = Vec2(x: -axis.y, y: axis.x) * (2 * bend / span)
+        knots = [Knot(point: origin, distance: 0, tangent: axis + turn),
+                 Knot(point: origin + delta, distance: span, tangent: axis - turn)]
+    }
+
+    func pose(at progress: Double) -> (point: Vec2, heading: Double) {
+        let distance = min(1, max(0, progress)) * length
+        var low = 0, high = knots.count - 1
+        while high - low > 1 {
+            let mid = (low + high) / 2
+            if knots[mid].distance <= distance { low = mid } else { high = mid }
+        }
+        let a = knots[low], b = knots[high]
+        let span = b.distance - a.distance
+        let t = (distance - a.distance) / span
+        // Shared tangents keep the bow turning smoothly through every sample
+        // of a canal. Evaluating the derivative also works at rest and on loop.
+        let chord = b.point - a.point
+        let entry = a.tangent * span, exit = b.tangent * span
+        let quadratic = chord * 3 - entry * 2 - exit
+        let cubic = entry + exit - chord * 2
+        let point = a.point + ((cubic * t + quadratic) * t + entry) * t
+        let velocity = (cubic * (3 * t) + quadratic * 2) * t + entry
+        return (point, atan2(velocity.y, velocity.x))
+    }
+
+    @MainActor
+    func action(on node: SKNode, duration: TimeInterval) -> SKAction {
+        let start = pose(at: 0)
+        node.position = start.point.cg
+        node.zRotation = start.heading
+        return .customAction(withDuration: duration) { target, elapsed in
+            let sample = pose(at: Double(elapsed) / duration)
+            target.position = sample.point.cg
+            target.zRotation = sample.heading
+        }
+    }
+}
+
 @MainActor
 enum LivingTown {
     @discardableResult
@@ -473,23 +575,13 @@ enum LivingTown {
         }
 
         func travel(_ kind: TownMiniature.Kind, width: Double, along route: [Vec2], speed: Double, alpha: Double) {
-            guard route.count > 1, let first = route.first else { return }
+            guard let track = TownTrack(route) else { return }
             let actor = TownMiniature.make(kind, width: width)
-            actor.position = first.cg
             actor.alpha = 0
             actor.zPosition = 5
             root.addChild(actor)
-            let path = CGMutablePath()
-            path.move(to: first.cg)
-            var length = 0.0
-            var previous = first
-            for next in route.dropFirst() {
-                path.addLine(to: next.cg)
-                length += previous.distance(to: next)
-                previous = next
-            }
-            let duration = max(2.1, length / speed)
-            let trip = SKAction.follow(path, asOffset: false, orientToPath: true, duration: duration)
+            let duration = max(2.1, track.length / speed)
+            let trip = track.action(on: actor, duration: duration)
             let fade = SKAction.sequence([.fadeAlpha(to: alpha, duration: 0.52),
                                          .wait(forDuration: duration - 1.04), .fadeOut(withDuration: 0.52)])
             actor.run(.sequence([.wait(forDuration: rnd(0, 1.3)),

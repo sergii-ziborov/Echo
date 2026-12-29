@@ -38,7 +38,7 @@ enum TownPainting {
         (0xd2a585,0x684553),(0xd6ad87,0x576281),(0xbb9a88,0x4c546a),(0xd4b18c,0x65515d),(0xa6acb1,0x57455b),
         (0x9099ba,0x4a4268),(0x80afa9,0x235270),(0xb9aecb,0x50467c),(0x8eabc1,0x293d62),(0xc78967,0x643849)
     ]
-    static func render(_ city: City, lit: Bool = false, postcard: Bool = false) -> UIImage {
+    static func render(_ city: City, lit: Bool = false, postcard: Bool = false, separateBridge: Bool = false) -> UIImage {
         let format = UIGraphicsImageRendererFormat()
         format.opaque = true
         format.scale = postcard ? 0.48 : 1
@@ -47,7 +47,7 @@ enum TownPainting {
             let c = canvas.cgContext
             c.translateBy(x: 280, y: 1980)
             c.scaleBy(x: 1, y: -1)
-            TownPainter(layout, context: c).draw(lit: lit)
+            TownPainter(layout, context: c).draw(lit: lit, separateBridge: separateBridge)
         }
     }
 
@@ -113,7 +113,7 @@ private final class TownPainter {
         random = SplitMix64(seed: plan.city.seed &+ 492)
     }
 
-    func draw(lit: Bool) {
+    func draw(lit: Bool, separateBridge: Bool) {
         c.setLineCap(.round)
         c.setLineJoin(.round)
         landscape()
@@ -125,7 +125,7 @@ private final class TownPainter {
         c.fill(bounds)
         for light in layout.lamps { lantern(light) }
         for (a, b) in layout.garlands { garland(a, b) }
-        landmarks()
+        landmarks(separateBridge: separateBridge)
         for house in city.houses {
             let p = house.position
             glow(p + Vec2(x: 10, y: -48), 93, ink, 0.87, aspect: 0.56)
@@ -434,8 +434,27 @@ private final class TownPainter {
         }
     }
 
-    private func landmarks() {
+    private func landmarks(separateBridge: Bool) {
         let center = TownPainting.landmarkPosition(city)
+        if let bridge = layout.bridge {
+            let foot = bridge.waterline
+            glow(foot, 142, ink, 0.84, aspect: 0.37)
+            for i in -1...1 {
+                let p = foot + Vec2(x: Double(i) * 2 * bridge.archOffset, y: -7)
+                glow(p, 54, ink, 0.93, aspect: 0.47)
+                glow(p + Vec2(x: 0, y: 55), 53, 0xffb758, 0.52)
+            }
+            for side in [-1.0, 1.0] {
+                let p = foot + Vec2(x: side * bridge.archOffset, y: -15)
+                glow(p, 35, 0xffb457, 0.52, aspect: 1.7)
+                for row in 0..<8 {
+                    let j = Double(row)
+                    oval(p + Vec2(x: 4 * sin(j * 2), y: -j * 5), 18 - j, 2, 0xffdc89, 0.66 - j * 0.07)
+                }
+            }
+            if !separateBridge { paint("city11a", bridge.center, bridge.size) }
+            return
+        }
         if n == 1 {
             paint("city01b", Vec2(x: 419, y: 1095), 204)
             paint("city01c", Vec2(x: 732, y: 212), 169)

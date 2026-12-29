@@ -22,7 +22,7 @@ def check_distribution_entitlements(binary, bundle):
 
 
 file=Path(sys.argv[1])
-expected_build = sys.argv[2] if len(sys.argv)>2 else "34"
+expected_build = sys.argv[2] if len(sys.argv)>2 else "35"
 with zipfile.ZipFile(file) as archive:
     assert archive.testzip() is None
     names=set(archive.namelist())

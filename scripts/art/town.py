@@ -67,7 +67,8 @@ def ny(n):
 if mode in ('sites','slice'):
  for num,fn,where in [(1,rova,'Rovaniemi'),(29,ny,'NewYork')]:
   for i,c in enumerate('abc' if num==1 else 'abcd'):
-   fn(i);group(0,(0,0,0),pitch=rad(-38 if i!=3 else 0));render(f'{where}/city{num:02d}{c}',288,19,[-12,23,-19,11][i])
+   fn(i)
+   render(f'{where}/city{num:02d}{c}',288,19 if i==3 else 57,[-9,14,-14,11][i])
 if mode=='icon':
  santa()
  for side in [-1,1]:

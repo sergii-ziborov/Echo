@@ -12,13 +12,90 @@ def turret(x,y,h,w,c,cap,capH,round=False):
   cyl(x,y,h,w*1.14,.24,cream,n=12)
  else:arcade(x,y,w,h,c,c,3)
  if capH:
-  cyl(x,y,h+capH*.5,w*1.41,capH,cap,.02,10 if round else 4)
+  if round:
+   cyl(x,y,h+capH*.5,w*1.41,capH,cap,.02,10)
+  else:
+   # The square cap must cover all four corners of the rectangular cornice.
+   roof=cyl(x,y,h+capH*.5,(w+.22)*2**.5,capH,cap,.02,4)
+   roof.rotation_euler.z=pi/4
+   roof.scale.y=1.22/(w+.22)
   ball(x,y,h+capH,.12,.12,.17,brass)
  else:
   for j in range(3):box((x+(j-1)*w*.37,y-.4,h+.15),(w*.22,.25,.36),c)
  if round:
   for j in [-1,0,1]:
    box((x+j*w*.29,y-w*(.49-abs(j)*.09),h*.79),(.105,.07,.37),amber)
+
+def ponts_couverts():
+ # Two open waterways, with the centre guard tower directly over the map pin.
+ sandstone,quoin,brick,slate='C48162','F0B87F','9F4532','343247'
+ def arch_block(section,front,back,colour):
+  # Extruded stone segments leave the canal and passing boats visible below.
+  mesh=b.data.meshes.new('Ponts Couverts')
+  vertices=[(x,y,z) for y in (front,back) for x,z in section]
+  faces=[(0,1,2,3),(7,6,5,4)]+[(i,i+4,(i+1)%4+4,(i+1)%4) for i in range(4)]
+  mesh.from_pydata(vertices,[],faces)
+  mesh.materials.append(paint(colour))
+  parts.append(obj(mesh,(0,0,0)))
+ for x in (-1,1):
+  for j in range(9):
+   a,beta=pi*(1-j/9),pi*(1-(j+1)/9)
+   def arc(t,r):return x+r*cos(t),.07+r*.92*sin(t)
+   arch_block([arc(a,.52),arc(beta,.52),(x+.52*cos(beta),.75),(x+.52*cos(a),.75)],-.32,.32,sandstone)
+   arch_block([arc(a,.52),arc(beta,.52),arc(beta,.68),arc(a,.68)],-.36,-.31,cream if j==4 else (quoin if j%2 else 'DB9466'))
+ box((0,0,.76),(5.44,.69,.16),brick)
+ box((0,0,.86),(5.44,.72,.09),snow)
+ for y in (-.32,.32):
+  box((0,y,.95),(5.44,.09,.16),cocoa)
+  box((0,y,1.035),(5.44,.12,.06),snow)
+  for x in (-1,1):
+   for j in (-1,0,1):
+    dx=x+j*.31
+    box((dx,y,1.04),(.075,.075,.34),slate)
+    box((dx,y,1.22),(.102,.102,.14),glow)
+    box((dx,y,1.31),(.15,.15,.055),slate)
+ for x in (-2,0,2):
+  middle=x==0
+  w=.94 if middle else .78
+  h=3.21 if middle else 2.53
+  # Broad waterline, stepped plinth and a snow-capped triangular cutwater.
+  box((x,0,.14),(w+.15,1.06,.28),slate)
+  box((x,0,.4),(w+.09,.96,.38),sandstone)
+  box((x,0,.59),(w+.14,1,.12),quoin)
+  for z,d,m in [(.30,.57,brick),(.58,.60,snow)]:
+   cyl(x,-.35,z,d,.56 if z<.5 else .08,m,n=4)
+  box((x,0,(h+.61)/2),(w,.81,h-.61),sandstone,r=.038)
+  for side in (-1,1):
+   box((x+side*(w/2-.042),-.4,(h+.66)/2),(.085,.072,h-.66),quoin)
+   for j in range(4):
+    box((x+side*(w/2-.082),-.43,.84+j*.48),(.15,.048,.10),'DE966A')
+  # Recessed portal and paired warm lancets below the eaves.
+  for y,d,m in [(-.427,.34,quoin),(-.464,.25,slate),(-.493,.17,cocoa)]:
+   box((x,y,.91),(d,.06,.52),m)
+   ball(x,y,1.15,d,.06,d,m)
+  for row in range(2 if middle else 1):
+   z=h-.43-row*.76
+   for side in (-1,1):
+    dx=x+side*w*.19
+    box((dx,-.427,z),(.208,.08,.406),slate)
+    box((dx,-.476,z),(.115,.04,.31),amber if row or side*x<=0 else glow)
+    box((dx,-.49,z+.033),(.142,.026,.029),cocoa)
+    box((dx,-.463,z-.213),(.236,.145,.062),snow)
+  box((x,0,h-.083),(w+.096,.93,.117),brick)
+  box((x,0,h+.008),(w+.203,1.02,.105),slate)
+  # A true square hip roof. The upper layer of snow follows the same slope.
+  height=1.22 if middle else .97
+  for t,colour in [(0,'9B2429'),(.14,'C93731'),(.63,snow)]:
+   radius=(w+.2)*(1-t)+(.14*t)
+   roof=cyl(x,0,h+.052+height*(1+t)*.5+.05*t,radius*2**.5,height*(1-t),colour,.052/radius,4)
+   roof.rotation_euler.z=pi/4
+  for side in [-1,1]:
+   eave=(w+.2)*.50
+   line((x+side*eave,-eave,h+.052),(x,0,h+height+.06),.033,'E59154')
+  tip=h+.052+height
+  cyl(x,0,tip,.055,.24,brass)
+  ball(x,0,tip+.068,.144,.144,.18,brass)
+
 def city(n):
  stone=['C39077','D9BD99','B5866E','AE9E92','E1B481'][n%5]
  if n in (3,4,5,17):
@@ -31,7 +108,9 @@ def city(n):
    for x in [-1.18,.8]:
     ball(x,-1.43,.15,1.7,.7,.46,cocoa);line((x,-1.4,.3),(x,-1.4,2),.055,cream)
     box((x+.24,-1.4,1.15),(.43,.08,1.19),snow,rot=(0,-.2,0))
- elif n in (7,8,11,14,18,19):
+ elif n==11:
+  ponts_couverts()
+ elif n in (7,8,14,18,19):
   box((0,0,.41),(5,.86,.33),stone)
   if n==8:
    for side in [-1,1]:
@@ -46,7 +125,7 @@ def city(n):
    ball(0,-.54,.05,2.34,.12,1.08,'376A88')
    turret(1.56,.3,3.6,.65,'AE5440',spruce,1.11)
   else:
-   for x in ([-1.53,0,1.53] if n==11 else [-1.38,1.38] if n==7 else [.56]):
+   for x in ([-1.38,1.38] if n==7 else [.56]):
     turret(x,0,2.54,.87,stone,teal if n==7 else wine,1.05,n==18)
    if n==7:
     box((0,0,2.26),(2.48,.52,.35),cream)
@@ -54,13 +133,28 @@ def city(n):
    if n==18:box((0,0,1),(5.12,1,.19),wine)
  elif n in (10,26):
   c='CB8145' if n==10 else 'E64532'
+  tiers=[(1.25,0),(.57,1.73),(.27,3.3),(.05,5.8)]
   for k in range(4):
    x=1 if k%2 else -1;y=1 if k<2 else -1
    a=(1.25*x,1.25*y,0)
-   for j,(d,h) in enumerate([(.57,1.73),(.27,3.3),(.05,5.8)]):
+   for j,(d,h) in enumerate(tiers[1:]):
     pt=(d*x,d*y,h);line(a,pt,.22 if j==0 else .14,c if n==10 or j!=1 else cream);a=pt
-    box((0,0,h),(d*2+.32,d*2+.32,.17),c if j!=1 else glow)
-   line((1.25*x,1.25*y,0),(-.57*x,.57*y,1.73),.08,c)
+  for j,(d,h) in enumerate(tiers[1:]):
+   box((0,0,h),(d*2+.32,d*2+.32,.17),c if j!=1 else glow)
+   base,z=tiers[j]
+   for side in [-1,1]:
+    for axis in [0,1]:
+     def face(u,t):
+      r=base+(d-base)*t
+      x,y=u*r,side*r
+      return (x,y,z+(h-z)*t) if axis==0 else (y,x,z+(h-z)*t)
+     if j==0:
+      for i in range(10):
+       u=i*.2-1
+       line(face(u,.68*(1-u*u)),face(u+.2,.68*(1-(u+.2)**2)),.10,c)
+     else:
+      for i in range(3):
+       for sign in [-1,1]:line(face(sign,i/3),face(-sign,(i+1)/3),.055,brass if n==10 else cream)
   cyl(0,0,6.14,.094,.78,cream)
  elif n==20:
   for j in range(26):
@@ -94,7 +188,8 @@ def city(n):
   arcade(0,0,2.6,1.95,stone,teal)
   for j in range(4 if n==21 else 2):
    x= (j-1.5)*.75 if n==21 else 1.02*(j*2-1)
-   turret(x,0,3.08+sin(j+.5)*.52,.64 if n==21 else .97,stone,stone if n==21 else fir,2.4 if n!=15 else 1.48,n==21)
+   # Offset the towers from the nave so the windows do not share a facade.
+   turret(x,0 if n==21 else -.33,3.08+sin(j+.5)*.52,.64 if n==21 else .97,stone,stone if n==21 else fir,2.4 if n!=15 else 1.48,n==21)
   if n==15:
    for k in range(10):box((k*.23-1.04,-.25,2.35),(.23,1,.15),brass if k%2 else spruce,rot=(.75,0,0))
  elif n==23:
@@ -111,5 +206,9 @@ def city(n):
    for j in [-1,1]:turret(j*1.51,-.58,2.24,.52,cream,stone,.48,True)
 for number in range(2,31):
  if number==29:continue
- city(number); group(0,(0,0,0),pitch=rad(-34))
- render(f'Towns/city{number:02d}a',320,21,(-16 if number%2 else 17),1.08,5)
+ if os.getenv('SANTA_CITY') and number!=int(os.environ['SANTA_CITY']):continue
+ city(number)
+ # Keep towers on world Z. Orbit the camera around them, never a tilted
+ # building around the camera: screen-space vertical must remain vertical.
+ yaw={7:5,10:23,11:0,14:6,18:6,19:-7,26:23}.get(number, -14 if number%2 else 14)
+ render(f'Towns/city{number:02d}a',384 if number==11 else 320,55,yaw,1.08,12 if number==11 else 7)

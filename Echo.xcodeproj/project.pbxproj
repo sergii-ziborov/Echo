@@ -173,6 +173,7 @@
 		67633B92EDB58FF34C75268A /* GameViewCoverageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FB701352DB455C9CAE8E58A /* GameViewCoverageTests.swift */; };
 		67D06A64E050124D0841CD1B /* city29c.png in Resources */ = {isa = PBXBuildFile; fileRef = FAA929EC9441AFFDED5686D1 /* city29c.png */; };
 		6935D363F4777B82A44B9806 /* city03a.png in Resources */ = {isa = PBXBuildFile; fileRef = 42AFA9C3BC0B7541AC7D888E /* city03a.png */; };
+		69545DA33CE93EA660FBF0D8 /* SantaTownMotionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E34C32B38006FD2A9313874 /* SantaTownMotionTests.swift */; };
 		698DE914F0F041D24AAD0603 /* Achievements.swift in Sources */ = {isa = PBXBuildFile; fileRef = D78D7C1D4B159A2131840EB0 /* Achievements.swift */; };
 		6A2E7CFCF8BA528689779CA3 /* RemoteHUD.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1F382707B17E73A4923C1E5 /* RemoteHUD.swift */; };
 		6A790AC5F1317315C40E9C54 /* city10a.png in Resources */ = {isa = PBXBuildFile; fileRef = 0C9B2CE35BBFF9EF2EA10579 /* city10a.png */; };
@@ -697,6 +698,7 @@
 		8CD20124E71A50A6B500ABB1 /* town-tll.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "town-tll.jpg"; sourceTree = "<group>"; };
 		8CFF98DC5F7F30DEC21B48FF /* WikiCoverageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WikiCoverageTests.swift; sourceTree = "<group>"; };
 		8D4DC9A94DCA28AC82DAED26 /* ArenaPickupBuild.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArenaPickupBuild.swift; sourceTree = "<group>"; };
+		8E34C32B38006FD2A9313874 /* SantaTownMotionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SantaTownMotionTests.swift; sourceTree = "<group>"; };
 		8E5A69E592273DD6E2E9B03D /* AtlasRouteArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AtlasRouteArt.swift; sourceTree = "<group>"; };
 		8E99D7D804B1F8DDF58061AB /* RemoteWire.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteWire.swift; sourceTree = "<group>"; };
 		8F68D226C93ABFE003F54C97 /* city29a.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = city29a.png; sourceTree = "<group>"; };
@@ -1367,6 +1369,7 @@
 				37D0BF88A722C242652CA88A /* SantaBookTests.swift */,
 				230F8D55D106534CD624DFBA /* SantaMinuteTests.swift */,
 				BC52B5802223E73F1BABBE4C /* SantaProjectionTests.swift */,
+				8E34C32B38006FD2A9313874 /* SantaTownMotionTests.swift */,
 				0047FF8CBDF7FCEAF194BE34 /* SantaWatchTests.swift */,
 				5A879F34267EFE8B1B3588B0 /* App */,
 				5ABB291EAEDF23ED6EDB08E6 /* Arena */,
@@ -2620,6 +2623,7 @@
 				57A7134D62458B784BBA72C6 /* SantaBookTests.swift in Sources */,
 				75ED467DBA94E1CA574A3AAB /* SantaMinuteTests.swift in Sources */,
 				EAB2BB7A5DCCB3273E7C925D /* SantaProjectionTests.swift in Sources */,
+				69545DA33CE93EA660FBF0D8 /* SantaTownMotionTests.swift in Sources */,
 				88CEA33B17A48CEA9D0E89BA /* SantaWatchTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -2776,7 +2780,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 34;
+				CURRENT_PROJECT_VERSION = 35;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = XMS5ZC28UJ;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -2898,7 +2902,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 34;
+				CURRENT_PROJECT_VERSION = 35;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = XMS5ZC28UJ;
 				ENABLE_NS_ASSERTIONS = NO;
