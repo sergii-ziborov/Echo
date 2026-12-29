@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum WristRoute: Hashable {
-    case maps, map(Int), remote, settings
+    case maps, map(Int), remote, settings, story
 }
 
 struct WatchRootView: View {
@@ -23,6 +23,7 @@ struct WatchRootView: View {
             .navigationDestination(for: WristRoute.self) { route in
                 switch route {
                 case .maps: WatchMapsView()
+                case .story: WristStory()
                 case .map(let number):
                     WatchRunView(city: City.all[number - 1]) { path = [.maps] }
                 case .remote: WatchRemoteView()
@@ -145,6 +146,8 @@ struct WatchRootView: View {
             path = [.remote]
         } else if args.contains("-wrist-settings") {
             path = [.settings]
+        } else if args.contains("-wrist-story") {
+            path = [.maps, .story]
         } else if args.contains("-wrist-maps") {
             path = [.maps]
         } else {

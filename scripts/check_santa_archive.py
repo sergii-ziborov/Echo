@@ -2,7 +2,7 @@
 import plistlib, sys, zipfile, hashlib
 from pathlib import Path
 file=Path(sys.argv[1])
-expected_build = sys.argv[2] if len(sys.argv)>2 else "32"
+expected_build = sys.argv[2] if len(sys.argv)>2 else "33"
 with zipfile.ZipFile(file) as archive:
     assert archive.testzip() is None
     names=set(archive.namelist())
@@ -22,10 +22,16 @@ with zipfile.ZipFile(file) as archive:
                 assert len([n for n in names if n.startswith(watch+"town-") and n.endswith(".jpg")])==30
             else:
                 assert all(base+f in names for f in ("timeLid.png", "mitten.png"))
+        if int(expected_build) >= 33:
+            if base == watch:
+                assert watch+"TillyWrist.jpg" in names and watch+"Minute.mp4" not in names
+            else:
+                for f in ["Minute.mp4","minute-music.m4a","minute-effects.m4a","MinuteDial.png","TillyPortrait.png","EchoSleigh.png"]:
+                    assert archive.getinfo(ios+f).file_size > 20000, f
         for lang,display in (("en","Santa’s Time Loop"),("ru","Петля Санты")):
             assert plistlib.loads(archive.read(base+lang+".lproj/InfoPlist.strings"))["CFBundleDisplayName"]==display
         binary=archive.read(base+info["CFBundleExecutable"])
-        for word in (b'GoogleMobileAds',b'UserMessagingPlatform',b'GADApplicationIdentifier',b'com.sergiiziborov.Echo.removeAds',b'monetization-policy.json',b'echo.rating.iphone',b'echo.rating.watch',b'-citySheet',b'-beforeSheet',b'-watchPlates',b'-sampleAlbum',b'-pauseMenu',b'-flightTrace',b'-santa',b'-colliders',b'FlightDemo'):
+        for word in (b'GoogleMobileAds',b'UserMessagingPlatform',b'GADApplicationIdentifier',b'com.sergiiziborov.Echo.removeAds',b'monetization-policy.json',b'echo.rating.iphone',b'echo.rating.watch',b'-minuteIntro',b'-minuteBook',b'-minutePage',b'-citySheet',b'-beforeSheet',b'-watchPlates',b'-sampleAlbum',b'-pauseMenu',b'-flightTrace',b'-santa',b'-colliders',b'FlightDemo'):
             assert word not in binary,word
         assert not any(x in info for x in ('SKAdNetworkItems','NSUserTrackingUsageDescription','GADApplicationIdentifier'))
         print(bundle,info['CFBundleShortVersionString'],info['CFBundleVersion'],info['DTSDKName'],info['MinimumOSVersion'],"EN + RU, 30 city miniatures, release binary checked")

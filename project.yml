@@ -14,7 +14,7 @@ settings:
     # One version for the phone app and its embedded watch app: App Store
     # validation rejects an archive whose two bundles disagree.
     MARKETING_VERSION: 2.0.0
-    CURRENT_PROJECT_VERSION: 32
+    CURRENT_PROJECT_VERSION: 33
     DEVELOPMENT_TEAM: XMS5ZC28UJ
     IPHONEOS_DEPLOYMENT_TARGET: "18.0"
     TARGETED_DEVICE_FAMILY: "1,2"
@@ -143,6 +143,18 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_STRICT_CONCURRENCY: complete
 
+  EchoStoryUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [EchoStoryUITests]
+    dependencies:
+      - target: Echo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sergiiziborov.EchoStoryUITests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Echo
+
   EchoLegacy:
     type: application
     platform: iOS
@@ -181,6 +193,14 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
 
 schemes:
+  EchoPrologue:
+    build:
+      targets:
+        Echo: all
+        EchoStoryUITests: [test]
+    test:
+      config: Debug
+      targets: [EchoStoryUITests]
   EchoLegacy:
     build:
       targets:

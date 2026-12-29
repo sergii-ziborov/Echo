@@ -216,6 +216,7 @@ struct StoryHeader: View {
     var trailingIcon: String?
     var trailingLabel = ""
     var trailingAction: (() -> Void)?
+    var singleLine = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -226,7 +227,7 @@ struct StoryHeader: View {
                 .font(.system(.largeTitle, design: .serif, weight: .heavy))
                 .foregroundStyle(LinearGradient(colors: [Color.white, Color.winterCream, Color.winterGold],
                                                 startPoint: .top, endPoint: .bottom))
-                .lineLimit(typeSize.isAccessibilitySize ? 3 : 2).minimumScaleFactor(0.56)
+                .lineLimit(singleLine ? 1 : (typeSize.isAccessibilitySize ? 3 : 2)).minimumScaleFactor(0.53)
                 .multilineTextAlignment(.center).frame(maxWidth: .infinity)
                 .shadow(color: .black.opacity(0.55), radius: 2, y: 3)
                 .accessibilityAddTraits(.isHeader)

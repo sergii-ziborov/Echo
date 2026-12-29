@@ -1,0 +1,54 @@
+Test Case '-[EchoTests.FlightCatalogTests testAllThirtyNormalRelaxedWristAndTwentyStarRoutes]' passed (0.560 seconds).
+Test Case '-[EchoTests.FlightCatalogTests testCanonicalCityData]' passed (0.001 seconds).
+Test Case '-[EchoTests.FlightCatalogTests testEndlessOrderAndRotatingLastTen]' passed (0.000 seconds).
+Test Suite 'FlightCatalogTests' passed at 2026-12-29 02:36:31.986.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.561 (0.566) seconds
+Test Case '-[EchoTests.FlightWorldTests testAirTrafficIsOneWayWithAWarningAndRelaxedOmitsJet]' passed (0.001 seconds).
+Test Case '-[EchoTests.FlightWorldTests testASecondPassAndTheDelayedCopyDoNotRingAgain]' passed (0.002 seconds).
+Test Case '-[EchoTests.FlightWorldTests testBoostRampsAndRewindStraddlesPickup]' passed (0.002 seconds).
+Test Case '-[EchoTests.FlightWorldTests testContactTimeWinsBeforeHazardAndOnTiesButNotAfter]' passed (0.002 seconds).
+Test Case '-[EchoTests.FlightWorldTests testEaveRequiresASufficientlyFastTangentPass]' passed (0.000 seconds).
+Test Case '-[EchoTests.FlightWorldTests testFrameCadenceAndReplayAreIndependentOfDisplayClock]' passed (0.008 seconds).
+Test Case '-[EchoTests.FlightWorldTests testOverlappingCopyNeedsSeparationAndNeverRearmsAtSeam]' passed (0.001 seconds).
+Test Case '-[EchoTests.FlightWorldTests testReadyPauseLiftAndRelaxedFreeze]' passed (0.004 seconds).
+Test Case '-[EchoTests.FlightWorldTests testRealCrashRewindCorrectedRouteAndSingleCompletion]' passed (0.006 seconds).
+Test Case '-[EchoTests.FlightWorldTests testRelaxedAllowsSeveralRewindsAndEndlessNeverDoes]' passed (0.002 seconds).
+Test Case '-[EchoTests.FlightWorldTests testRewindRemovesFutureSnowAndRestoresTheFirstEchoPhase]' passed (0.001 seconds).
+Test Case '-[EchoTests.FlightWorldTests testStarExpiresWhileFingerIsUpInStandardFlight]' passed (0.001 seconds).
+Test Case '-[EchoTests.FlightWorldTests testTowerStopsThenSlidesAndAllowsDeparture]' passed (0.001 seconds).
+Test Suite 'FlightWorldTests' passed at 2026-12-29 02:36:32.022.
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.031 (0.035) seconds
+Test Case '-[EchoTests.SantaBookTests testAll30WithMixedDifficultiesAndLastCityReplay]' passed (0.522 seconds).
+Test Case '-[EchoTests.SantaBookTests testCountdownBoundariesTimeZoneAndDST]' passed (0.008 seconds).
+Test Case '-[EchoTests.SantaBookTests testEndlessCheckpointIsConsumedOnlyOnce]' passed (0.016 seconds).
+Test Case '-[EchoTests.SantaBookTests testMigrationPreservesEchoWithoutUnlockingOrReadingSalesState]' passed (0.012 seconds).
+Test Case '-[EchoTests.SantaBookTests testOlderPaidFreePurchaseAndGrandfatheredInstalls]' passed (0.012 seconds).
+Test Case '-[EchoTests.SantaBookTests testRecoveryFromCorruptSaveAndIdempotentChime]' passed (0.009 seconds).
+Test Case '-[EchoTests.SantaBookTests testScoreRoundingAndAccountIsolatedOfflineOutbox]' passed (0.003 seconds).
+Test Case '-[EchoTests.SantaBookTests testUncommittedVictoryCanBeRetriedAndPendingArrivalSurvivesRestart]' passed (0.012 seconds).
+Test Suite 'SantaBookTests' passed at 2026-12-29 02:36:32.618.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.593 (0.595) seconds
+Test Case '-[EchoTests.SantaMinuteTests testAutoplayIsReservedForAnExplicitFirstJourney]' passed (0.001 seconds).
+Test Case '-[EchoTests.SantaMinuteTests testBothCaptionsFollowTheSameClock]' passed (0.000 seconds).
+Test Case '-[EchoTests.SantaMinuteTests testFilmCanPlayOfflineWithEveryAudioPreference]' passed (0.133 seconds).
+Test Suite 'SantaMinuteTests' passed at 2026-12-29 02:36:32.752.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.134 (0.135) seconds
+Test Case '-[EchoTests.SantaProjectionTests testInverseAndInsetsAcrossDeviceClasses]' passed (0.004 seconds).
+Test Case '-[EchoTests.SantaProjectionTests testRequiredSpritesAndNoOldAssets]' passed (0.058 seconds).
+Test Case '-[EchoTests.SantaProjectionTests testWakeAgesInSimulationTimeAndDropsTheFutureOnRewind]' passed (0.017 seconds).
+Test Suite 'SantaProjectionTests' passed at 2026-12-29 02:36:32.833.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.079 (0.081) seconds
+Test Case '-[EchoTests.SantaWatchTests testAlbumRestoresLastGoodFileAndMergesBestRecords]' passed (0.005 seconds).
+Test Case '-[EchoTests.SantaWatchTests testBoundedRepliesProtectReleaseAndExpireByIdentity]' passed (0.000 seconds).
+Test Case '-[EchoTests.SantaWatchTests testCompactFramesAcrossEveryCity]' passed (0.173 seconds).
+Test Case '-[EchoTests.SantaWatchTests testProtocolRejectsOldPeersAndMalformedCommands]' passed (0.001 seconds).
+Test Case '-[EchoTests.SantaWatchTests testReceiverAllowsRewindButRejectsStaleFramesAndAttempts]' passed (0.000 seconds).
+Test Case '-[EchoTests.SantaWatchTests testRejectsOldWatchContextAndArbitraryIDs]' passed (0.001 seconds).
+Test Case '-[EchoTests.SantaWatchTests testRemoteHandshakeTimeoutReleaseAndCityChange]' passed (0.003 seconds).
+Test Suite 'SantaWatchTests' passed at 2026-12-29 02:36:33.018.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.183 (0.185) seconds
+Test Suite 'EchoTests.xctest' passed at 2026-12-29 02:36:33.018.
+	 Executed 37 tests, with 0 failures (0 unexpected) in 1.582 (1.598) seconds
+Test Suite 'All tests' passed at 2026-12-29 02:36:33.019.
+	 Executed 37 tests, with 0 failures (0 unexpected) in 1.582 (1.601) seconds
+** TEST SUCCEEDED **

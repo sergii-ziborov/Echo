@@ -5,6 +5,7 @@ struct WinterAtlas: View {
     let book: FlightBook
     let back: () -> Void
     let play: (City) -> Void
+    let story: () -> Void
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.dynamicTypeSize) private var dynamicType
     @State private var page: Int
@@ -13,10 +14,11 @@ struct WinterAtlas: View {
     @State private var showRewards = false
     @State private var previewed = false
 
-    init(book: FlightBook, start: Int, back: @escaping () -> Void, play: @escaping (City) -> Void) {
+    init(book: FlightBook, start: Int, back: @escaping () -> Void, play: @escaping (City) -> Void, story: @escaping () -> Void) {
         self.book = book
         self.back = back
         self.play = play
+        self.story = story
         _page = State(initialValue: (start - 1) / 5)
         _selection = State(initialValue: start - 1)
     }
@@ -30,6 +32,19 @@ struct WinterAtlas: View {
                 StoryHeader(title: book.text("Travel album", "Альбом"), backLabel: book.text("Home", "Главная"),
                             back: back, trailingIcon: "gift.fill", trailingLabel: book.text("Keepsakes", "Сувениры"),
                             trailingAction: { showRewards = true })
+                Button(action: story) {
+                    HStack(spacing: 10) {
+                        Image(systemName: "book.fill")
+                        Text(book.text("One More Minute", "Ещё одна минута"))
+                            .font(.system(.headline, design: .serif, weight: .bold)).lineLimit(1).minimumScaleFactor(0.64)
+                        Image(systemName: "play.circle.fill")
+                    }
+                    .foregroundStyle(Color.winterCream).padding(.horizontal, 21)
+                    .frame(minHeight: 44).background(LinearGradient.velvet, in: Capsule())
+                    .overlay(Capsule().strokeBorder(LinearGradient.brass, lineWidth: 1.3))
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(book.text("Read the story or replay the film", "Прочитать сказку или посмотреть мультфильм"))
                 if voiceOver || dynamicType.isAccessibilitySize {
                     accessibleCities
                     actions

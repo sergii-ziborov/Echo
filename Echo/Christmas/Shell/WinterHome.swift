@@ -5,6 +5,7 @@ struct WinterHome: View {
     let visible: Bool
     let play: () -> Void
     let atlas: () -> Void
+    let story: () -> Void
     let night: () -> Void
     let records: () -> Void
     let settings: () -> Void
@@ -141,6 +142,7 @@ struct WinterHome: View {
                 .accessibilityHint(book.name(book.current))
             HStack(spacing: 0) {
                 shortcut("map.fill", book.text("Atlas", "Карта"), atlas)
+                shortcut("book.fill", book.text("Santa’s story", "Сказка Санты"), story)
                 shortcut("infinity", book.text("Endless Night", "Бесконечная ночь"), night)
                 shortcut("trophy.fill", book.text("Records", "Рекорды"), records)
                 shortcut("gearshape.fill", book.text("Settings", "Настройки"), settings)
@@ -150,7 +152,7 @@ struct WinterHome: View {
 
     private func shortcut(_ icon: String, _ title: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            StoryCoin(symbol: icon, size: 53)
+            StoryCoin(symbol: icon, size: 49)
                 .frame(maxWidth: .infinity).contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityLabel(title)
     }

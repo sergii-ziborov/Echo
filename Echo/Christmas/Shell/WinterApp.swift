@@ -27,18 +27,23 @@ private struct WinterRoot: View {
     @State private var booted = false
     @State private var capture = false
     @State private var retry: FlightRequest?
+    @AppStorage("santa.minute.prologue.seen") private var seenMinute = false
+    @Environment(\.accessibilityReduceMotion) private var reduced
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @State private var reading = false
+    @State private var screening: MinuteScreening?
 
     var body: some View {
         ZStack {
             Color.winterInk.ignoresSafeArea()
             switch page {
             case .home:
-                WinterHome(book: book, visible: sheet == nil && phase == .active && !promptNight,
+                WinterHome(book: book, visible: sheet == nil && phase == .active && !promptNight && !reading && screening == nil,
                            play: { book.complete ? album(book.current.number) : open(book.current) },
-                           atlas: { album(book.current.number) }, night: enterNight,
+                           atlas: { album(book.current.number) }, story: { reading = true }, night: enterNight,
                            records: { sheet = .records }, settings: { sheet = .settings })
             case .album(let number):
-                WinterAtlas(book: book, start: number, back: { page = .home }, play: open)
+                WinterAtlas(book: book, start: number, back: { page = .home }, play: open, story: { reading = true })
                     .onAppear { book.presented(City.all[number - 1], album: true) }
             case .flight(let request):
                 FlightScreen(request: request, book: book, onLeave: { number in
@@ -56,6 +61,21 @@ private struct WinterRoot: View {
                 .onAppear { if !capture { book.presented(request.city, album: false) } }
             }
         }
+        .disabled(reading || screening != nil)
+        .accessibilityHidden(reading || screening != nil)
+        .overlay {
+            if reading {
+                MinuteBook(book: book, close: { reading = false }, playMovie: { screening = .replay })
+                    .background(Color.polarNight.ignoresSafeArea())
+                    .disabled(screening != nil)
+                    .accessibilityHidden(screening != nil)
+            }
+        }
+        .overlay {
+            if let showing = screening {
+                MinuteCinema(book: book) { finish(showing) }
+            }
+        }
         .preferredColorScheme(.dark)
         .statusBarHidden()
         .environment(\.locale, Locale(identifier: book.russian ? "ru_RU" : "en_US"))
@@ -67,6 +87,8 @@ private struct WinterRoot: View {
         .onChange(of: book.settings) { audio() }
         .onChange(of: page.home) { audio() }
         .onChange(of: sheet) { audio() }
+        .onChange(of: screening) { audio() }
+        .onChange(of: reading) { audio() }
         .fullScreenCover(item: $sheet) { item in
             switch item {
             case .settings: SettingsView(book: book, allowReset: true)
@@ -117,6 +139,17 @@ private struct WinterRoot: View {
         booted = true
         #if DEBUG
         let args = ProcessInfo.processInfo.arguments
+        if args.contains("-minuteIntro") {
+            capture = true
+            screening = .prologue(City.all[0])
+            return
+        }
+        if args.contains("-minuteBook") {
+            capture = true
+            reading = true
+            if args.contains("-minuteReplay") { screening = .replay }
+            return
+        }
         if let i = args.firstIndex(of: "-santa"), args.indices.contains(i + 1),
            let city = City.all.first(where: { $0.id == args[i + 1] }) {
             capture = true
@@ -142,7 +175,9 @@ private struct WinterRoot: View {
         FlightPhoneLink.shared.activate()
         switch book.destination {
         case .flight(let id):
-            if let city = City.all.first(where: { $0.id == id }), book.isOpen(city) { open(city) }
+            if let city = City.all.first(where: { $0.id == id }), book.isOpen(city) {
+                if book.checkpoint != nil { leavingNight = city } else { startCity(city, restoring: true) }
+            }
         case .album(let id):
             if let city = City.all.first(where: { $0.id == id }) { album(city.number) }
         case nil: break
@@ -150,7 +185,7 @@ private struct WinterRoot: View {
     }
 
     private func audio() {
-        WinterSound.shared.configure(book: book, home: page.home && sheet == nil, active: phase == .active)
+        WinterSound.shared.configure(book: book, home: page.home && sheet == nil && !reading, active: phase == .active && screening == nil)
     }
 
     private func album(_ number: Int) { page = .album(min(City.all.count, max(1, number))) }
@@ -159,7 +194,22 @@ private struct WinterRoot: View {
         if book.checkpoint != nil { leavingNight = city } else { startCity(city) }
     }
 
-    private func startCity(_ city: City) {
+    private func startCity(_ city: City, restoring: Bool = false) {
+        if MinuteScreening.automatic(seen: seenMinute, restoring: restoring, reduced: reduced, voiceOver: voiceOver) {
+            screening = .prologue(city)
+            return
+        }
+        beginCity(city)
+    }
+
+    private func finish(_ showing: MinuteScreening) {
+        guard screening == showing else { return }
+        screening = nil
+        if !capture { seenMinute = true }
+        if case .prologue(let city) = showing { beginCity(city) }
+    }
+
+    private func beginCity(_ city: City) {
         launch(FlightRequest(city: city, relaxed: book.relaxed, replay: city.number <= book.completed))
     }
 
@@ -196,7 +246,7 @@ typealias WinterButton = StoryButtonStyle
 enum ShellPreview {
     static var requested: Bool {
         let flags: Set<String> = ["-settings", "-records", "-history", "-sampleAlbum", "-atlas", "-postcard",
-                                  "-keepsakes", "-policy", "-terms", "-santa", "-home"]
+                                  "-keepsakes", "-minuteBook", "-minuteIntro", "-policy", "-terms", "-santa", "-home"]
         return !flags.isDisjoint(with: CommandLine.arguments)
     }
 

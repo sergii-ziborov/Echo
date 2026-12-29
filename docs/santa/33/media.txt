@@ -1,0 +1,13 @@
+Minute.mp4 (in the app), Minute-ru.mp4 (preview), Minute-en.mp4 (preview)
+stream|codec_name=h264|width=540|height=960
+format|duration=17.000000|size=8652292
+stream|codec_name=h264|width=540|height=960
+stream|codec_name=aac
+format|duration=17.000000|size=8634451
+stream|codec_name=h264|width=540|height=960
+stream|codec_name=aac
+format|duration=17.000000|size=8608378
+Echo/Christmas/Story/minute-effects.m4a
+stream|codec_name=aac|sample_rate=48000|duration=17.000000
+Echo/Christmas/Story/minute-music.m4a
+stream|codec_name=aac|sample_rate=48000|duration=17.000000

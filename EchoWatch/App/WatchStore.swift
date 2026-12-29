@@ -23,12 +23,12 @@ enum Winter {
         if let cached = thumbnails.object(forKey: key as NSString) {
             return Image(decorative: cached, scale: 2)
         }
-        let pixels = key == "village" ? 520 : 142
+        let pixels = key == "village" ? 520 : key == "TillyWrist" ? 420 : 142
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceThumbnailMaxPixelSize: pixels
         ]
-        guard let file = Bundle.main.url(forResource: key, withExtension: "png"),
+        guard let file = Bundle.main.url(forResource: key, withExtension: key == "TillyWrist" ? "jpg" : "png"),
               let source = CGImageSourceCreateWithURL(file as CFURL, nil),
               let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
             return Image(systemName: "gift.fill")
