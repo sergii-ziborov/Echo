@@ -1,0 +1,40 @@
+Campaign controls: 110   mismatches: 0
+
+fixed           30/30   →   30/30   (  +0) air=0   past=0   other=0  milk=0   pass 100.0%
+via-star        20/20   →   20/20   (  +0) air=0   past=0   other=0  milk=0   pass 100.0%
+wrist           30/30   →   30/30   (  +0) air=0   past=0   other=0  milk=0   pass 100.0%
+relax           30/30   →   30/30   (  +0) air=0   past=0   other=0  milk=0   pass 100.0%
+wait100ms       30/30   →   30/30   (  +0) air=0   past=0   other=0  milk=3   pass 100.0%
+wait250ms       30/30   →   27/30   (  -3) air=0   past=3   other=0  milk=6   pass 90.0%
+aim30          300/300  →  299/300  (  -1) air=1   past=0   other=0  milk=9   pass 99.7%
+touch          287/300  →  267/300  ( -20) air=2   past=31  other=0  milk=136   pass 89.0%
+wide           289/300  →  280/300  (  -9) air=4   past=16  other=0  milk=133   pass 93.3%
+touch-star     189/200  →  169/200  ( -20) air=9   past=22  other=0  milk=113   pass 84.5%
+touch-watch    297/300  →  291/300  (  -6) air=0   past=9   other=0  milk=66   pass 97.0%
+nearest        253/300  →  216/300  ( -37) air=47  past=37  other=0  milk=52   pass 72.0%
+swap           279/300  →  241/300  ( -38) air=8   past=51  other=0  milk=171   pass 80.3%
+cities 1-10    670/670  →  654/670  ( -16) air=3   past=13  other=0  milk=149   pass 97.6%
+cities 11-20   677/700  →  645/700  ( -32) air=27  past=28  other=0  milk=235   pass 92.1%
+cities 21-30   607/690  →  521/690  ( -86) air=41  past=128 other=0  milk=305   pass 75.5%
+ALL stress    1954/2060 → 1820/2060 (-134) air=71  past=169 other=0  milk=689   pass 88.3%
+City differences in stress trials
+02 tll          62/62   →   58/62   (  -4) air=0   past=4   other=0  milk=19   pass 93.5%
+07 lon          72/72   →   66/72   (  -6) air=0   past=6   other=0  milk=48   pass 91.7%
+08 ams          72/72   →   67/72   (  -5) air=3   past=2   other=0  milk=40   pass 93.1%
+10 par          62/62   →   61/62   (  -1) air=0   past=1   other=0  milk=13   pass 98.4%
+11 sxb          68/72   →   65/72   (  -3) air=5   past=2   other=0  milk=47   pass 90.3%
+12 cgn          72/72   →   71/72   (  -1) air=0   past=1   other=0  milk=19   pass 98.6%
+13 nue          71/72   →   68/72   (  -3) air=0   past=4   other=0  milk=24   pass 94.4%
+16 szg          71/72   →   70/72   (  -1) air=1   past=1   other=0  milk=28   pass 97.2%
+17 inn          68/72   →   66/72   (  -2) air=5   past=1   other=0  milk=14   pass 91.7%
+18 luz          69/72   →   66/72   (  -3) air=4   past=2   other=0  milk=19   pass 91.7%
+19 ven          68/72   →   49/72   ( -19) air=12  past=11  other=0  milk=45   pass 68.1%
+21 bcn          62/72   →   56/72   (  -6) air=2   past=14  other=0  milk=25   pass 77.8%
+22 lis          68/72   →   57/72   ( -11) air=5   past=10  other=0  milk=24   pass 79.2%
+23 ist          64/72   →   46/72   ( -18) air=10  past=16  other=0  milk=37   pass 63.9%
+24 jer          56/72   →   55/72   (  -1) air=3   past=14  other=0  milk=35   pass 76.4%
+26 tyo          55/62   →   43/62   ( -12) air=7   past=12  other=0  milk=30   pass 69.4%
+27 yvr          61/72   →   47/72   ( -14) air=11  past=14  other=0  milk=44   pass 65.3%
+28 yqb          63/72   →   53/72   ( -10) air=3   past=16  other=0  milk=42   pass 73.6%
+29 nyc          67/72   →   57/72   ( -10) air=0   past=15  other=0  milk=43   pass 79.2%
+30 saf          55/62   →   51/62   (  -4) air=0   past=11  other=0  milk=18   pass 82.3%
