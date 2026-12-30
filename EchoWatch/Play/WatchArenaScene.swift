@@ -18,14 +18,15 @@ final class WatchArenaScene: SKScene {
     private var trails: [WristTrail] = []
     private let halo = SKShapeNode(circleOfRadius: 70)
     private let echoDelay: Int
-    private var echoes = [(node: SKNode, team: SleighTeam, motion: WristMotion)]()
+    private var echoes = [(node: SKNode, team: SleighTeam, motion: WristMotion,
+                           leadClock: SKShapeNode, santaClock: SKShapeNode)]()
     private var planes = [(plane: SKSpriteNode, heli: SKSpriteNode, jet: SKSpriteNode, seaplane: SKSpriteNode, warning: SKLabelNode)]()
     private let star = SKLabelNode(text: "★")
     private var treats = [(spot: TreatSpot, item: SKSpriteNode)]()
     private let reduced = WKAccessibilityIsReduceMotionEnabled()
     private var previous: WristFrame?
     private let cityNumber: Int
-    private let aircraftCount: Int
+    private let airways: [Airway]
     private let echoCount: Int
 
     init(city: City, size: CGSize, nextFrame: @escaping @MainActor (Double) -> WristFrame?) {
@@ -41,7 +42,7 @@ final class WatchArenaScene: SKScene {
         echoLaunch = WristMotion(start: city.arrival, heading: heading, scale: WristMotion.echoScale)
         motion = launch
         echoDelay = city.echoTicks
-        aircraftCount = city.airways.count
+        airways = city.airways
         echoCount = city.echoLimit
         super.init(size: size)
         scaleMode = .resizeFill
@@ -92,16 +93,14 @@ final class WatchArenaScene: SKScene {
             echo.addChild(ghost.root)
             echo.zPosition = 9
             echo.isHidden = true
-            let ring = SKShapeNode(circleOfRadius: 32)
-            ring.strokeColor = .white
-            ring.lineWidth = 7
-            ring.zPosition = 3
-            echo.addChild(ring)
+            let leadClock = echo.echoClock(radius: 29)
+            leadClock.position = CGPoint(x: -30, y: -27)
+            let santaClock = echo.echoClock(radius: 29, santa: true)
             trails.append(WristTrail(map: town.root, silver: true))
-            echoes.append((echo, ghost, echoLaunch))
+            echoes.append((echo, ghost, echoLaunch, leadClock, santaClock))
             town.root.addChild(echo)
         }
-        for _ in 0..<aircraftCount {
+        for _ in airways {
             let plane = WatchTownArt.sprite("plane", width: 155)
             let heli = WatchTownArt.sprite("heli", width: 155)
             let jet = WatchTownArt.sprite("jet", width: 155)
@@ -196,13 +195,18 @@ final class WatchArenaScene: SKScene {
                 if reset { echoes[id].motion = echoLaunch }
                 continue
             }
-            echo.alpha = frame.dangerous & (1 << id) != 0 ? 1 : 0.42
+            let armed = frame.dangerous & (1 << id) != 0
+            echo.alpha = armed ? 1 : 0.42
+            echoes[id].leadClock.isHidden = !armed
+            echoes[id].santaClock.isHidden = !armed
             echo.position = WatchTownArt.point(frame.echoes[id])
             let age = max(0, frame.tick - (id + 1) * echoDelay)
             echoes[id].motion.follow(frame.echoes[id], at: age)
             echoes[id].team.pose(echoes[id].motion.rig, idle: idle, reduced: reduced)
+            let offset = echoes[id].motion.rig.seatOffset
+            echoes[id].santaClock.position = WatchTownArt.point(offset + Vec2(x: 36, y: -32))
             if !reduced {
-                let seat = frame.echoes[id] + echoes[id].motion.rig.seatOffset
+                let seat = frame.echoes[id] + offset
                 trails[id + 1].update(seat, tick: frame.tick, reset: reset)
             }
         }
@@ -217,6 +221,21 @@ final class WatchArenaScene: SKScene {
             let body = item.helicopter ? pair.heli : item.jet ? pair.jet : item.seaplane ? pair.seaplane : pair.plane
             body.position = WatchTownArt.point(item.position)
             body.xScale = item.facingLeft ? -1 : 1
+            body.yScale = 1
+            body.zRotation = 0
+            if item.helicopter {
+                // Frames contain only active aircraft, so their array indices
+                // can shift. Recover the tangent from tick and wire position.
+                for (index, route) in airways.enumerated() where route.kind == .helicopter {
+                    guard let pose = route.aircraft(at: frame.tick, id: index),
+                          pose.warning == item.warning,
+                          pose.position.distance(to: item.position) < 1.0 / 8 else { continue }
+                    body.xScale = 1
+                    body.yScale = route.end.x < route.start.x ? -1 : 1
+                    body.zRotation = atan2(pose.velocity.y, pose.velocity.x)
+                    break
+                }
+            }
             body.alpha = item.warning ? 0.6 : 1
             body.isHidden = false
             if item.warning {

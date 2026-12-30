@@ -1,5 +1,39 @@
 import SpriteKit
 
+@MainActor
+extension SKNode {
+    /// An upright watch dial marks each dangerous end of a silver team.
+    /// The gold bezel distinguishes Santa's dial even when both turn amber.
+    @discardableResult
+    func echoClock(radius: CGFloat, santa: Bool = false) -> SKShapeNode {
+        let face = SKShapeNode(circleOfRadius: radius)
+        face.fillColor = SKColor(red: 0.855, green: 1, blue: 1, alpha: 0.96)
+        face.strokeColor = SKColor(red: 0.09, green: 0.28, blue: 0.39, alpha: 1)
+        face.lineWidth = radius * 0.22
+        face.zPosition = 4
+        if santa {
+            let bezel = SKShapeNode(circleOfRadius: radius * 1.16)
+            bezel.strokeColor = SKColor(red: 1, green: 0.81, blue: 0.44, alpha: 1)
+            bezel.lineWidth = radius * 0.15
+            bezel.zPosition = -0.1
+            face.addChild(bezel)
+        }
+        let hands = CGMutablePath()
+        hands.move(to: CGPoint(x: 0, y: radius * 0.60))
+        hands.addLine(to: .zero)
+        hands.addLine(to: CGPoint(x: radius * 0.48, y: -radius * 0.16))
+        let glyph = SKShapeNode(path: hands)
+        glyph.strokeColor = face.strokeColor
+        glyph.lineWidth = radius * 0.20
+        glyph.lineCap = .round
+        glyph.lineJoin = .round
+        glyph.zPosition = 1
+        face.addChild(glyph)
+        addChild(face)
+        return face
+    }
+}
+
 /// Frames are packed from a fixed camera, with phase zero at the top of
 /// each sheet. SpriteKit's texture rectangles start at the lower left.
 @MainActor

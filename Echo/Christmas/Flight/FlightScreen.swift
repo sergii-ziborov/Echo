@@ -13,7 +13,7 @@ struct FlightScreen:View {
     @State private var guiding = true
     @State private var teaching = false
     @AppStorage("santa.tutorial.sleighDelivery") private var learnedDelivery = false
-    @AppStorage("santa.tutorial.clockLeader") private var learnedClock = false
+    @AppStorage("santa.tutorial.echoClocks") private var learnedEchoClocks = false
     @State private var pouch = TreatPouch()
     @State private var notice: String?
     @State private var noticeTimer: Task<Void, Never>?
@@ -30,7 +30,6 @@ struct FlightScreen:View {
     @State private var saved=false
     @State private var timer:Task<Void,Never>?
     @State private var live=false
-    @AppStorage("santa.tutorial.encounters") private var encounters=0
 
     init(request:FlightRequest,book:FlightBook,onLeave:@escaping(Int?)->Void,onNext:@escaping(FlightRequest)->Void) {
         self.request=request;self.book=book;self.onLeave=onLeave;self.onNext=onNext
@@ -76,11 +75,14 @@ struct FlightScreen:View {
             scene.onTakeoff = {
                 withAnimation(reduce ? nil : .easeOut(duration: 0.18)) { guiding = false }
             }
-            if beginner && (!learnedClock || preview) {
+            // Returning players learned the old one-clock rule. Show the new tip in any city.
+            let needsEchoTip = preview ? beginner : !learnedEchoClocks
+            if needsEchoTip {
                 scene.onFirstEcho = {
                     guard live, !departed else { return }
-                    if !preview { learnedClock = true }
-                    announce(text("Avoid the silver leader with the clock", "Облетай серебряного оленя с часами"))
+                    if !preview { learnedEchoClocks = true }
+                    announce(text("Santa and the lead deer must each dodge their own copy",
+                                  "Вожаку опасен другой вожак, Санте — другой Санта"), duration: 3.2)
                 }
             }
             scene.onPause={ togglePause() }
@@ -211,11 +213,11 @@ struct FlightScreen:View {
         }
     }
 
-    private func announce(_ message: String) {
+    private func announce(_ message: String, duration: Double = 2.1) {
         noticeTimer?.cancel()
         withAnimation(reduce ? nil : .easeOut(duration: 0.15)) { notice = message }
         noticeTimer = Task { @MainActor in
-            try? await Task.sleep(for: .seconds(2.1))
+            try? await Task.sleep(for: .seconds(duration))
             guard !Task.isCancelled else { return }
             withAnimation(reduce ? nil : .easeOut(duration: 0.22)) { notice = nil }
         }
@@ -239,7 +241,7 @@ struct FlightScreen:View {
                     StoryStar(size: 11)
                     StoryStar(size: 19)
                     StoryArt(failed ? "parcel" : paused ? String(format: "city%02da", request.city.number)
-                             : scene.world.cause == .aircraft ? "plane" : "past")
+                             : collisionArt)
                         .frame(width: 78, height: 67)
                         .shadow(color: .black.opacity(0.28), radius: 4, y: 4)
                     StoryStar(size: 19)
@@ -275,10 +277,15 @@ struct FlightScreen:View {
                             Label(text("Drag the golden ring past a roof or hold your finger there until Santa flies over it.",
                                        "Веди оленя дальше за крышу или задержи на ней палец, пока Санта не сбросит подарок."),
                                   systemImage: "hand.draw.fill")
-                            Label(text("Avoid the reindeer with the clock. The rest of its team is safe.",
-                                       "Опасен только вожак с часами. Над остальными можно пролетать."),
+                            Label(text("Watch the clocks. Keep Santa clear of silver Santa and the lead deer clear of the silver leader.",
+                                       "Следи за часами на копиях. Вожаку опасен только другой вожак, а Санте — другой Санта."),
                                   systemImage: "clock.fill")
                                 .foregroundStyle(Color.winterCream)
+                            if !request.city.airways.isEmpty {
+                                Label(text("Keep the entire team clear of aircraft. Helicopters can circle back.",
+                                           "Береги всю упряжку от самолётов и вертолётов. Вертолёт может вернуться по кругу."),
+                                      systemImage: "airplane")
+                            }
                             ForEach(scene.world.treatSpots, id: \.kind) { spot in
                                 HStack(spacing: 7) {
                                     StoryArt(spot.kind.rawValue).frame(width: 24, height: 24)
@@ -290,8 +297,8 @@ struct FlightScreen:View {
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    if paused && request.city.number == 1 && encounters >= 2 {
-                        Button(text("Follow the trail", "Как летят копии")) { showingHelp = true }
+                    if paused || (crashed && scene.world.cause == .past) {
+                        Button(text("How copies fly", "Как летят копии")) { showingHelp = true }
                             .font(.system(.callout, design: .rounded, weight: .bold))
                             .foregroundStyle(Color.winterGold).frame(minHeight: 44)
                     }
@@ -314,9 +321,25 @@ struct FlightScreen:View {
             }.frame(maxWidth: .infinity)
         }.buttonStyle(.plain)
     }
-    private var reason:String {
-        scene.world.cause == .aircraft ? text("An aircraft crossed your path","На пути оказался самолёт") :
-            text("You met your past sleigh","Встреча со своими санями")
+    private var collisionArt: String {
+        guard scene.world.cause == .aircraft else { return "past" }
+        switch scene.world.airImpact?.kind {
+        case .helicopter: return "heli"
+        case .jet: return "jet"
+        case .seaplane: return "float"
+        default: return "plane"
+        }
+    }
+
+    private var reason: String {
+        guard scene.world.cause == .aircraft else {
+            return scene.world.santaImpact != nil
+                ? text("Santa met his past self", "Санта встретил свою копию")
+                : text("The lead deer met its copy", "Вожак встретил свою копию")
+        }
+        return scene.world.airImpact?.kind == .helicopter
+            ? text("A helicopter clipped the team", "Вертолёт задел упряжку")
+            : text("An aircraft crossed your path", "На пути оказался самолёт")
     }
     private func togglePause(){
         guard live,!departed,!settings,!showingHelp,scene.world.phase == .playing else{return}
@@ -338,10 +361,13 @@ struct FlightScreen:View {
             if request.city.number <= 3 { announce(benefit(kind)) }
         case .used(let kind):
             withAnimation(reduce ? nil : .easeOut(duration: 0.16)) { pouch = scene.world.treats }
-            announce(kind == .milk ? text("Shield saved the team!", "Щит спас упряжку!")
-                                  : text("Gingerbread delivered the gift!", "Пряник донёс подарок!"))
+            if kind == .milk, scene.world.airImpact?.kind == .helicopter {
+                announce(text("The shield blocked the helicopter!", "Щит спас от удара вертолёта!"))
+            } else {
+                announce(kind == .milk ? text("Shield saved the team!", "Щит спас упряжку!")
+                                      : text("Gingerbread delivered the gift!", "Пряник донёс подарок!"))
+            }
         case .crash:
-            if request.city.number==1 && scene.world.cause == .past {encounters+=1}
             if request.endless {finish()}
             timer=Task { @MainActor in
                 try? await Task.sleep(for:.milliseconds(250))
@@ -412,24 +438,31 @@ private struct FlightLesson:View {
     @Environment(\.accessibilityReduceMotion) private var reduced
     @State private var preview = EchoLessonScene()
     var body:some View {
+        ViewThatFits(in: .vertical) {
+            lesson.fixedSize(horizontal: false, vertical: true)
+            ScrollView { lesson }
+        }
+        .foregroundStyle(Color.winterCream)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background { StoryLandscape() }
+    }
+
+    private var lesson: some View {
         VStack(spacing:28) {
             Text(book.text("Those sleighs follow your earlier path.","Эти сани повторяют твой путь")).font(.title2.bold()).multilineTextAlignment(.center)
             SpriteView(scene: preview, preferredFramesPerSecond: 30, options: [.allowsTransparency])
                 .frame(height: 240)
                 .onChange(of: reduced, initial: true) { _, value in preview.reduced = value }
                 .allowsHitTesting(false)
-            Text(book.text("Steer clear of the reindeer with the clock.",
-                           "Облетай вожака с часами."))
+            Text(book.text("The clocks mark Santa and the lead deer. Each can only collide with their own copy. You can fly through the four pairs of reindeer in between.",
+                           "Часы отмечают Санту и вожака. Каждый может столкнуться только со своей копией. Над четырьмя парами оленей между ними можно пролететь."))
                 .font(.system(.headline, design: .rounded)).multilineTextAlignment(.center)
             Button(book.text("Done","Готово")){dismiss()}.buttonStyle(StoryButtonStyle())
         }.padding(28).frame(maxWidth: 510)
-            .foregroundStyle(Color.winterCream)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background { StoryLandscape() }
     }
 }
 
-/// Show the same two teams and steering points used in a real flight.
+/// Use the same two clocks as the replay in a real flight.
 @MainActor
 private final class EchoLessonScene: SKScene {
     var reduced = false
@@ -454,15 +487,8 @@ private final class EchoLessonScene: SKScene {
         trail.strokeColor = UIColor(winter: 0xffda79, 0.75)
         trail.lineWidth = 5
         addChild(trail)
-        let clock = echo.root.disc(34, 0xbef6ff, at: Vec2(x: -10, y: 59), z: 4)
-        clock.strokeColor = UIColor(winter: 0x12354d)
-        clock.lineWidth = 5
-        let hand = CGMutablePath()
-        hand.addLines(between: [CGPoint(x: 0, y: 20), .zero, CGPoint(x: 15, y: -7)])
-        let hands = SKShapeNode(path: hand)
-        hands.strokeColor = clock.strokeColor
-        hands.lineWidth = 6
-        clock.addChild(hands)
+        echo.root.echoClock(radius: 34).position = CGPoint(x: -10, y: 59)
+        echo.shell.echoClock(radius: 34, santa: true).position = CGPoint(x: -24, y: 68)
         addChild(echo.root)
         addChild(player.root)
         player.cargo?.update(delivered: 0, total: 5, animated: false)

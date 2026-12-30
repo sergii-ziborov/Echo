@@ -8,9 +8,17 @@ A row contains the stable ID, maximum copies, delay in 60 Hz ticks, arrival, ind
 
 The Swift importer output in [CityAtlas.swift](../../Echo/Simulation/Flight/CityAtlas.swift) omits finish ticks, alternative routes and test expectations. Production reads Swift values only. The [test fixtures](../../EchoTests/FlightRouteFixtures.swift) live outside the app targets. House IDs are zero-based. The star detour index is the number of houses already visited.
 
-## Flight rules 4
+## Flight rules 5
 
-The red-nosed lead steers, collects treats and stars and avoids traffic. Santa throws a gift only when the sleigh reaches a roof. The team follows 297 units of the flown track on iPhone and 341.55 units on a standalone Apple Watch. A held roof sends the lead past the target along a clear approach. Dragging to the next roof takes control immediately. A gingerbread charge can rescue an aimed near miss by the sleigh.
+The red-nosed lead steers and collects treats and stars. On a replay, each clock marks a separate collision. Leader meets leader within 48 units and Santa meets Santa within 42. The silver sleigh follows the flown curve with a 72% harness. The intermediate pairs and cross contacts are harmless. Both clocks arm together after 24 ticks if the two gaps exceed 48 units, or later when both gaps reach 72. Each warning looks ahead up to 39 ticks.
+
+A moving aircraft can hit the lead, either side of a pair or the sleigh. Each physics step sweeps the lead, the four pair centers and Santa’s seat along the flown curve. One milk charge shields the whole crossing, even if the aircraft takes longer than 90 ticks to clear the team.
+
+The approach marker at the edge is harmless for two seconds. Helicopters in Prague, Lucerne, Istanbul, Tokyo and New York make a 192-tick circle tangent to the crossing at its midpoint. Their patrol lasts 552 ticks in total. The [schedule](tools/preflight.py) shifts departure times on selected routes to leave room for the entire team. It preserves the original catalog for comparison.
+
+An abrupt mid-flight change of course can change velocity by up to 24% of cruise speed per tick. Releasing at cruise speed takes ten ticks to stop and adds 19.5 units at the initial pace. Unhurried still freezes immediately on release. Reaching a held target gives the player direct control of the next turn.
+
+Santa throws a gift only when the sleigh reaches a roof. The team follows 297 units of the flown track on iPhone and 341.55 units on a standalone Apple Watch. A held roof sends the lead past the target along a clear approach. Dragging to the next roof takes control immediately. A gingerbread charge can rescue an aimed near miss by the sleigh.
 
 The sleigh starts at 260 units per second. Each distinct delivery adds 0.3% of the starting speed from the next tick onward. On the last leg in New York, 14 deliveries bring the sleigh to 270.92 units per second. The star multiplies that speed by up to 1.25. A rewind restores the delivered set and the corresponding speed. Each copy follows the stored positions exactly. City data and save catalog revision 3 are unchanged.
 
@@ -29,7 +37,7 @@ For each trace, start at rest and hold each chimney position for its correspondi
 
 ## Recorded results
 
-All 30 ordinary, 30 Unhurried, 30 standalone Watch and 20 optional star routes finished without rewinds. The 30 ordinary routes total 29,406 simulation ticks (490.10 seconds). Rovaniemi has its first snow event on tick 64, its first delivery on 147, the first copy on 288 and the final delivery on 655. Turning back after tick 244 causes an encounter at 383. The rewind restores tick 203 and one light. The corrected route finishes on 655. New York City finishes on tick 1388, or on 1371 after collecting the star on 634.
+All 30 ordinary, 30 Unhurried, 30 standalone Watch and 20 optional star routes finished without rewinds. The 30 ordinary routes total 29,406 simulation ticks (490.10 seconds). Rovaniemi has its first snow event on tick 64, its first delivery on 147, the first copy on 288 and the final delivery on 655. Turning back after tick 244 causes an encounter at 387. The rewind restores tick 207 and one light. The corrected route finishes on 655. New York City finishes on tick 1388, or on 1371 after collecting the star on 634.
 
 ## Steering simulations
 
@@ -37,17 +45,17 @@ The stress check used 2,060 simulated attempts. Each attempt ended at the first 
 
 | Simulated input | Finished |
 | --- | ---: |
-| 100 or 250 ms timing delay | 60 / 60 |
-| Aim error up to 30 units | 300 / 300 |
-| Reaction delay and up to 30 units of error | 287 / 300 |
-| Reaction delay and up to 75 units of error | 289 / 300 |
-| Reaction delay and a detour toward the star | 189 / 200 |
-| Standalone Watch with reaction delay | 297 / 300 |
-| Nearest remaining roof first | 253 / 300 |
-| Swap two adjacent deliveries | 279 / 300 |
-| Total | 1,954 / 2,060 |
+| 100 or 250 ms timing delay | 57 / 60 |
+| Aim error up to 30 units | 299 / 300 |
+| Reaction delay and up to 30 units of error | 267 / 300 |
+| Reaction delay and up to 75 units of error | 280 / 300 |
+| Reaction delay and a detour toward the star | 169 / 200 |
+| Standalone Watch with reaction delay | 291 / 300 |
+| Nearest remaining roof first | 216 / 300 |
+| Swap two adjacent deliveries | 241 / 300 |
+| Total | 1,820 / 2,060 |
 
-Every trial in the first ten cities finished. The star trial measures completion even when the star has expired. These simulations describe steering rules and route difficulty. Human completion rates require playtesting.
+With the same input samples, completions went from 1,954 under rules 4 to 1,820 under rules 5. The first ten cities accounted for 654 wins in 670 attempts, the middle ten for 645 in 700 and the final ten for 521 in 690. The star trial measures completion even when the star has expired. These simulations describe steering rules and route difficulty. Human completion rates require playtesting.
 
 ## Reference use
 

@@ -2,6 +2,40 @@ import json, sys
 from bisect import bisect_left
 if not __debug__: raise RuntimeError("Run without -O")
 from pathlib import Path
+from cmath import exp
+from math import tau
+
+# Retain Appendix A unchanged for the historical constant-speed checks.
+# Stagger crossings to clear the full team on precise routes, including
+# star detours and the alternate New York approach. All offsets are ticks.
+DEPARTURE_SHIFT = {('lon', 0): 24, ('ams', 0): 18, ('par', 0): 24, ('cgn', 0): 30,
+                   ('nue', 0): 6, ('prg', 0): 24, ('bcn', 1): -24, ('ist', 1): -72,
+                   ('jer', 0): 48, ('nyc', 1): 30, ('nyc', 2): 120}
+CIRCLING_HELICOPTERS = {'prg', 'luz', 'ist', 'tyo', 'nyc'}
+
+def scheduled_flights(key, flights, *, original=False):
+    for i, (kind, t, side, y0, y1) in enumerate(flights):
+        delay = 0 if original else DEPARTURE_SHIFT.get((key, i), 0)
+        orbit = not original and kind == 'H' and key in CIRCLING_HELICOPTERS
+        yield kind, t + delay, side, y0, y1, orbit
+
+def aircraft_position(side, y0, y1, length, age, orbit):
+    x0, x1 = (-80, 1080) if side == 'R' else (1080, -80)
+    start = complex(x0, 10*y0)
+    step = complex(x1-x0, 10*(y1-y0)) / length
+    turn = age - length//2
+    if orbit and turn > 0:
+        if turn >= 192:
+            return start + (age-192)*step
+        omega = tau/192
+        return start + (length//2 + (1-exp(-1j*omega*turn))/(1j*omega))*step
+    return start + age*step
+
+
+def along_track(positions, lengths, distance):
+    i = max(1, bisect_left(lengths, distance))
+    f = (distance - lengths[i - 1]) / (lengths[i] - lengths[i - 1])
+    return positions[i - 1] + f * (positions[i] - positions[i - 1])
 
 def point(v): return complex(*v)*10
 def gap(a,b):                         # минимум |a + u (b-a)| на [0,1]
@@ -22,7 +56,8 @@ def test(row,watch,via=None,*,gain=0):
     route = list(goals)
     if via is not None:
         route = [point(star[:2]) if k==0 else goals[k-1] for k in via]
-    # Under rules 4 the lead tows the sleigh along its track. Interpolate
+    flights = list(scheduled_flights(key, planes, original=not gain))
+    # Under rules 5 the lead tows the sleigh along its track. Interpolate
     # travelled distance independently of the game's bounded hitch samples.
     tow = (297 * (1.15 if watch else 1)) if gain else 0
     lengths = [0.0]
@@ -48,13 +83,29 @@ def test(row,watch,via=None,*,gain=0):
                 t = n-i*D
                 if t==0: assert abs(b-p[0])>48, (key,n,"spawn")
                 else: assert gap(a-p[t-1],b-p[t])>48, (key,n,"echo")
-            for kind,t,side,y0,y1 in ([] if coasting else planes):
+                # Once both sleighs have left their starting berths, compare
+                # the two swept seats along the same track at different delays.
+                if gain and t > 24 and lengths[t-1] >= tow * 0.72:
+                    silver = along_track(p, lengths, lengths[t-1] - tow * 0.72)
+                    following = along_track(p, lengths, lengths[t] - tow * 0.72)
+                    live = along_track(p, lengths, lengths[-1] - tow)
+                    assert gap(seat-silver, live-following)>42, (key,n,"silver sleigh")
+            for kind,t,side,y0,y1,orbit in ([] if coasting else flights):
                 length = dict(P=300,S=300,H=360,J=180)[kind]
-                if t<n<=t+length:
-                    x0,x1 = (-80,1080) if side=="R" else (1080,-80)
-                    def q(k):
-                        return complex(x0,10*y0)+complex(x1-x0,10*(y1-y0))*((k-t)/length)
-                    assert gap(a-q(n-1),b-q(n))>60, (key,n,"air")
+                if t<n<=t+length+192*orbit:
+                    prev = aircraft_position(side,y0,y1,length,n-t-1,orbit)
+                    now = aircraft_position(side,y0,y1,length,n-t,orbit)
+                    rotor = 6 if gain and kind == "H" else 0
+                    assert gap(a-prev,b-now)>60+rotor, (key,n,"air")
+                    # Each pair and the seat take the curved track in turn.
+                    # The production simulation also checks the initial berth.
+                    if gain:
+                        for offset in (58,110,162,214,297):
+                            if lengths[-2] < offset: continue
+                            before = along_track(p, lengths, lengths[-2] - offset)
+                            after = along_track(p, lengths, lengths[-1] - offset)
+                            radius = 62 if offset == 297 else 65
+                            assert gap(before-prev, after-now) > radius+rotor, (key,n,"tow",offset)
             if star and star[2]<n<=star[2]+240:
                 c = point(star[:2])
                 if gap(a-c,b-c)<=54 and boosted is None:
@@ -63,9 +114,7 @@ def test(row,watch,via=None,*,gain=0):
             p.append(b)
             behind = lengths[-1] - tow
             if behind >= 0:
-                i = max(1, bisect_left(lengths, behind))
-                u = (behind-lengths[i-1]) / (lengths[i]-lengths[i-1])
-                new_seat = p[i-1] + u * (p[i]-p[i-1])
+                new_seat = along_track(p, lengths, behind)
                 for j,c in enumerate(goals):
                     if gap(seat-c,new_seat-c)<=64: seen.add(j)
                 seat = new_seat
@@ -102,7 +151,7 @@ via_cases = {'bgo': [2, 281, 669],
 
 
 def controls(rows, *, gain=0.003):
-    """Rules 4 use the sleigh and a 0.3% speed bonus. Use zero for the original Appendix B."""
+    """Rules 5 check the towed team against scheduled air traffic. Use zero for the original Appendix B."""
     assert set(via_cases)=={r[0] for r in rows if r[7]}
     for row in rows:
         key=row[0]

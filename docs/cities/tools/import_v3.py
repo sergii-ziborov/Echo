@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import re
 
-from preflight import controls, via_cases
+from preflight import controls, via_cases, scheduled_flights
 
 DOCS = Path(__file__).resolve().parents[1]
 ROOT = DOCS.parents[1]
@@ -58,9 +58,10 @@ def emit(rows, art):
         assert key == label['id'] and cap * delay + 60 <= finish
         names = strings(key, label['en'], label['ru'], label['country'], label['countryRU'])
         flights = []
-        for kind, begin, direction, y0, y1 in air:
+        for kind, begin, direction, y0, y1, orbit in scheduled_flights(key, air):
             assert direction in ('R', 'L')
-            flights.append(f'.init(.{codes[kind]}, at: {begin}, right: {str(direction == "R").lower()}, from: {10*y0}, to: {10*y1})')
+            circle = ', circle: true' if orbit else ''
+            flights.append(f'.init(.{codes[kind]}, at: {begin}, right: {str(direction == "R").lower()}, from: {10*y0}, to: {10*y1}{circle})')
         star_text = f'({10*star[0]}, {10*star[1]}, {star[2]})' if star else 'nil'
         cities.append(f'''        City({n}, {names},
              echoes: {cap}, every: {delay}, start: {point(start)}, houses: {points(homes)},

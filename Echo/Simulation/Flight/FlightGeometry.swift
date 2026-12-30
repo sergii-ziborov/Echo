@@ -93,9 +93,15 @@ struct FlightSegment {
     }
 }
 
+struct AircraftImpact: Equatable {
+    let flightID: Int
+    let kind: AircraftKind
+    let position: Vec2
+}
+
 struct FlightContact {
     enum Kind: Equatable {
-        case house(Int), hazard(FlightCrash), star, pickup(FlightTreat), rescue(Int)
+        case house(Int), hazard(FlightCrash, AircraftImpact? = nil), star, pickup(FlightTreat), rescue(Int)
         var priority: Int {
             switch self {
             case .house(let id): id
@@ -109,6 +115,7 @@ struct FlightContact {
 
     let time: Double
     let kind: Kind
+    var santaImpact: Vec2? = nil
 
     /// Resolve a tie cluster relative to its earliest member. Approximate
     /// comparisons must not be used as a sort predicate (non-transitive).

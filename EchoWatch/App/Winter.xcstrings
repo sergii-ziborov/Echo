@@ -177,13 +177,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Drag from anywhere to fly. Lift to stop. Deliver gifts to bows and dodge silver sleighs. Turn the Crown back after a collision to rewind."
+            "value": "Drag to fly over bows. Lift to brake. Santa and the lead deer must each dodge their own silver copy. After a crash, turn the Crown back to rewind."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ведите пальцем, чтобы лететь. Отпустите, чтобы остановиться. Доставляйте подарки к бантам и облетайте серебристые сани. После столкновения поверните колёсико назад."
+            "value": "Ведите пальцем к бантам. Отпустите, чтобы затормозить. Вожаку опасен другой вожак, Санте — другой Санта. После столкновения поверните колёсико назад для отмотки."
           }
         }
       }

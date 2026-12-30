@@ -35,8 +35,8 @@ struct FlightViewAngle {
 struct FlightHarness {
     static let leader = 8
     static let watchScale = 1.15
-    // Only the head collides with traffic. A shorter, lighter echo keeps
-    // the remaining gifts legible even with five past flights on screen.
+    // Replays have a shorter tow. Their Santa can meet the live Santa,
+    // so the simulation and artwork must agree about this scale.
     static let echoScale = 0.72
     static func width(_ i: Int) -> Double { i == leader ? 79 : 65 }
     private static let offsets = [0.0, 2.23, 4.97, 1.16, 3.72, 5.94, 2.65, 4.34, 0.54]
@@ -165,6 +165,23 @@ struct FlightHarness {
     var seat: Vec2 { chain.first ?? bearings.indices.reduce(Vec2.zero) { $0 - link($1) } }
     var seatOffset: Vec2 { seat * scale }
     var towLength: Double { Self.spans.reduce(0, +) * scale }
+
+    /// The next stretch of Santa's path is already recorded behind the lead.
+    /// Project by distance along the traces, including turns and hairpins.
+    func futureSeat(after advance: Double) -> Vec2? {
+        guard let last = trace.last, advance <= towLength else { return nil }
+        let target = last.distance - towLength + advance
+        for i in 1..<trace.count where trace[i].distance >= target {
+            let a = trace[i - 1], b = trace[i]
+            let u = max(0, (target - a.distance) / (b.distance - a.distance))
+            return a.position.lerp(b.position, u)
+        }
+        return last.position
+    }
+
+    /// Midpoints of the four pairs along the actual, possibly folded path.
+    /// Decorative hoof and head motion must not change collision outcomes.
+    func pairOffset(_ row: Int) -> Vec2 { chain[row + 1] * scale }
 
     /// Restore all five joints and, when needed, the trail behind the seat.
     mutating func follow(_ path: [Vec2], through end: Int, onStep: (Int, Vec2) -> Void = { _, _ in }) {

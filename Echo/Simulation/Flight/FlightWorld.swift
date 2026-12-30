@@ -48,6 +48,8 @@ struct FlightFlyby {
 final class FlightWorld {
     static let tickDuration = 1.0 / 60
     static let coreRadius = 24.0
+    private static let echoContact = 2 * coreRadius
+    private static let santaContact = 42.0 // smaller silver sleigh, clear of its reins
     static let stoppingDistance = 18.0
     /// Each unique delivery adds 0.3% of the sleigh’s starting speed.
     private static let gainPerGift = 0.003
@@ -58,6 +60,9 @@ final class FlightWorld {
     let endless: Bool
     private(set) var phase: FlightPhase = .playing
     private(set) var cause: FlightCrash?
+    private(set) var airImpact: AircraftImpact?
+    private(set) var santaImpact: Vec2?
+    var impactPosition: Vec2 { airImpact?.position ?? santaImpact ?? player }
     private(set) var echoes: [Vec2] = []
     private(set) var aircraft: [Aircraft] = []
     private(set) var rewinds = 0
@@ -119,9 +124,11 @@ final class FlightWorld {
         self.endless = endless
         self.relaxed = relaxed && !endless
         let dir = (city.houses.first?.position ?? city.arrival) - city.arrival
-        let harness = FlightHarness(departure: atan2(dir.y, dir.x), origin: city.arrival,
-                                    scale: city.miniature ? FlightHarness.watchScale : 1)
-        let ready = FlightSnapshot(player: city.arrival, harness: harness)
+        let bearing = atan2(dir.y, dir.x)
+        let scale = city.miniature ? FlightHarness.watchScale : 1
+        let harness = FlightHarness(departure: bearing, origin: city.arrival, scale: scale)
+        let silver = FlightHarness(departure: bearing, origin: city.arrival, scale: scale * FlightHarness.echoScale)
+        let ready = FlightSnapshot(player: city.arrival, harness: harness, silverHarness: silver)
         state = ready
         history = FlightHistory(start: ready, delay: city.echoTicks, copies: city.echoLimit)
         path = [city.arrival]
@@ -214,6 +221,25 @@ final class FlightWorld {
         return gap
     }
 
+    /// Keep some momentum when the player changes direction in mid-flight.
+    /// Reaching a held waypoint is a deliberate brake, so short precision
+    /// moves and the assisted departure from a roof remain responsive.
+    private func displacement(delta: Vec2, speed: Double, released: Bool) -> Vec2 {
+        if released {
+            let pace = velocity.length
+            let braking = speed / 10
+            guard pace > braking + 1e-8 else { return .zero }
+            return velocity * ((pace - braking) / pace / 60)
+        }
+        guard delta.length > Self.stoppingDistance else { return .zero }
+        let desired = delta.normalized() * min(speed / 60, delta.length)
+        guard !state.reachedAim, velocity.length > 0.01 else { return desired }
+        let current = velocity / 60
+        let change = desired - current
+        let limit = speed / 60 * 0.24
+        return change.length > limit ? current + change.normalized() * limit : desired
+    }
+
     private func tick(target: Vec2?, events: inout [FlightEvent]) {
         #if DEBUG
         replay.record(target: target)
@@ -225,8 +251,7 @@ final class FlightWorld {
         // Read the previous tick's set so a rewind restores the load exactly.
         // Echoes replay recorded positions and never apply this multiplier again.
         let speed = city.speed * (1 + Double(state.delivered.count) * Self.gainPerGift) * boostScale()
-        let movement = delta.length > Self.stoppingDistance
-            ? delta.normalized() * min(speed / 60, delta.length) : .zero
+        let movement = displacement(delta: delta, speed: speed, released: target == nil)
         let segments = FlightSegment.path(from: origin, by: movement, around: city.landmarks)
         updateTraffic()
         if oldEchoes.count < echoes.count { events.append(.copy) }
@@ -234,7 +259,7 @@ final class FlightWorld {
         var team = state.harness
         team.advance(by: leadEnd - origin, near: leadEnd)
         let sleigh = FlightSegment(start: santaPosition, end: leadEnd + team.seatOffset, lower: 0, upper: 1)
-        let hits = contacts(on: segments, sleigh: sleigh, from: oldEchoes)
+        let hits = contacts(on: segments, sleigh: sleigh, team: team, from: oldEchoes)
         let endTime = resolve(hits, events: &events)
         for segment in segments where segment.lower <= endTime {
             let end = segment.location(at: endTime)
@@ -244,12 +269,18 @@ final class FlightWorld {
         if endTime == 1 { state.harness = team }
         else { state.harness.advance(by: player - origin, near: player) }
         state.velocity = phase == .playing ? (player - origin) * 60 : .zero
+        state.reachedAim = target.map { player.distance(to: $0) <= Self.stoppingDistance } ?? false
         path.append(player)
         guard phase == .playing else { return }
+        // Record one compact silver rig for all delays. Scaling the live
+        // seat vector would cut across bends and miss the rendered sleigh.
+        state.silverHarness.advance(by: player - origin, near: player)
         for i in echoes.indices where !state.dangerous.contains(i) {
             let age = tickIndex - (i + 1) * city.echoTicks
-            let gap = player.distance(to: echoes[i])
-            if (age == 24 && gap > 48) || (age > 24 && gap >= 72) { state.dangerous.insert(i) }
+            guard age >= 24 else { continue }
+            let gap = min(player.distance(to: echoes[i]),
+                          santaPosition.distance(to: history.position(at: age, santa: true)))
+            if (age == 24 && gap > Self.echoContact) || gap >= 72 { state.dangerous.insert(i) }
         }
         snow(on: segments, events: &events)
         history.save(state)
@@ -271,7 +302,8 @@ final class FlightWorld {
         }
     }
 
-    private func contacts(on segments: [FlightSegment], sleigh: FlightSegment, from old: [Vec2]) -> [FlightContact] {
+    private func contacts(on segments: [FlightSegment], sleigh: FlightSegment,
+                          team: FlightHarness, from old: [Vec2]) -> [FlightContact] {
         var hits: [FlightContact] = []
         func check(_ a: Vec2, _ b: Vec2, _ radius: Double, _ kind: FlightContact.Kind) {
             for segment in segments {
@@ -306,19 +338,48 @@ final class FlightWorld {
         }
         if tickIndex > state.protectedUntil {
             for i in old.indices where state.dangerous.contains(i) {
-                check(old[i], echoes[i], 48, .hazard(.past))
+                check(old[i], echoes[i], Self.echoContact, .hazard(.past))
+                let age = tickIndex - (i + 1) * city.echoTicks
+                let from = history.position(at: age - 1, santa: true)
+                let to = history.position(at: age, santa: true)
+                if let u = sleigh.entry(from, to, radius: Self.santaContact) {
+                    hits.append(FlightContact(time: u, kind: .hazard(.past), santaImpact: sleigh.location(at: u)))
+                }
             }
-            for plane in aircraft where !plane.warning {
-                let flight = city.airways[plane.id]
-                guard tickIndex > flight.startTick else { continue }
-                check(flight.point(at: tickIndex - 1), plane.position, 60, .hazard(.aircraft))
+        }
+        for plane in aircraft where !plane.warning {
+            let flight = city.airways[plane.id]
+            guard tickIndex > flight.startTick else { continue }
+            let start = flight.point(at: tickIndex - 1)
+            // Sweep each hitch independently so a bent team doesn't
+            // collide across the empty inside of a tight turn.
+            var first: FlightContact?
+            func sweep(_ part: FlightSegment, radius: Double) {
+                let reach = radius + (plane.kind == .helicopter ? 6 : 0)
+                guard let u = part.entry(start, plane.position, radius: reach),
+                      u < (first?.time ?? .infinity) else { return }
+                let impact = AircraftImpact(flightID: plane.id, kind: plane.kind, position: part.location(at: u))
+                first = FlightContact(time: u, kind: .hazard(.aircraft, impact))
             }
+            for segment in segments { sweep(segment, radius: 60) }
+            let lead = segments.last?.end ?? player
+            for row in 0..<4 {
+                let pair = FlightSegment(start: player + state.harness.pairOffset(row),
+                                         end: lead + team.pairOffset(row), lower: 0, upper: 1)
+                sweep(pair, radius: 65)
+            }
+            sweep(sleigh, radius: 62)
+            if let first { hits.append(first) }
         }
         if let star { check(star, star, 54, .star) }
         return FlightContact.ordered(hits)
     }
 
     private func resolve(_ contacts: [FlightContact], events: inout [FlightEvent]) -> Double {
+        // A slow crossing may outlast the shield. Once absorbed, that same
+        // aircraft must clear every pair before another hit can count.
+        let previous = state.shieldedCrossings
+        state.shieldedCrossings = []
         for contact in contacts {
             switch contact.kind {
             case .house(let id), .rescue(let id):
@@ -336,11 +397,18 @@ final class FlightWorld {
             case .pickup(let kind):
                 state.treats[kind] = .held
                 events.append(.pickup(kind))
-            case .hazard(let hazard):
+            case .hazard(let hazard, let impact):
                 // One charge covers the whole crossing, including simultaneous
                 // hazards. Give the lead time to get clear of the other team.
+                if let impact, previous.contains(impact.flightID) || tickIndex <= state.protectedUntil {
+                    state.shieldedCrossings.insert(impact.flightID)
+                    continue
+                }
                 if tickIndex <= state.protectedUntil { continue }
+                airImpact = impact
+                santaImpact = contact.santaImpact
                 if treats.milk == .held {
+                    if let impact { state.shieldedCrossings.insert(impact.flightID) }
                     state.treats.milk = .spent
                     state.protectedUntil = tickIndex + 90
                     events.append(.used(.milk))
@@ -359,17 +427,23 @@ final class FlightWorld {
     }
 
     /// A short preview only when projected player motion meets this replay.
-    func prediction(for index: Int) -> [Vec2] {
-        guard phase == .playing, state.dangerous.contains(index), threatens(index, within: 39) else { return [] }
+    func prediction(for index: Int, santa: Bool = false) -> [Vec2] {
+        guard phase == .playing, state.dangerous.contains(index),
+              threatens(index, within: 39, santa: santa) else { return [] }
         let start = tickIndex - (index + 1) * city.echoTicks
-        return stride(from: 0, through: min(39, city.echoTicks), by: 3).map { history.position(at: start + $0) }
+        return stride(from: 0, through: min(39, city.echoTicks), by: 3).map {
+            history.position(at: start + $0, santa: santa)
+        }
     }
 
-    private func threatens(_ index: Int, within horizon: Int) -> Bool {
+    private func threatens(_ index: Int, within horizon: Int, santa: Bool = false) -> Bool {
         let start = tickIndex - (index + 1) * city.echoTicks
+        let step = velocity / 60
+        let pace = step.length
         for j in 1...min(horizon, city.echoTicks) {
-            let p = player + velocity * (Double(j) / 60)
-            if p.distance(to: history.position(at: start + j)) <= 48 { return true }
+            let p = santa ? state.harness.futureSeat(after: pace * Double(j)) ?? santaPosition
+                          : player + step * Double(j)
+            if p.distance(to: history.position(at: start + j, santa: santa)) <= (santa ? Self.santaContact : Self.echoContact) { return true }
         }
         return false
     }
@@ -391,7 +465,7 @@ final class FlightWorld {
             events.append(.roof(house.eave))
             if tickIndex - (state.tumbleTick ?? -420) >= 420,
                !city.houses.contains(where: { !delivered.contains($0.id) && player.distance(to: $0.position) <= 90 }),
-               !state.dangerous.contains(where: { threatens($0, within: 45) }),
+               !state.dangerous.contains(where: { threatens($0, within: 45) || threatens($0, within: 45, santa: true) }),
                !aircraft.contains(where: { craft in
                    guard !craft.warning else { return false }
                    let delta = player - craft.position
@@ -415,6 +489,8 @@ final class FlightWorld {
         rewinds += 1
         phase = .playing
         cause = nil
+        airImpact = nil
+        santaImpact = nil
         resetClock()
         return true
     }

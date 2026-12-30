@@ -120,6 +120,7 @@ final class Sleigh {
     var plume: SKNode { wake.root }
     private let future = SKShapeNode()
     private let rim: SKShapeNode
+    private let santaClock: SKShapeNode?
     private let ghost: Bool
     private var cueOutline: SKShapeNode?
     private var cueWave: SKShapeNode?
@@ -158,21 +159,13 @@ final class Sleigh {
         light = node.halo(radius: ghost ? 76 : 103, color: tint, z: -1)
         team = SleighTeam(ghost: ghost)
         node.addChild(team.root)
-        rim = node.ring(ghost ? 16 : 40, ghost ? 0x174864 : 0xffdf89, ghost ? 3.6 : 4.5, z: 4)
         if ghost {
-            rim.fillColor = UIColor(winter: 0xdaffff, 0.93)
+            rim = node.echoClock(radius: 16)
             rim.position = CGPoint(x: -23, y: -20)
-            let hands = CGMutablePath()
-            hands.move(to: CGPoint(x: 0, y: 10))
-            hands.addLine(to: .zero)
-            hands.addLine(to: CGPoint(x: 8, y: -2))
-            let glyph = SKShapeNode(path: hands)
-            glyph.strokeColor = UIColor(winter: 0x174864)
-            glyph.lineCap = .round
-            glyph.lineWidth = 3
-            glyph.zPosition = 5
-            rim.addChild(glyph)
+            santaClock = node.echoClock(radius: 16, santa: true)
         } else {
+            rim = node.ring(40, 0xffdf89, 4.5, z: 4)
+            santaClock = nil
             // The first deer is at the origin of the whole team. Keep the
             // handle independent of the banking, bobbing and trail.
             let outline = node.ring(40, 0x382312, 8.5, z: 3.8)
@@ -235,12 +228,31 @@ final class Sleigh {
         let seat = rig.seatOffset
         positionLights(at: seat)
         light.alpha = world.boostRemaining > 0 && !ghost ? 1 : 0.42 + rig.speed * 0.30
-        if ghost {
-            // The clock marks the only dangerous point on the copy.
+        if let santaClock {
             let armed = world.dangerousEchoes.contains(index - 1)
             node.alpha = armed ? 1 : 0.42
             rim.isHidden = !armed
+            // Both clocks stay upright. The seat offset already includes
+            // the shorter harness and its bend through each turn.
+            santaClock.position = (seat + Vec2(x: 27, y: -24)).cg
+            santaClock.isHidden = !armed
             plume.alpha = armed ? (world.echoes.count > 3 ? 0.44 : 0.66) : 0.25
+            if armed {
+                let leader = world.prediction(for: index - 1)
+                let santa = world.prediction(for: index - 1, santa: true)
+                rim.fillColor = UIColor(winter: leader.isEmpty ? 0xdaffff : 0xffc667, 0.96)
+                santaClock.fillColor = UIColor(winter: santa.isEmpty ? 0xdaffff : 0xffc667, 0.96)
+                if leader.count > 1 || santa.count > 1 {
+                    let path = CGMutablePath()
+                    for preview in [leader, santa] {
+                        for (i, p) in preview.enumerated() {
+                            if i % 4 == 0 { path.move(to: p.cg) } else { path.addLine(to: p.cg) }
+                        }
+                    }
+                    future.path = path
+                    future.isHidden = false
+                }
+            }
         } else {
             let milk = world.treats.milk == .held
             let ready = !world.hasStarted
@@ -263,18 +275,6 @@ final class Sleigh {
         }
         wake.draw(path: seatPath, tick: tick, head: position + seat, boost: !ghost && world.boostRemaining > 0,
                   busy: world.echoes.count > 3, reduced: reduced)
-        if ghost {
-            let preview = world.prediction(for: index - 1)
-            rim.fillColor = UIColor(winter: preview.isEmpty ? 0xdaffff : 0xffc667, 0.96)
-            if preview.count > 1 {
-                let path = CGMutablePath()
-                for (i, p) in preview.enumerated() {
-                    if i % 4 == 0 { path.move(to: p.cg) } else { path.addLine(to: p.cg) }
-                }
-                future.path = path
-                future.isHidden = false
-            }
-        }
     }
 
     private func positionLights(at seat: Vec2) {
@@ -289,6 +289,7 @@ final class Sleigh {
     /// team galloping into a climbing turn as the watch closes over the city.
     func depart() {
         rim.isHidden = true
+        santaClock?.isHidden = true
         cueOutline?.isHidden = true
         cueWave?.isHidden = true
         plume.run(.fadeOut(withDuration: 0.62))
@@ -320,10 +321,13 @@ final class Sleigh {
 @MainActor
 final class AirModel {
     let root=SKNode()
+    private let fuselage=SKNode()
+    private let entryHeading: Vec2
     let rotor=SKNode()
     let warning:SKShapeNode
     var sounded=false
     init(_ route:Airway) {
+        entryHeading = (route.end - route.start).normalized()
         let key = switch route.kind {
         case .jet: "jet"
         case .seaplane: "float"
@@ -332,8 +336,9 @@ final class AirModel {
         }
         let shadow=root.disc(41,0x102339,at:Vec2(x:6,y:-22),z:-2)
         shadow.yScale=0.6; shadow.alpha=0.39
-        root.art(key,126)
-        root.addChild(rotor)
+        root.addChild(fuselage)
+        fuselage.art(key,126)
+        fuselage.addChild(rotor)
         rotor.zPosition=2
         if route.kind == .helicopter {
             rotor.position = CGPoint(x: 4, y: 18)
@@ -344,7 +349,7 @@ final class AirModel {
             }
         } else if route.kind == .jet {
             for i in [-1.0,1.0] {
-                let contrail=root.disc(65,0xe0f3ff,at:Vec2(x:-102,y:14*i),z:-1)
+                let contrail=fuselage.disc(65,0xe0f3ff,at:Vec2(x:-102,y:14*i),z:-1)
                 contrail.yScale=0.044;contrail.alpha=0.75
             }
         } else {
@@ -352,23 +357,29 @@ final class AirModel {
             let prop=rotor.disc(24,0xffefce)
             prop.xScale=0.16
         }
-        let lamp=root.disc(6,0xff9c40,at:Vec2(x:38,y:0),z:3)
+        let lamp=fuselage.disc(6,0xff9c40,at:Vec2(x:38,y:0),z:3)
         lamp.run(.repeatForever(.sequence([.fadeAlpha(to:0.1,duration:0.37),.fadeIn(withDuration:0.24)])))
         let line=CGMutablePath()
         line.move(to:CGPoint(x:49,y:0));line.addLine(to:CGPoint(x:260,y:0))
         warning=SKShapeNode(path:line.copy(dashingWithPhase:0,lengths:[16,12]))
         warning.strokeColor=UIColor(winter:0xffcf83)
         warning.lineWidth=6
-        root.addChild(warning)
+        fuselage.addChild(warning)
         root.isHidden=true
         root.zPosition=45
     }
     func show(_ craft:Aircraft, clock:Double) {
         root.isHidden=false
         root.position=craft.position.cg
-        root.zRotation=atan2(craft.velocity.y,craft.velocity.x)
         root.setScale(craft.warning ? 0.7 : 1)
-        if craft.velocity.x < 0 { root.yScale *= -1 }
+        root.alpha = craft.warning ? 0.62 : 1
+        // Keep the shadow below the craft and roll into the turn without
+        // flipping the artwork each time its nose crosses vertical.
+        fuselage.zRotation=atan2(craft.velocity.y,craft.velocity.x)
+        let heading=craft.velocity.normalized()
+        let alignment=entryHeading.x*heading.x + entryHeading.y*heading.y
+        let bank=1 - 0.09 * (1 - alignment)
+        fuselage.yScale=entryHeading.x < 0 ? -bank : bank
         warning.isHidden = !craft.warning
         if craft.kind == .helicopter {rotor.zRotation=clock*32}
         else {rotor.yScale=cos(clock*50)}

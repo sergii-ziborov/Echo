@@ -2,20 +2,22 @@
 
 Santa has one night to deliver every gift. Tilly, the elf who keeps his pocket watch running, has found a way to borrow a minute. There is a catch. Each borrowed minute puts a silver copy of Santa back on the route you just flew.
 
-**Drag the reindeer in the pulsing gold ring.** Lead the team over a ribboned roof and keep going until Santa’s sleigh crosses it. You can also hold your finger on the roof while the leader flies ahead. Santa tosses a parcel from the sack and the windows light up. Avoid the clock on the silver leader. The rest of its team can pass safely overhead.
+**Drag the reindeer in the pulsing gold ring.** Lead the team over a ribboned roof and keep going until Santa’s sleigh crosses it. You can also hold your finger on the roof while the leader flies ahead. Santa tosses a parcel from the sack and the windows light up. Watch the two clocks on each silver team. Keep your leader clear of the silver leader and Santa clear of his silver double. The other eight reindeer can pass through the copy safely.
 
 One leader and four pairs pull each sleigh. Every delivery lightens Santa’s sack and adds 0.3% of the starting speed for the rest of the city. Rewinding restores both the gifts and the corresponding speed.
 
-Santa’s Time Loop is the 2.0 update to [ECHO](https://apps.apple.com/app/id6811673094). The 30-city journey replaces the space campaign. The game keeps one-finger steering, time-delayed copies and the paired Watch app. Earlier local results have a separate history in Settings. The old levels, research, shop, upgrades, daily challenges and story archive are retired. The US App Store price is **$1.99**. Version 2.0 contains no ads, ad SDKs or in-app purchases.
+Santa’s Time Loop is the 2.0 update to [ECHO](https://apps.apple.com/app/id6811673094). The 30-city journey replaces the space campaign. The game keeps one-finger steering, time-delayed copies and the paired Watch app. Earlier local results have a separate history in Settings. The old levels, research, shop, upgrades, daily challenges and story archive are retired. The US App Store price is **$0.99**. Version 2.0 contains no ads, ad SDKs or in-app purchases.
 
 ## Playing
 
-- **Journey** starts in Rovaniemi. Choose the order of the houses. Lift your finger to stop while the city keeps moving. After a collision you can rewind once or restart.
+- **Journey** starts in Rovaniemi. Choose the order of the houses. Lift your finger to coast briefly to a stop while the city keeps moving. After a collision you can rewind once or restart.
 - **Unhurried** freezes the city when you lift your finger. It allows repeated rewinds and leaves out jet interceptors. Progress earns the same postcards, with separate route records.
 - **Endless Night** counts deliveries across a fixed sequence of cities. One collision closes the run. A visit can be resumed from a saved city boundary.
 - **Apple Watch** has short standalone routes with at most two copies. Remote controls the full iPhone route. Standalone scores remain separate.
 
-Collect a star for a short burst of speed. Milk protects the team from one collision. A gingerbread cookie delivers a gift when the sleigh just misses the roof. The first flight shows where to drag, how to deliver, and which silver reindeer to avoid. Reduce Motion keeps the steering ring steady.
+Start sharp turns a little early. Let all four pairs and Santa’s sleigh clear passing aircraft. In Prague, Lucerne, Istanbul, Tokyo and New York, a helicopter circles back before leaving the city.
+
+Collect a star for a short burst of speed. Milk protects the team from one collision. A gingerbread cookie delivers a gift when the sleigh just misses the roof. The first flight shows where to drag, how to deliver, and how to read the two clocks on a silver team. Reduce Motion keeps the steering ring steady.
 
 The game works offline in English and Russian. Enable **Records → Game Center** to compete in Journey and Endless Night. Only eligible scores earned while signed in count. Watch and Unhurried records stay on the device. [Leaderboard rules and IDs](docs/app-store/GAME_CENTER.md).
 
@@ -58,11 +60,13 @@ The creative assets, achievements and device galleries under `docs/app-store/` a
 
 Эльф-часовщица Тилли подарила Санте ещё одну минуту. Теперь он успеет разнести подарки, но по его следу летят серебряные упряжки из прошлого.
 
-**Тяните за оленя в золотом круге.** Ведите упряжку дальше за крышу с подарком или задержите палец на крыше. Когда над домом окажутся сани, Санта бросит подарок из мешка, и в окнах загорится свет. У каждой упряжки девять оленей. При встрече с копией опасен только вожак с часами.
+**Тяните за оленя в золотом круге.** Ведите упряжку дальше за крышу с подарком или задержите палец на крыше. Когда над домом окажутся сани, Санта бросит подарок из мешка, и в окнах загорится свет. У каждой упряжки девять оленей. Два циферблата на серебряной упряжке отмечают опасные точки. Вожаку нужно разминуться со своим двойником, а Санте — со своим. Остальные восемь оленей могут пролетать сквозь копию.
 
 С каждой доставкой мешок становится меньше, а сани прибавляют 0,3% от начальной скорости до конца города. Отмотка возвращает и подарки, и прежнюю скорость. Звезда ненадолго ускоряет полёт, молоко защищает от одного столкновения, а пряник помогает при небольшом промахе мимо крыши.
 
-Игра стоит **1,99 доллара США** на американской витрине. В версии 2.0 нет рекламы и встроенных покупок. В «Рекордах» можно включить Game Center для «Путешествия» и «Бесконечной ночи». Оставить отзыв можно в настройках. Мультфильм с Тилли, Сантой и оленями доступен в книге на главном экране.
+Игра стоит **0,99 доллара США** на американской витрине. В версии 2.0 нет рекламы и встроенных покупок. В «Рекордах» можно включить Game Center для «Путешествия» и «Бесконечной ночи». Оставить отзыв можно в настройках. Мультфильм с Тилли, Сантой и оленями доступен в книге на главном экране.
+
+Начинай резкий поворот чуть заранее. Если отпустить палец, сани ещё немного пролетят по инерции. Самолёт или вертолёт может задеть любого оленя или сами сани. В Праге, Люцерне, Стамбуле, Токио и Нью-Йорке вертолёт делает круг перед вылетом из города.
 
 В «Путешествии» можно один раз отмотать неудачный полёт. В режиме «Без спешки» при отпускании пальца время останавливается, а число отмоток не ограничено. В «Бесконечной ночи» серия длится до первого столкновения. Прежние результаты ECHO можно посмотреть в настройках, если они были на устройстве перед обновлением.
 

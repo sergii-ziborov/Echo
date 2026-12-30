@@ -353,7 +353,8 @@ final class FlightScene: SKScene {
                 assisted = kind == .gingerbread
                 WinterSound.shared.play(.glint, rate: kind == .milk ? 0.91 : 1.22)
                 if !reduce {
-                    SnowLight.burst(on: effects, at: world.player,
+                    let spot = kind == .milk ? world.impactPosition : world.player
+                    SnowLight.burst(on: effects, at: spot,
                                     tint: kind == .milk ? 0x82edff : 0xffba40, radius: 153, count: 20)
                 }
             case .star, .copy:
@@ -371,7 +372,11 @@ final class FlightScene: SKScene {
                 if !reduce {
                     sleds[0].shell.run(.sequence([.moveBy(x:0,y:26,duration:0.12),.moveBy(x:0,y:-26,duration:0.18),
                                                  .rotate(byAngle:0.34,duration:0.1)]))
-                    powder(at:world.player)
+                    let spot = world.impactPosition
+                    if world.airImpact != nil {
+                        SnowLight.burst(on: effects, at: spot, tint: 0xff994d, radius: 130, count: 16)
+                    }
+                    powder(at: spot)
                 }
             case .won:
                 clearInput()
