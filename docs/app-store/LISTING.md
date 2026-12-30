@@ -1,6 +1,6 @@
 # App Store listing · ECHO 1.0.0
 
-These are the live English (U.S.) and Russian product-page texts. Keep the description factual as the game changes. Apple limits subtitles to 30 characters, promotional text to 170 characters, descriptions to 4,000 characters, and keywords to 100 bytes.
+This file preserves the English (U.S.) and Russian text for the original release. See [Santa’s Time Loop](../santa/store/README.md) for the new artwork and screenshots. Keep the description factual as the game changes. Apple limits subtitles to 30 characters, promotional text to 170 characters, descriptions to 4,000 characters, and keywords to 100 bytes.
 
 ## English (U.S.)
 

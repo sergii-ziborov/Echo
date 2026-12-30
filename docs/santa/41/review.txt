@@ -1,0 +1,9 @@
+iOS 2.0.1 (41) — app 6811673094
+Version 7a9b1149-2fcd-4f10-8ba7-80a772e8004a WAITING_FOR_REVIEW MANUAL
+Build bff05b27-8f78-4c04-a388-74c4a180cc84 VALID
+Submission a181e1b9-ef2b-4fa3-affb-57f946bd40c6 WAITING_FOR_REVIEW 2026-12-30T03:33:44.76Z
+Item YTE4MWUxYjktZWYyYi00ZmEzLWFmZmItNTdmOTQ2YmQ0MGM2fDZ8ODk5Mjk5NjE3 7a9b1149-2fcd-4f10-8ba7-80a772e8004a READY_FOR_REVIEW
+Game Center enabled, age rating declaration advertising=false
+Header and Search Results associated with ru and en-US
+26 localized screenshots COMPLETE, checksums and order verified
+iPhone previews retained from 2.0.0

@@ -1,4 +1,8 @@
-# Santa’s Time Loop 2.0.0
+# Santa’s Time Loop
+
+[Обложки и скриншоты App Store](store/README.md) · [Состояние выпусков](status.md)
+
+[Сборка 41, оформление App Store](41/README.md) · [Сборка 40, обучение и Game Center](40/README.md) · [Сборка 39, управление за вожака](39/README.md) · [Сборка 38, анимация](38/README.md) · [Сборка 37, карты](37/README.md)
 
 [Сборка 36, упряжка и подарки](36/README.md) · [Сборка 35, мост и транспорт](35/README.md) · [Сборка 34, App Review и материалы магазина](34/README.md) · [Сборка 33, мультфильм и сказка](33/README.md) · [Сборка 32, полёты и перемотка](32/README.md)
 

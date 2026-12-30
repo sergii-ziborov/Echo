@@ -47,11 +47,12 @@ python3 docs/cities/tools/verify.py
 
 ## Release material
 
-- [Candidate evidence](docs/santa) and [city references](docs/cities)
+- [App Store header, search artwork and localized screenshots](docs/santa/store/README.md)
+- [Build and review history](docs/santa/status.md) and [city references](docs/cities)
 - [English and Russian metadata](docs/app-store/LOCALIZATIONS.md) and [review checklist](docs/app-store/REVIEW.md)
 - [Website preview](website/README.md), [support](ABOUT.md), [privacy](PRIVACY.md), [terms](TERMS.md) and [repository permissions](LICENSE)
 
-The older media in `docs/app-store/iphone*`, `ipad`, `watch` and `achievements` documents ECHO 1.x. See [the current release record](docs/santa/status.md) for build, testing and review details.
+The creative assets, achievements and device galleries under `docs/app-store/` are archived ECHO 1.x material.
 
 ## По-русски
 
@@ -64,5 +65,7 @@ The older media in `docs/app-store/iphone*`, `ipad`, `watch` and `achievements` 
 Игра стоит **1,99 доллара США** на американской витрине. В версии 2.0 нет рекламы и встроенных покупок. В «Рекордах» можно включить Game Center для «Путешествия» и «Бесконечной ночи». Оставить отзыв можно в настройках. Мультфильм с Тилли, Сантой и оленями доступен в книге на главном экране.
 
 В «Путешествии» можно один раз отмотать неудачный полёт. В режиме «Без спешки» при отпускании пальца время останавливается, а число отмоток не ограничено. В «Бесконечной ночи» серия длится до первого столкновения. Прежние результаты ECHO можно посмотреть в настройках, если они были на устройстве перед обновлением.
+
+[Обложки и скриншоты App Store](docs/santa/store/README.md) · [Сборки и проверка Apple](docs/santa/status.md)
 
 [Поддержка](mailto:sergii.ziborov@gmail.com) · [Конфиденциальность](website/sources/privacy.ru.md) · [Условия](website/sources/terms.ru.md)
