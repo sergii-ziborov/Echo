@@ -91,7 +91,9 @@ struct WristFrame: Equatable, Sendable {
         let city = City.all[cityNumber - 1]
         let limit = run == 0 ? min(2, city.echoLimit) : city.echoLimit
         guard echoes.count < limit else { return nil }
-        return max(0, ((echoes.count + 1) * city.echoTicks - tick + 59) / 60)
+        let remaining = max(0, (echoes.count + 1) * city.echoTicks - tick)
+        let percent = mode & 2 != 0 ? City.nightSpeedPercent(at: visitIndex) : 100
+        return Int(ceil(Double(remaining) * 100 / Double(60 * percent)))
     }
 
     func isLit(_ id: Int) -> Bool { (0..<64).contains(id) && delivered & (1 << id) != 0 }

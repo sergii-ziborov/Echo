@@ -51,7 +51,7 @@ struct FlightReplay: Equatable, Sendable {
             } else {
                 for _ in 0..<command.ticks {
                     guard world.phase == .playing else { return nil }
-                    world.step(dt: FlightWorld.tickDuration, target: command.target)
+                    world.step(dt: world.tickInterval, target: command.target)
                 }
             }
         }

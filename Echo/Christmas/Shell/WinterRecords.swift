@@ -36,6 +36,7 @@ struct WinterRecords: View {
                         .shadow(color: .black.opacity(0.29), radius: 4, y: 3)
                     }.buttonStyle(.plain)
                         .accessibilityElement(children: .combine)
+                    MedalCase(book: book)
                     leaderboards
                 }
             } right: {
@@ -217,6 +218,118 @@ struct WinterRecords: View {
                                    startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: 17))
         .overlay(RoundedRectangle(cornerRadius: 17).stroke(Color.snowBlue.opacity(0.19), lineWidth: 0.8))
         .accessibilityElement(children: .combine)
+    }
+}
+
+private struct MedalCase: View {
+    let book: FlightBook
+    @State private var expanded = false
+    @Environment(\.accessibilityReduceMotion) private var reduced
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let earned = book.medals
+        let medals = FlightMedal.allCases
+        let title = book.text("Medals", "Медали")
+        StoryPanel(frost: false) {
+            VStack(spacing: 0) {
+                Button {
+                    withAnimation(reduced ? nil : .easeInOut(duration: 0.22)) { expanded.toggle() }
+                } label: {
+                    VStack(spacing: 9) {
+                        HStack(spacing: 9) {
+                            Text(title).font(.system(.title3, design: .serif, weight: .bold))
+                            Spacer(minLength: 0)
+                            Text("\(earned.count) / \(medals.count)").monospacedDigit()
+                                .foregroundStyle(Color.winterGold)
+                            Image(systemName: expanded ? "chevron.up" : "chevron.down")
+                        }
+                        .font(.system(.subheadline, design: .rounded, weight: .bold))
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                        if !expanded {
+                            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 5), count: 5), spacing: 8) {
+                                ForEach(medals) { medal in
+                                    FlightMedallion(medal: medal, earned: earned.contains(medal), size: 38)
+                                }
+                            }
+                        }
+                    }.frame(minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("records.medals")
+                .accessibilityLabel(title)
+                .accessibilityValue(book.text("\(earned.count) of \(medals.count) earned",
+                                              "Получено \(earned.count) из \(medals.count)"))
+                .accessibilityHint(expanded ? book.text("Hide the list", "Скрыть список")
+                                            : book.text("Show how to earn each medal", "Как получить каждую медаль"))
+                if expanded {
+                    ForEach(medals) { medal in
+                        Divider().overlay(Color.winterGold.opacity(0.32)).padding(.vertical, 12)
+                        detail(medal, earned: earned.contains(medal))
+                    }
+                }
+            }
+        }
+    }
+
+    private func detail(_ medal: FlightMedal, earned: Bool) -> some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 13))
+        let title = medal.title(russian: book.russian)
+        let condition = medal.requirement(russian: book.russian)
+        let status = earned ? book.text("Earned", "Получена") : book.text("Locked", "Не получена")
+        return layout {
+            FlightMedallion(medal: medal, earned: earned, size: 46)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(.system(.headline, design: .rounded, weight: .bold))
+                    .foregroundStyle(earned ? Color.winterGold : .winterCream)
+                Text(condition).font(.system(.subheadline, design: .rounded)).foregroundStyle(Color.snowBlue)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(title). \(status). \(condition)")
+    }
+}
+
+/// Shared by the in-flight award and the collection. The enclosing view
+/// supplies the localized name, progress or VoiceOver announcement.
+struct FlightMedallion: View {
+    let medal: FlightMedal
+    let earned: Bool
+    let size: CGFloat
+
+    var body: some View {
+        let silver = LinearGradient(colors: [.snowBlue.opacity(0.62), .storyBlue, .snowBlue.opacity(0.37)],
+                                    startPoint: .topLeading, endPoint: .bottomTrailing)
+        let enamel = LinearGradient(colors: [.winterRed, .holly, Color(red: 0.34, green: 0.04, blue: 0.08)],
+                                    startPoint: .topLeading, endPoint: .bottomTrailing)
+        return ZStack {
+            Circle().fill(Color.polarNight).offset(y: size * 0.045)
+            Circle().fill(earned ? LinearGradient.brass : silver)
+            Circle().inset(by: size * 0.065).fill(earned ? enamel : LinearGradient.velvet)
+            Circle().inset(by: size * 0.115)
+                .stroke((earned ? Color.winterGold : .snowBlue).opacity(earned ? 0.62 : 0.18),
+                        lineWidth: size * 0.024)
+            Image(systemName: medal.symbol).resizable().scaledToFit().fontWeight(.bold)
+                .frame(width: size * 0.52, height: size * 0.46)
+                .foregroundStyle(earned ? Color.winterCream : .snowBlue.opacity(0.54))
+                .shadow(color: .black.opacity(0.45), radius: 0.8, y: 1)
+            if earned {
+                StoryStar(size: size * 0.32).offset(x: -size * 0.31, y: -size * 0.31)
+            } else {
+                Image(systemName: "lock.fill").font(.system(size: size * 0.20, weight: .bold))
+                    .frame(width: size * 0.37, height: size * 0.37)
+                    .foregroundStyle(Color.snowBlue).background(Color.polarNight, in: Circle())
+                    .overlay(Circle().strokeBorder(Color.snowBlue.opacity(0.52), lineWidth: 0.8))
+                    .offset(x: size * 0.32, y: size * 0.32)
+            }
+        }
+        .frame(width: size, height: size)
+        .shadow(color: earned ? Color.winterGold.opacity(0.39) : .clear, radius: size * 0.13)
+        .accessibilityHidden(true)
     }
 }
 

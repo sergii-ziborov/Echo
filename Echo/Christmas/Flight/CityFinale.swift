@@ -295,7 +295,8 @@ final class FlightDemo {
     init?(_ city:City) {
         let args=CommandLine.arguments
         sheet=args.contains("-citySheet")
-        guard sheet || (args.firstIndex(of:"-santa").map { args.indices.contains($0+1) && args[$0+1]==city.id } ?? false) else { return nil }
+        let night = args.contains("-nightFlight") && (args.contains("-fly") || args.contains("-freeze"))
+        guard sheet || night || (args.firstIndex(of:"-santa").map { args.indices.contains($0+1) && args[$0+1]==city.id } ?? false) else { return nil }
         enabled=sheet || args.contains("-fly") || args.contains("-freeze")
 
         correction=args.contains("-mistake")

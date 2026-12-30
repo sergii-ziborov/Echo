@@ -40,8 +40,8 @@ struct SettingsView: View {
             Button(book.text("Reset journey", "Сбросить путешествие"), role: .destructive) { book.resetJourney() }
             Button(book.text("Cancel", "Отмена"), role: .cancel) {}
         } message: {
-            Text(book.text("Your settings and ECHO history will stay on this device.",
-                           "Настройки и история ECHO останутся на устройстве."))
+            Text(book.text("You keep your medals, Endless Night access, settings and ECHO history.",
+                           "Медали, доступ к Бесконечной ночи, настройки и история ECHO сохранятся."))
         }
     }
 

@@ -12,12 +12,14 @@ Santa’s Time Loop is the 2.0 update to [ECHO](https://apps.apple.com/app/id681
 
 - **Journey** starts in Rovaniemi. Choose the order of the houses. Lift your finger to coast briefly to a stop while the city keeps moving. After a collision you can rewind once or restart.
 - **Unhurried** freezes the city when you lift your finger. It allows repeated rewinds and leaves out jet interceptors. Progress earns the same postcards, with separate route records.
-- **Endless Night** counts deliveries across a fixed sequence of cities. One collision closes the run. A visit can be resumed from a saved city boundary.
+- **Endless Night** opens after all 30 postcards. Players with a saved run or a previous Endless Night score keep access. Every three cities the level increases. The tempo rises from 100% to 147% by level 10, then stays there while the level and score continue to grow. A crash ends the run. Save and exit between cities to keep your score and pace.
 - **Apple Watch** has short standalone routes with at most two copies. Remote controls the full iPhone route. Standalone scores remain separate.
 
 Start sharp turns a little early. Let all four pairs and Santa’s sleigh clear passing aircraft. In Prague, Lucerne, Istanbul, Tokyo and New York, a helicopter circles back before leaving the city.
 
 Collect a star for a short burst of speed. Milk protects the team from one collision. A gingerbread cookie delivers a gift when the sleigh just misses the roof. The first flight shows where to drag, how to deliver, and how to read the two clocks on a silver team. Reduce Motion keeps the steering ring steady.
+
+Ten medals light up at the edge of the screen as you earn them. Tap **Medals** in Records to see the goals. Medals stay on this device, including after a Journey reset.
 
 The game works offline in English and Russian. Enable **Records → Game Center** to compete in Journey and Endless Night. Only eligible scores earned while signed in count. Watch and Unhurried records stay on the device. [Leaderboard rules and IDs](docs/app-store/GAME_CENTER.md).
 
@@ -68,7 +70,9 @@ The creative assets, achievements and device galleries under `docs/app-store/` a
 
 Начинай резкий поворот чуть заранее. Если отпустить палец, сани ещё немного пролетят по инерции. Самолёт или вертолёт может задеть любого оленя или сами сани. В Праге, Люцерне, Стамбуле, Токио и Нью-Йорке вертолёт делает круг перед вылетом из города.
 
-В «Путешествии» можно один раз отмотать неудачный полёт. В режиме «Без спешки» при отпускании пальца время останавливается, а число отмоток не ограничено. В «Бесконечной ночи» серия длится до первого столкновения. Прежние результаты ECHO можно посмотреть в настройках, если они были на устройстве перед обновлением.
+В «Путешествии» можно один раз отмотать неудачный полёт. В режиме «Без спешки» при отпускании пальца время останавливается, а число отмоток не ограничено. «Бесконечная ночь» открывается после 30 открыток. Если уже есть рекорд или сохранённая серия, доступ останется. Каждые три города уровень повышается. К десятому уровню темп достигает 147%, дальше растут уровень и счёт. Первая авария завершает серию. Между городами можно сохранить серию и выйти.
+
+Десять медалей загораются сбоку во время полёта. Чтобы увидеть условия, нажмите «Медали» в «Рекордах». Медали сохраняются на устройстве даже после сброса Путешествия. Прежние результаты ECHO можно посмотреть в настройках, если они были на устройстве перед обновлением.
 
 [Обложки и скриншоты App Store](docs/santa/store/README.md) · [Сборки и проверка Apple](docs/santa/status.md)
 

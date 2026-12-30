@@ -183,6 +183,8 @@ struct FlightSave: Codable, Equatable {
     var records: [String: CityRecord] = [:]
     var night: NightVisit?
     var bestNight = 0
+    var medalIDs: Set<String>?
+    var nightPass: Bool?
     var watchBest = 0
     var lastAttempt: UUID?
     var destination: WinterDestination?

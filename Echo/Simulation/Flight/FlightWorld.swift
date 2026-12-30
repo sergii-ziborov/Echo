@@ -47,6 +47,9 @@ struct FlightFlyby {
 /// here. A nil target denotes a released finger, not a command to fly home.
 final class FlightWorld {
     static let tickDuration = 1.0 / 60
+    /// Real seconds per simulation tick. A faster night shortens the whole
+    /// clock, keeping aircraft, replays, pickups and Santa on the same route.
+    let tickInterval: TimeInterval
     static let coreRadius = 24.0
     private static let echoContact = 2 * coreRadius
     private static let santaContact = 42.0 // smaller silver sleigh, clear of its reins
@@ -80,14 +83,25 @@ final class FlightWorld {
     private var frozen = true
 
     var tickIndex: Int { state.tick }
-    var time: TimeInterval { Double(tickIndex) / 60 }
-    var echoInterval: TimeInterval { city.echoInterval }
+    var time: TimeInterval { Double(tickIndex) * tickInterval }
+    var echoInterval: TimeInterval { Double(city.echoTicks) * tickInterval }
     var hasStarted: Bool { tickIndex > 0 }
     var player: Vec2 { state.player }
     var santaPosition: Vec2 { player + state.harness.seatOffset }
     var velocity: Vec2 { state.velocity }
     var distance: Double { state.distance }
     var delivered: Set<Int> { state.delivered }
+    // Rewinding restores these times with the corresponding houses. An
+    // undone delivery cannot be counted again toward the same streak.
+    var madeExpressRun: Bool {
+        zip(state.deliveryTicks, state.deliveryTicks.dropFirst(2)).contains {
+            Double($1 - $0) * tickInterval <= 5 + 1e-9
+        }
+    }
+    var deliveredWithStar: Bool {
+        guard let star = state.pickupTick else { return false }
+        return state.deliveryTicks.contains { $0 > star && $0 <= star + 180 }
+    }
     var dangerousEchoes: Set<Int> { state.dangerous }
     var treats: TreatPouch { state.treats }
     var protected: Bool { tickIndex < state.protectedUntil }
@@ -95,7 +109,7 @@ final class FlightWorld {
     var lastTumbleTick: Int? { state.tumbleTick }
     var boostRemaining: TimeInterval {
         guard let pickup = state.pickupTick else { return 0 }
-        return Double(max(0, pickup + 180 - tickIndex)) / 60
+        return Double(max(0, pickup + 180 - tickIndex)) * tickInterval
     }
     var star: Vec2? {
         guard state.pickupTick == nil, let t = city.starTick, t < tickIndex, tickIndex <= t + 240 else { return nil }
@@ -103,10 +117,10 @@ final class FlightWorld {
     }
     var nextEchoIn: TimeInterval? {
         guard echoes.count < city.echoLimit else { return nil }
-        return Double((echoes.count + 1) * city.echoTicks - tickIndex) / 60
+        return Double((echoes.count + 1) * city.echoTicks - tickIndex) * tickInterval
     }
     var canRewind: Bool { phase == .crashed && !endless && (relaxed || rewinds == 0) }
-    private var fraction: Double { frozen || phase != .playing ? 1 : min(1, accumulator * 60) }
+    private var fraction: Double { frozen || phase != .playing ? 1 : min(1, accumulator / tickInterval) }
     var interpolatedPlayer: Vec2 {
         guard tickIndex > 0 else { return player }
         return history.position(at: tickIndex - 1).lerp(player, fraction)
@@ -120,6 +134,7 @@ final class FlightWorld {
 
     init(city: City, relaxed: Bool = false, endless: Bool = false) {
         self.city = city
+        tickInterval = Self.tickDuration / (endless ? city.clockRate : 1)
         treatSpots = city.treatSpots
         self.endless = endless
         self.relaxed = relaxed && !endless
@@ -166,8 +181,8 @@ final class FlightWorld {
         frozen = false
         accumulator += dt
         var events: [FlightEvent] = []
-        while accumulator + 1e-10 >= Self.tickDuration && phase == .playing {
-            accumulator = max(0, accumulator - Self.tickDuration)
+        while accumulator + 1e-10 >= tickInterval && phase == .playing {
+            accumulator = max(0, accumulator - tickInterval)
             awaitingMovement = false
             tick(target: destination, events: &events)
         }
@@ -384,6 +399,7 @@ final class FlightWorld {
             switch contact.kind {
             case .house(let id), .rescue(let id):
                 guard state.delivered.insert(id).inserted else { continue }
+                state.deliveryTicks.append(tickIndex)
                 if case .rescue = contact.kind {
                     state.treats.gingerbread = .spent
                     events.append(.used(.gingerbread))

@@ -29,6 +29,9 @@ final class SantaBookTests: XCTestCase {
     @MainActor func testAll30WithMixedDifficultiesAndLastCityReplay() throws {
         let b = book()
         XCTAssertEqual(b.completed, 0)
+        XCTAssertFalse(b.nightUnlocked)
+        XCTAssertThrowsError(try b.startEndless())
+        XCTAssertNil(b.checkpoint)
         XCTAssertThrowsError(try b.begin(FlightRequest(city: City.all[1])))
         for city in City.all {
             let request = FlightRequest(city: city, relaxed: city.number.isMultiple(of: 2))
@@ -40,6 +43,7 @@ final class SantaBookTests: XCTestCase {
             XCTAssertEqual(next?.city.number, city.number < 30 ? city.number + 1 : nil)
             _ = try b.finish(request, world: world)
             XCTAssertEqual(b.completed, city.number)
+            XCTAssertEqual(b.nightUnlocked, city.number == City.all.count)
             XCTAssertEqual(score, b.score)
             XCTAssertEqual(b.record(city)?.clean == nil, request.relaxed)
             XCTAssertEqual(book().destination, b.destination)
@@ -56,6 +60,12 @@ final class SantaBookTests: XCTestCase {
         XCTAssertGreaterThan(b.score, old)
         XCTAssertEqual(b.completed, 30)
         XCTAssertLessThanOrEqual(b.record(replay.city)!.line.count, 97)
+        XCTAssertTrue(b.medals.isSuperset(of: [.atlas, .fiveSeals, .firstLight, .express]))
+        let reopened = book()
+        XCTAssertTrue(reopened.nightUnlocked)
+        let night = try reopened.startEndless()
+        XCTAssertEqual(night.gifts, 0)
+        XCTAssertEqual(night.visit, 0)
     }
 
     @MainActor func testUncommittedVictoryCanBeRetriedAndPendingArrivalSurvivesRestart() throws {
@@ -82,8 +92,13 @@ final class SantaBookTests: XCTestCase {
     }
 
     @MainActor func testEndlessCheckpointIsConsumedOnlyOnce() throws {
+        // An older install can have a saved night before finishing Journey.
+        var legacy = FlightSave()
+        legacy.night = NightVisit()
+        try FlightStorage(directory: directory).write(legacy)
         let initial = book()
-        let first = try initial.startEndless()
+        XCTAssertTrue(initial.nightUnlocked)
+        let first = FlightRequest(night: try XCTUnwrap(initial.checkpoint))
         try initial.begin(first)
         let second = try XCTUnwrap(initial.finish(first, world: fly(first)))
         XCTAssertEqual(second.visit, 1)
@@ -109,6 +124,82 @@ final class SantaBookTests: XCTestCase {
         XCTAssertNil(try interrupted.finish(fresh, world: run))
         XCTAssertNil(interrupted.checkpoint)
         XCTAssertEqual(interrupted.endlessBest, max(second.gifts, run.delivered.count))
+    }
+
+    @MainActor func testMedalsSurviveAbandonmentAndIgnoreDuplicateCallbacks() throws {
+        let b = book()
+        XCTAssertTrue(b.medals.isEmpty)
+        let request = FlightRequest(city: b.current)
+        let world = FlightWorld(city: request.city)
+        let first = request.city.houses[0].position
+        for _ in 0..<150 { world.step(dt: 1 / 60, target: first) }
+        b.recordDelivery(request, world: world)
+        XCTAssertTrue(b.medals.isEmpty, "An inactive visit cannot award a medal")
+        try b.begin(request)
+        b.recordDelivery(request, world: world)
+        b.recordDelivery(request, world: world)
+        XCTAssertEqual(b.medals, [.firstLight])
+        try b.abandon(request)
+        XCTAssertEqual(book().medals, [.firstLight])
+        XCTAssertEqual(b.completed, 0)
+        XCTAssertFalse(b.nightUnlocked)
+    }
+
+    @MainActor func testLegacyScoreRestoresOnlyEarnedBadgesAndNightSpeed() throws {
+        var legacy = FlightSave()
+        legacy.bestNight = 49
+        try FlightStorage(directory: directory).write(legacy)
+        let b = book()
+        XCTAssertTrue(b.nightUnlocked)
+        XCTAssertEqual(b.medals, [.firstLight, .firstNight, .secondWind])
+        var request = try b.startEndless()
+        for i in 0..<4 {
+            try b.begin(request)
+            let world = fly(request)
+            let next = try XCTUnwrap(b.finish(request, world: world))
+            XCTAssertEqual(try b.finish(request, world: world), next)
+            XCTAssertEqual(next.visit, i + 1)
+            XCTAssertEqual(next.gifts, request.gifts + request.city.houses.count)
+            XCTAssertEqual(next, FlightRequest(night: try XCTUnwrap(book().checkpoint)))
+            XCTAssertEqual(next.city.clockRate, Double(City.nightSpeedPercent(at: i + 1)) / 100)
+            request = next
+        }
+        XCTAssertEqual(b.completed, 0)
+        XCTAssertEqual(b.score, 0)
+        XCTAssertFalse(b.medals.contains(.atlas))
+        XCTAssertEqual(FlightMedal.night(score: 50).subtracting(FlightMedal.night(score: 49)), [.fifty])
+        XCTAssertEqual(FlightMedal.night(score: 100).subtracting(FlightMedal.night(score: 99)), [.century])
+        let total = City.all.reduce(0) { $0 + $1.houses.count }
+        XCTAssertFalse(FlightMedal.night(score: total - 1).contains(.polarCircle))
+        XCTAssertTrue(FlightMedal.night(score: total).contains(.polarCircle))
+    }
+
+    @MainActor func testStarDeliveryAndEarnedAccessSurviveJourneyReset() throws {
+        var save = FlightSave()
+        for city in City.all { save.records[city.id] = CityRecord(normal: 2400, clean: 2400) }
+        try FlightStorage(directory: directory).write(save)
+        let b = book()
+        let city = try XCTUnwrap(City.all.first { $0.id == "nyc" })
+        let request = FlightRequest(city: city, replay: true)
+        try b.begin(request)
+        let world = FlightWorld(city: city)
+        var goals = city.houses.map(\.position)
+        goals.insert(try XCTUnwrap(city.starPosition), at: 7)
+        for goal in goals {
+            while world.phase == .playing, world.tickIndex < 2000,
+                  goal == goals.last || world.player.distance(to: goal) > 18 {
+                world.step(dt: 1 / 60, target: goal)
+            }
+        }
+        XCTAssertEqual(world.phase, .won)
+        XCTAssertTrue(world.deliveredWithStar)
+        try b.finish(request, world: world)
+        XCTAssertTrue(b.medals.isSuperset(of: [.fiveSeals, .atlas, .starlight]))
+        let medals = b.medals
+        b.resetJourney()
+        XCTAssertEqual(book().completed, 0)
+        XCTAssertTrue(book().nightUnlocked)
+        XCTAssertEqual(book().medals, medals)
     }
 
     @MainActor func testMigrationPreservesEchoWithoutUnlockingOrReadingSalesState() throws {

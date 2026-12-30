@@ -3,6 +3,38 @@ import XCTest
 /// Isolated preview books prevent test runs from touching a real saved journey.
 final class SantaMinuteUITests: XCTestCase {
     @MainActor
+    func testEndlessNightUnlockAndFlight() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-nightGate", "-russian", "-sampleAlbum", "29"]
+        app.launch()
+        XCTAssertTrue(app.buttons["В путешествие"].waitForExistence(timeout: 22))
+        XCTAssertFalse(app.buttons["Начать ночь"].exists)
+        app.launchArguments = ["-nightGate", "-russian", "-sampleAlbum", "30"]
+        app.launch()
+        let start = app.buttons["Начать ночь"]
+        XCTAssertTrue(start.waitForExistence(timeout: 22))
+        XCTAssertTrue(app.buttons["Открыть альбом"].exists)
+        start.tap()
+        let count = app.descendants(matching: .any)["Подарков доставлено"]
+        XCTAssertTrue(count.waitForExistence(timeout: 15))
+        XCTAssertEqual(count.value as? String, "0 / 5")
+        XCTAssertTrue(app.buttons["Пауза"].exists)
+    }
+
+    @MainActor
+    func testMedalCollectionShowsUnlockConditions() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-records", "-russian", "-sampleAlbum", "5"]
+        app.launch()
+        let collection = app.buttons["records.medals"]
+        XCTAssertTrue(collection.waitForExistence(timeout: 18))
+        collection.tap()
+        let express = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label CONTAINS %@", "Доставь три подарка за пять секунд")).firstMatch
+        XCTAssertTrue(express.waitForExistence(timeout: 5))
+    }
+
+    @MainActor
     func testBookPauseAndSkipReturnToReading() {
         let app = XCUIApplication()
         app.launchArguments = ["-minuteBook", "-russian"]

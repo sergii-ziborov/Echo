@@ -100,4 +100,80 @@ final class FlightCatalogTests: XCTestCase {
         XCTAssertEqual(Array(order[40..<50]), [24, 25, 26, 27, 28, 29, 30, 21, 22, 23])
         XCTAssertEqual(order[50], 27)
     }
+
+    func testNightAdvancesEveryThreeCitiesAndKeepsTheSamePaceOnResume() {
+        XCTAssertEqual(City.nightLevel(at: -1), 1)
+        XCTAssertEqual(City.nightSpeedPercent(at: 0), 100)
+        for depth in 0..<60 {
+            let city = City.endless(seed: 1, depth: depth)
+            let pace = City.nightSpeedPercent(at: depth)
+            XCTAssertEqual(city, City.endless(seed: .max, depth: depth))
+            XCTAssertEqual(City.nightLevel(at: depth), depth / 3 + 1)
+            XCTAssertEqual(city.clockRate, Double(pace) / 100)
+            XCTAssertEqual(city.wrist, City.all[city.number - 1].wrist)
+            XCTAssertEqual(City.all[city.number - 1].clockRate, 1)
+            let prior = City.nightSpeedPercent(at: depth - 1)
+            if depth.isMultiple(of: 3), (3...27).contains(depth) {
+                XCTAssertGreaterThan(pace, prior)
+            } else {
+                XCTAssertEqual(pace, prior)
+            }
+        }
+        XCTAssertEqual(City.nightSpeedPercent(at: .max), 147)
+        XCTAssertGreaterThan(City.nightLevel(at: .max), City.nightLevel(at: 60))
+        XCTAssertTrue((21...30).contains(City.endless(depth: .max).number))
+    }
+
+    func testFastNightRunsAtTheSameSpeedOnPhoneAndRemoteAndReplaysTickForTick() throws {
+        let depth = 41
+        let city = City.endless(depth: depth)
+        let fast = FlightWorld(city: city, endless: true)
+        let normal = FlightWorld(city: City.all[city.number - 1])
+        let goal = city.houses[0].position
+        let initial = WristFrame(world: fast, paused: false, run: 1, sequence: 1, visitIndex: depth, endless: true)
+        let decoded = try XCTUnwrap(WristFrame(data: initial.data))
+        let remaining = try XCTUnwrap(fast.nextEchoIn)
+        XCTAssertEqual(decoded.echoSecond, Int(ceil(remaining)))
+        XCTAssertLessThan(remaining, try XCTUnwrap(normal.nextEchoIn))
+        XCTAssertNotEqual(decoded.echoSecond, Int(ceil(normal.echoInterval)))
+        for _ in 0..<100 {
+            fast.step(dt: 1.0 / 60, target: goal)
+            normal.step(dt: 1.0 / 60, target: goal)
+        }
+        XCTAssertEqual(normal.tickIndex, 100)
+        XCTAssertEqual(fast.tickIndex, 147)
+        XCTAssertEqual(fast.time, normal.time, accuracy: 1e-8)
+        XCTAssertEqual(fast.echoInterval, normal.echoInterval / 1.47, accuracy: 1e-8)
+        #if DEBUG
+        let played = try XCTUnwrap(fast.replay.playback())
+        XCTAssertEqual(played.path, fast.path)
+        XCTAssertEqual(played.santaPosition, fast.santaPosition)
+        #endif
+        fast.step(dt: 0.251, target: goal)
+        XCTAssertTrue(fast.needsPause)
+        XCTAssertEqual(fast.tickIndex, 147)
+    }
+
+    func testNightRoutesAndRotatedLastTenAtRealFrameRates() {
+        // One whole circuit and all ten expert maps in a later permutation.
+        // Change targets once per frame, even when multiple physics ticks run.
+        for hz in [30, 60, 120] {
+            for depth in Array(0..<30) + Array(40..<50) {
+                let city = City.endless(depth: depth)
+                let world = FlightWorld(city: city, endless: true)
+                var frames = 0
+                for house in city.houses {
+                    while world.phase == .playing, frames < 60 * hz,
+                          house == city.houses.last || world.player.distance(to: house.position) > FlightWorld.stoppingDistance {
+                        world.step(dt: 1.0 / Double(hz), target: house.position)
+                        frames += 1
+                    }
+                }
+                let detail = "\(city.id) at depth \(depth), \(hz) Hz"
+                XCTAssertEqual(world.phase, .won, detail)
+                XCTAssertNotEqual(world.treats.milk, .spent, detail)
+                XCTAssertEqual(world.delivered.count, city.houses.count, detail)
+            }
+        }
+    }
 }

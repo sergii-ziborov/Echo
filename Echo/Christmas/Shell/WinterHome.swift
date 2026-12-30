@@ -127,8 +127,9 @@ struct WinterHome: View {
 
     private func shortcuts(width: CGFloat, height: CGFloat) -> some View {
         VStack(spacing: min(26, max(12, height * 0.027))) {
+            let nightTitle = book.text("Endless Night", "Бесконечная ночь")
             let action = book.complete
-                ? book.text("Album", "Альбом")
+                ? nightTitle
                 : book.completed == 0 ? book.text("Play", "Играть") : book.text("Continue", "Продолжить")
             Button(action: play) {
                 HStack(spacing: 11) {
@@ -138,23 +139,154 @@ struct WinterHome: View {
                     StoryStar(size: 13)
                 }.frame(minHeight: 45)
             }
-            .buttonStyle(WinterButton()).frame(width: max(190, width * 0.79))
-                .accessibilityHint(book.name(book.current))
+            .buttonStyle(WinterButton()).frame(width: max(190, width * (book.complete ? 0.95 : 0.79)))
+                .accessibilityHint(book.complete ? book.text("View flight details", "Узнать правила полёта") : book.name(book.current))
             HStack(spacing: 0) {
-                shortcut("map.fill", book.text("Atlas", "Карта"), atlas)
+                shortcut("map.fill", book.text("Travel album", "Альбом"), atlas)
                 shortcut("book.fill", book.text("Santa’s story", "Сказка Санты"), story)
-                shortcut("infinity", book.text("Endless Night", "Бесконечная ночь"), night)
+                if !book.complete {
+                    shortcut("infinity", nightTitle, night, locked: !book.nightUnlocked)
+                        .accessibilityValue(book.nightUnlocked ? "" : book.text("Locked", "Пока закрыто"))
+                }
                 shortcut("trophy.fill", book.text("Records", "Рекорды"), records)
                 shortcut("gearshape.fill", book.text("Settings", "Настройки"), settings)
             }
         }.frame(width: width)
     }
 
-    private func shortcut(_ icon: String, _ title: String, _ action: @escaping () -> Void) -> some View {
+    private func shortcut(_ icon: String, _ title: String, _ action: @escaping () -> Void, locked: Bool = false) -> some View {
         Button(action: action) {
             StoryCoin(symbol: icon, size: 49)
+                .overlay(alignment: .bottomTrailing) {
+                    if locked {
+                        Image(systemName: "lock.fill")
+                            .font(.system(size: 11, weight: .bold)).foregroundStyle(Color.polarNight)
+                            .frame(width: 20, height: 20).background(LinearGradient.brass, in: Circle())
+                            .shadow(radius: 2, y: 1).offset(x: 3, y: 3)
+                    }
+                }
                 .frame(maxWidth: .infinity).contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityLabel(title)
+    }
+}
+
+/// Opening the dial never spends a checkpoint. Only a deliberate launch
+/// moves the saved visit into flight.
+struct NightBriefing: View {
+    let book: FlightBook
+    let finale: Bool
+    let back: () -> Void
+    let journey: () -> Void
+    let album: () -> Void
+    let start: () -> Void
+    let resume: (NightVisit) -> Void
+    @State private var replacing = false
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        StoryPage(book.text("Endless Night", "Бесконечная ночь"),
+                  backLabel: book.text("Home", "Главная"), back: back, singleLineTitle: !typeSize.isAccessibilitySize) {
+            VStack(spacing: 18) {
+                dial
+                StoryPanel {
+                    VStack(spacing: 13) {
+                        if book.nightUnlocked { departure } else { progress }
+                        let limit = City.nightSpeedPercent(at: Int.max)
+                        Text(book.text("Every gift counts. The flight speeds up every three cities, up to \(limit)%. One crash ends the run. No rewinds.",
+                                       "Каждый подарок идёт в зачёт. Скорость растёт каждые три города до \(limit)%. Первая авария завершает серию. Отмотки нет."))
+                            .font(.system(.callout, design: .rounded)).foregroundStyle(Color.snowBlue)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                actions
+            }
+            .multilineTextAlignment(.center).frame(maxWidth: 450)
+        }
+    }
+
+    private var dial: some View {
+        ZStack {
+            Circle().fill(LinearGradient.velvet)
+                .overlay(Circle().strokeBorder(LinearGradient.brass, lineWidth: 2))
+                .shadow(color: .black.opacity(0.4), radius: 6, y: 5)
+            ForEach(City.all.indices, id: \.self) { i in
+                let lit = book.nightUnlocked || i < book.completed
+                Capsule().fill(lit ? Color.winterGold : Color.snowBlue.opacity(0.28))
+                    .frame(width: 3, height: i.isMultiple(of: 5) ? 11 : 6)
+                    .offset(y: -54).rotationEffect(.degrees(360 * Double(i) / Double(City.all.count)))
+                    .shadow(color: lit ? Color.orange.opacity(0.8) : .clear, radius: 3)
+            }
+            StoryCoin(symbol: book.nightUnlocked ? "infinity" : "lock.fill", size: 86, red: finale)
+            if finale {
+                StoryStar(size: 32).offset(x: 48, y: -38)
+                StoryStar(size: 20).offset(x: -50, y: 31)
+            }
+        }
+        .frame(width: 128, height: 128).accessibilityHidden(true)
+    }
+
+    private var progress: some View {
+        StoryPanel(paper: true, frost: false) {
+            VStack(spacing: 9) {
+                Text(book.text("Complete every city in Journey to unlock this flight.",
+                               "Пройдите все города в Путешествии, чтобы открыть этот режим."))
+                    .font(.system(.headline, design: .rounded, weight: .bold))
+                JourneyMeter(completed: book.completed)
+                Text(book.text("Cities", "Города") + "  \(book.completed) / \(City.all.count)")
+                    .font(.system(.subheadline, design: .rounded, weight: .bold)).monospacedDigit()
+            }
+        }
+    }
+
+    private var departure: some View {
+        let depth = book.checkpoint?.index ?? 0
+        let city = City.endless(depth: depth)
+        let level = City.nightLevel(at: depth)
+        let speed = City.nightSpeedPercent(at: depth)
+        return VStack(spacing: 9) {
+            if finale {
+                Text(book.text("All \(City.all.count) cities are lit!", "Все \(City.all.count) городов сияют!"))
+                    .font(.system(.headline, design: .rounded, weight: .heavy)).foregroundStyle(Color.winterGold)
+                Text(book.text("Tilly has wound the watch for a night without end.",
+                               "Тилли завела часы ещё раз. Теперь ночь может длиться вечно."))
+                    .font(.system(.callout, design: .serif)).italic()
+            }
+            StoryHeading(title: book.name(city))
+            Text(book.text("Level \(level)  ·  Speed \(speed)%", "Уровень \(level)  ·  Скорость \(speed)%"))
+                .font(.system(.headline, design: .rounded, weight: .bold))
+            if let saved = book.checkpoint {
+                Label(book.text("Saved gifts", "Подарков в серии") + "  \(saved.score)", systemImage: "gift.fill")
+                    .foregroundStyle(Color.winterGold)
+            } else if book.endlessBest > 0 {
+                Label(book.text("Best", "Рекорд") + "  \(book.endlessBest)", systemImage: "trophy.fill")
+                    .foregroundStyle(Color.winterGold)
+            }
+        }
+    }
+
+    @ViewBuilder private var actions: some View {
+        if let saved = book.checkpoint {
+            Button(book.text("Continue", "Продолжить")) { resume(saved) }
+                .buttonStyle(StoryButtonStyle())
+            Button(book.text("Start over", "Начать заново")) { replacing = true }
+                .buttonStyle(StoryButtonStyle(secondary: true))
+                .confirmationDialog(book.text("End the saved run with \(saved.score) gifts?",
+                                              "Завершить сохранённую серию? Подарков в ней — \(saved.score)."),
+                                    isPresented: $replacing, titleVisibility: .visible) {
+                    Button(book.text("End run and start over", "Завершить и начать заново"), role: .destructive, action: start)
+                    Button(book.text("Cancel", "Отмена"), role: .cancel) {}
+                }
+        } else if book.nightUnlocked {
+            Button(book.text("Start the night", "Начать ночь"), action: start)
+                .buttonStyle(StoryButtonStyle())
+            if finale {
+                Button(book.text("Open the album", "Открыть альбом"), action: album)
+                    .buttonStyle(StoryButtonStyle(secondary: true))
+            }
+        } else {
+            Button(book.text("Play Journey", "В путешествие"), action: journey)
+                .buttonStyle(StoryButtonStyle())
+        }
     }
 }
 

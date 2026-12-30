@@ -10,6 +10,12 @@ Tap the pocket watch to begin. Drag toward a roof with a ribbon. The gift drops 
 
 For a slower flight, turn on Unhurried in Settings before starting the next attempt. Lifting your finger will stop the city. Endless Night always uses its own rules.
 
+## Endless Night and medals
+
+Collect all 30 postcards to unlock Endless Night. Players with a previous score or a saved run keep access. The night gains a level every three cities and reaches top speed at level 10. Choose Save & exit between cities to continue at the same level later. A crash ends the run.
+
+Open Records and tap Medals for the ten goals. Medals are stored locally and stay unlocked when you reset Journey.
+
 ## Finding the film and the book
 
 Tap the book on the home screen or open One More Minute in the album. You can replay the film from any page. On Apple Watch, open Cities and tap Story to read it.

@@ -9,6 +9,7 @@ struct WinterApp: App {
 private enum WinterPage: Equatable {
     case home
     case album(Int)
+    case night(finale: Bool)
     case flight(FlightRequest)
     var home: Bool { if case .home = self { true } else { false } }
 }
@@ -23,7 +24,6 @@ private struct WinterRoot: View {
     @Environment(\.scenePhase) private var phase
     @State private var page = WinterPage.home
     @State private var sheet: HomeSheet?
-    @State private var promptNight = false
     @State private var leavingNight: City?
     @State private var booted = false
     @State private var capture = false
@@ -42,21 +42,28 @@ private struct WinterRoot: View {
     private var reviewOpportunity: Bool {
         earnedPostcard && book.completed >= 3 && page.home && phase == .active &&
         !capture && sheet == nil && !reading && screening == nil && !book.writeFailed &&
-        !promptNight && leavingNight == nil && retry == nil
+        leavingNight == nil && retry == nil
     }
 
-    var body: some View {
+    private var pages: some View {
         ZStack {
             Color.winterInk.ignoresSafeArea()
             switch page {
             case .home:
-                WinterHome(book: book, visible: sheet == nil && phase == .active && !promptNight && !reading && screening == nil,
-                           play: { book.complete ? album(book.current.number) : open(book.current) },
+                WinterHome(book: book, visible: sheet == nil && phase == .active && !reading && screening == nil,
+                           play: { book.complete ? enterNight() : open(book.current) },
                            atlas: { album(book.current.number) }, story: { reading = true }, night: enterNight,
                            records: { sheet = .records }, settings: { sheet = .settings })
             case .album(let number):
                 WinterAtlas(book: book, start: number, back: { page = .home }, play: open, story: { reading = true })
                     .onAppear { book.presented(City.all[number - 1], album: true) }
+            case .night(let finale):
+                NightBriefing(book: book, finale: finale, back: { page = .home },
+                              journey: { open(book.current) }, album: { album(book.current.number) },
+                              start: startNight, resume: { launch(FlightRequest(night: $0)) })
+                    .onAppear {
+                        if finale { book.presented(book.current, album: true) }
+                    }
             case .flight(let request):
                 FlightScreen(request: request, book: book, onLeave: { number in
                     guard page == .flight(request) else { return }
@@ -64,7 +71,11 @@ private struct WinterRoot: View {
                         do { try book.abandon(request) }
                         catch { book.writeFailed = true; return }
                     }
-                    if let number { album(number) } else { page = .home }
+                    if let number {
+                        if !request.endless, !request.replay, number == City.all.count, book.complete {
+                            page = .night(finale: true)
+                        } else { album(number) }
+                    } else { page = .home }
                 }, onNext: { next in
                     guard page == .flight(request) else { return }
                     launch(next)
@@ -72,6 +83,10 @@ private struct WinterRoot: View {
                 .id(request.id)
                 .onAppear { if !capture { book.presented(request.city, album: false) } }
             }
+        }
+        .coordinateSpace(name: "flightAwards")
+        .overlayPreferenceValue(MedalClearance.self) { top in
+            FlightMedalRibbon(book: book, clearance: top)
         }
         .disabled(reading || screening != nil)
         .accessibilityHidden(reading || screening != nil)
@@ -88,6 +103,10 @@ private struct WinterRoot: View {
                 MinuteCinema(book: book) { finish(showing) }
             }
         }
+    }
+
+    var body: some View {
+        pages
         .preferredColorScheme(.dark)
         .statusBarHidden()
         .environment(\.locale, Locale(identifier: book.russian ? "ru_RU" : "en_US"))
@@ -123,16 +142,6 @@ private struct WinterRoot: View {
                 }
             }
         }
-        .confirmationDialog(book.text("Endless Night", "Бесконечная ночь"),
-                            isPresented: $promptNight, titleVisibility: .visible) {
-            if let visit = book.checkpoint {
-                Button(book.text("Continue", "Продолжить") + " · \(visit.score)") { launch(FlightRequest(night: visit)) }
-                Button(book.text("End this run and start over", "Завершить серию и начать заново"), role: .destructive) {
-                    startNight()
-                }
-            }
-            Button(book.text("Cancel", "Отмена"), role: .cancel) {}
-        }
         .confirmationDialog(book.text("End the saved night and switch to Journey?",
                                       "Завершить сохранённую серию и перейти к Путешествию?"),
                             isPresented: Binding(get: { leavingNight != nil }, set: { if !$0 { leavingNight = nil } }),
@@ -163,6 +172,14 @@ private struct WinterRoot: View {
         booted = true
         #if DEBUG
         let args = ProcessInfo.processInfo.arguments
+        if args.contains("-nightFlight"), let visit = book.checkpoint {
+            launch(FlightRequest(night: visit))
+            return
+        }
+        if args.contains("-nightGate") || args.contains("-nightCheckpoint") {
+            page = .night(finale: args.contains("-nightGate") && book.complete)
+            return
+        }
         if args.contains("-minuteIntro") {
             capture = true
             screening = .prologue(City.all[0])
@@ -247,10 +264,11 @@ private struct WinterRoot: View {
     }
 
     private func enterNight() {
-        if book.checkpoint != nil { promptNight = true } else { startNight() }
+        page = .night(finale: false)
     }
 
     private func startNight() {
+        guard book.nightUnlocked else { return }
         do { launch(try book.startEndless()) } catch { book.writeFailed = true }
     }
 }
@@ -271,7 +289,8 @@ typealias WinterButton = StoryButtonStyle
 enum ShellPreview {
     static var requested: Bool {
         let flags: Set<String> = ["-settings", "-records", "-history", "-sampleAlbum", "-atlas", "-postcard",
-                                  "-keepsakes", "-minuteBook", "-minuteIntro", "-policy", "-terms", "-santa", "-home"]
+                                  "-keepsakes", "-minuteBook", "-minuteIntro", "-policy", "-terms", "-santa", "-home",
+                                  "-nightFlight", "-nightGate", "-nightCheckpoint"]
         return !flags.isDisjoint(with: CommandLine.arguments)
     }
 
@@ -296,6 +315,18 @@ enum ShellPreview {
             history.deepest = 7
             history.bestTime = 12.48
             state.history = history
+        }
+        if args.contains("-nightFlight") || args.contains("-nightCheckpoint") {
+            let depth = args.firstIndex(of: "-nightFlight").flatMap { index in
+                args.indices.contains(index + 1) ? Int(args[index + 1]) : nil
+            } ?? 4
+            let index = min(1_000, max(0, depth))
+            let score = (0..<index).reduce(0) { $0 + City.endless(depth: $1).houses.count }
+            state.night = NightVisit(index: index, score: score)
+            state.bestNight = score
+            for city in City.all {
+                state.records[city.id] = CityRecord(normal: 2_500)
+            }
         }
         let count = number(after: "-sampleAlbum") ?? (args.contains("-keepsakes") ? 15 : 4)
         if args.contains("-sampleAlbum") || args.contains("-postcard") || args.contains("-keepsakes") {

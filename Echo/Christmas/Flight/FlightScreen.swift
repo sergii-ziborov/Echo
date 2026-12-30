@@ -35,7 +35,10 @@ struct FlightScreen:View {
         self.request=request;self.book=book;self.onLeave=onLeave;self.onNext=onNext
         _scene=State(initialValue:FlightScene(request:request,decoration:book.decoration))
     }
-    private var duration:Double {reduce ? 0.8 : (request.replay || request.endless ? 1.75 : 3.6)}
+    private var duration: Double {
+        if request.endless { return 3.2 }
+        return reduce ? 0.8 : (request.replay ? 1.75 : 3.6)
+    }
     private func text(_ en:String,_ ru:String)->String {book.text(en,ru)}
     var body:some View {
         GeometryReader { geo in
@@ -49,9 +52,20 @@ struct FlightScreen:View {
                 if let transition {
                     WatchTransition(started:transition,duration:duration,next:next?.city,
                                     russian:book.russian,reduce:reduce,final:request.city.number==30 && !request.endless,skip:advance)
-                    if request.endless {
-                        VStack {Spacer();Button(text("Save & exit","Сохранить и выйти")){leave(nil)}
-                                .buttonStyle(StoryButtonStyle(secondary: true)).frame(maxWidth: 260).padding(.bottom, 12)}
+                    if let next, next.endless {
+                        VStack(spacing: 9) {
+                            let promoted = City.nightLevel(at: next.visit) != City.nightLevel(at: request.visit)
+                            if promoted {
+                                Text(text("Level up!", "Новый уровень!"))
+                                    .font(.system(.title2, design: .rounded, weight: .heavy))
+                                    .foregroundStyle(Color.winterGold).shadow(color: .black, radius: 4)
+                            }
+                            NightGauge(depth: next.visit, score: next.gifts, russian: book.russian, promoted: promoted)
+                                .reserveMedalSpace()
+                            Spacer()
+                            Button(text("Save & exit","Сохранить и выйти")) { leave(nil) }
+                                .buttonStyle(StoryButtonStyle(secondary: true)).frame(maxWidth: 260)
+                        }.padding(.vertical, 12)
                     }
                 }
             }
@@ -140,9 +154,6 @@ struct FlightScreen:View {
                         .shadow(color: .black.opacity(0.32), radius: 2, y: 2)
                     Text("\(count)/\(request.city.houses.count)")
                         .monospacedDigit().contentTransition(.numericText(value: Double(count)))
-                    if request.endless {
-                        Text("∞ \(request.gifts+count)").foregroundStyle(Color.winterGold)
-                    }
                 }
                 .font(.system(.headline, design: .rounded, weight: .bold))
                 .padding(.leading, 7).padding(.trailing, 14).frame(minHeight: 42)
@@ -184,10 +195,15 @@ struct FlightScreen:View {
                     .background(LinearGradient.velvet, in: Capsule())
                     .overlay(Capsule().strokeBorder(LinearGradient.brass, lineWidth: 1))
                     .frame(maxWidth: 410)
+                    .reserveMedalSpace()
                     .padding(.horizontal, 12)
                     .allowsHitTesting(false)
             }
             Spacer()
+            if request.endless {
+                NightGauge(depth: request.visit, score: request.gifts + count, russian: book.russian)
+                    .padding(.bottom, 7).allowsHitTesting(false)
+            }
         }.foregroundStyle(Color.winterCream)
     }
 
@@ -257,8 +273,13 @@ struct FlightScreen:View {
                     Button(text("Save again", "Повторить сохранение")) { finish() }
                         .buttonStyle(StoryButtonStyle())
                 } else {
-                    if request.endless && crashed {
-                        Label(String(request.gifts + count), systemImage: "gift.fill").foregroundStyle(Color.winterGold)
+                    if request.endless {
+                        NightGauge(depth: request.visit, score: request.gifts + count, russian: book.russian)
+                        if crashed {
+                            Text(text("Best night", "Лучшая ночь") + " · \(book.endlessBest)")
+                                .font(.system(.subheadline, design: .rounded, weight: .bold))
+                                .foregroundStyle(Color.winterGold)
+                        }
                     }
                     if paused {
                         Button(action: togglePause) {
@@ -350,6 +371,7 @@ struct FlightScreen:View {
         guard live,!departed else{return}
         switch event {
         case .delivery:
+            book.recordDelivery(request, world: scene.world)
             if teaching {
                 if !preview { learnedDelivery = true }
                 teaching = false
@@ -383,7 +405,7 @@ struct FlightScreen:View {
         defer {saving=false}
         do {
             #if DEBUG
-            if scene.demo != nil {
+            if scene.demo != nil && !request.endless {
                 if request.city.number<30 {next=FlightRequest(city:City.all[request.city.number])}
             } else {next=try book.finish(request,world:scene.world)}
             #else

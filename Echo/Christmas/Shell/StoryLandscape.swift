@@ -183,8 +183,11 @@ struct StoryPage<Content: View>: View {
     let backLabel: String
     let back: () -> Void
     private let content: Content
+    private let singleLineTitle: Bool
 
-    init(_ title: String, backLabel: String, back: @escaping () -> Void, @ViewBuilder content: () -> Content) {
+    init(_ title: String, backLabel: String, back: @escaping () -> Void, singleLineTitle: Bool = false,
+         @ViewBuilder content: () -> Content) {
+        self.singleLineTitle = singleLineTitle
         self.title = title
         self.backLabel = backLabel
         self.back = back
@@ -193,7 +196,7 @@ struct StoryPage<Content: View>: View {
 
     var body: some View {
         VStack(spacing: 4) {
-            StoryHeader(title: title, backLabel: backLabel, back: back)
+            StoryHeader(title: title, backLabel: backLabel, back: back, singleLine: singleLineTitle)
             ScrollView {
                 content
                     .frame(maxWidth: 940).padding(.horizontal, 17).padding(.top, 9).padding(.bottom, 46)

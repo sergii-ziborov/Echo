@@ -25,6 +25,7 @@ struct FlightSnapshot {
     var reachedAim = true
     var distance = 0.0
     var delivered: Set<Int> = []
+    var deliveryTicks: [Int] = []
     var dangerous: Set<Int> = []
     var eaveHits: [Int: Int] = [:]
     var touching: Set<Int> = []

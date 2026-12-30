@@ -124,6 +124,12 @@ final class FlightBook {
     var complete: Bool { completed == City.all.count }
     var score: Int { save.score }
     var endlessBest: Int { save.bestNight }
+    var medals: Set<FlightMedal> { save.medals }
+    // Honor runs started before the unlock was added. A reset clears
+    // postcards but leaves previously earned medals and access intact.
+    var nightUnlocked: Bool {
+        complete || save.nightPass == true || save.bestNight > 0 || save.night != nil || medals.contains(.atlas)
+    }
     var watchBest: Int { save.watchBest }
     var checkpoint: NightVisit? { save.night?.inFlight == false ? save.night : nil }
     func record(_ city: City) -> CityRecord? { save.records[city.id] }
@@ -147,9 +153,11 @@ final class FlightBook {
     }
 
     func startEndless() throws -> FlightRequest {
+        guard nightUnlocked else { throw BookFailure.unearned }
         let visit = NightVisit(owner: WinterCenter.shared.account)
         var next = save
         next.night = visit
+        next.nightPass = true
         next.activeCity = nil
         next.destination = nil
         try commit(next)
@@ -161,6 +169,7 @@ final class FlightBook {
         var next = save
         if request.endless {
             guard var visit = checkpoint, request == FlightRequest(night: visit) else { throw BookFailure.invalidVisit }
+            next.nightPass = true
             visit.inFlight = true
             next.night = visit
             next.activeCity = nil
@@ -185,6 +194,14 @@ final class FlightBook {
         activeID = nil
     }
 
+    /// Only a first unlock writes during a flight. The terminal delivery and
+    /// city results are committed atomically by finish, including on retry.
+    func recordDelivery(_ request: FlightRequest, world: FlightWorld) {
+        guard activeID == request.id, request.city == world.city, request.endless == world.endless,
+              world.phase == .playing, !world.delivered.isEmpty else { return }
+        update { $0.awardDeliveries(in: world, previousGifts: request.gifts) }
+    }
+
     /// No animation callback writes a second result. The pending destination
     /// survives a process exit, even before the first frame of the watch.
     @discardableResult
@@ -199,6 +216,7 @@ final class FlightBook {
         guard activeID == request.id, request.city == world.city, request.relaxed == world.relaxed, request.endless == world.endless,
               world.phase == .won || (request.endless && world.phase == .crashed) else { throw BookFailure.invalidVisit }
         var next = save
+        next.awardDeliveries(in: world, previousGifts: request.gifts)
         next.lastAttempt = request.id
         next.activeCity = nil
         next.destination = nil
@@ -261,6 +279,7 @@ final class FlightBook {
             $0.destination = nil
             $0.activeCity = nil
             $0.lastAttempt = nil
+            $0.remember($0.medals)
             $0.records = [:]
             $0.preferences.decoration = 0
             $0.accounts = [:]

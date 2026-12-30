@@ -25,8 +25,9 @@ struct City: Identifiable, Equatable, Sendable {
     var starPosition: Vec2?
     var starTick: Int?
     var speed = 260.0
+    private(set) var clockRate = 1.0
     private(set) var miniature = false
-    var echoInterval: Double { Double(echoTicks) / 60 }
+    var echoInterval: Double { Double(echoTicks) / 60 / clockRate }
 
     #if DEBUG
     var route: [Vec2] { houses.map(\.position) }
@@ -37,6 +38,7 @@ struct City: Identifiable, Equatable, Sendable {
         guard !miniature else { return self }
         var result = self
         result.miniature = true
+        result.clockRate = 1
         result.houses = Array(houses.prefix(min(7, (houses.count + 1) / 2 + 1)))
         result.echoLimit = min(2, echoLimit)
         result.airways = []
@@ -45,14 +47,32 @@ struct City: Identifiable, Equatable, Sendable {
         return result
     }
 
+    /// The visit index counts completed cities, so a checkpoint retains its pace.
+    static let citiesPerNightLevel = 3
+    static func nightLevel(at depth: Int) -> Int {
+        max(0, depth) / citiesPerNightLevel + 1
+    }
+
+    /// Increase the tempo in small steps at first. Even at the cap every
+    /// route has a clean line using either 30 Hz or 60 Hz steering.
+    private static let nightSpeeds = [100, 103, 106, 110, 115, 120, 126, 133, 141, 147]
+    static func nightSpeedPercent(at depth: Int) -> Int {
+        nightSpeeds[min(nightSpeeds.count - 1, nightLevel(at: depth) - 1)]
+    }
+
     /// Every player gets the same permutation. Series identity never alters the route.
     static func endless(seed _: UInt64 = 0, depth: Int) -> City {
         let i = max(0, depth)
+        let index: Int
         if i < all.count {
-            return all[i / 5 * 5 + [0, 2, 1, 4, 3][i % 5]]
+            index = i / 5 * 5 + [0, 2, 1, 4, 3][i % 5]
+        } else {
+            let step = i - all.count
+            index = 20 + (step % 10 + 3 * (step / 10 % 10)) % 10
         }
-        let step = i - all.count
-        return all[20 + (step % 10 + 3 * (step / 10 % 10)) % 10]
+        var city = all[index]
+        city.clockRate = Double(nightSpeedPercent(at: i)) / 100
+        return city
     }
 
     typealias Point = (Int, Int)

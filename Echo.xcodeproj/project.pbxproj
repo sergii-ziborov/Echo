@@ -295,6 +295,7 @@
 		9F6F2A6D465403DAEC5C2760 /* city28a.png in Resources */ = {isa = PBXBuildFile; fileRef = CF159D0B00A5279A44BA1FEF /* city28a.png */; };
 		A059877F4B0144D6F8BE3D50 /* cottage1.png in Resources */ = {isa = PBXBuildFile; fileRef = 9CE8B1C8D8A70A42D1665244 /* cottage1.png */; };
 		A0DC4FE62B23ED2C1F07936D /* SplitMix64.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEE09E4FA371A2BC87C84895 /* SplitMix64.swift */; };
+		A1C998E4A2BF8283E2959B87 /* NightInstruments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B338817DE86C7553BFA7F82 /* NightInstruments.swift */; };
 		A204B7694D5E5FA914CB6B56 /* minute-music.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 14DB5C53D7CE40D43B66C825 /* minute-music.m4a */; };
 		A2EC6DD931CB7E0B5A6AFF54 /* town-rov.jpg in Resources */ = {isa = PBXBuildFile; fileRef = FFCE9106B323085B0F146103 /* town-rov.jpg */; };
 		A3099AB25368E550977CCA48 /* WristLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7546EBFBF375921A03E8B29A /* WristLink.swift */; };
@@ -337,6 +338,7 @@
 		B2FCD35E808B98A43312B5B0 /* FlightWire.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83312BA93EE4A126D6744835 /* FlightWire.swift */; };
 		B30AFD88D6181E914EB56446 /* town-nyc.jpg in Resources */ = {isa = PBXBuildFile; fileRef = EDA97156602CF06B52A60DAB /* town-nyc.jpg */; };
 		B30D432C7731294FDC7AE9C4 /* CityFinale.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32968396A45D8F17281780F4 /* CityFinale.swift */; };
+		B30F9703B788D60634726BBE /* FlightMedals.swift in Sources */ = {isa = PBXBuildFile; fileRef = 002B5C47628DE26A8D05F9F3 /* FlightMedals.swift */; };
 		B4B9BA93715AABD5434CA4FD /* flightChassis.png in Resources */ = {isa = PBXBuildFile; fileRef = 66B894A2EBA821E301871F6A /* flightChassis.png */; };
 		B5EBD9692A08D4A965FEBB63 /* ShopView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 354EBB57B4313E203FE67AAD /* ShopView.swift */; };
 		B63E32E17E06B49C1C84A23F /* WinterRecords.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4E4AFCF1370EEEA120D6BDB /* WinterRecords.swift */; };
@@ -548,6 +550,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		002B5C47628DE26A8D05F9F3 /* FlightMedals.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightMedals.swift; sourceTree = "<group>"; };
 		0047FF8CBDF7FCEAF194BE34 /* SantaWatchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SantaWatchTests.swift; sourceTree = "<group>"; };
 		006CDF1D900C49FFCEDAF198 /* ShopResearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShopResearch.swift; sourceTree = "<group>"; };
 		0070091882ADA2EDA58CC354 /* city15a.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = city15a.png; sourceTree = "<group>"; };
@@ -719,6 +722,7 @@
 		69D2C2A8CA81A77FB457A82F /* EchoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EchoApp.swift; sourceTree = "<group>"; };
 		6A3E40E850E74643250C95EA /* RunSystemsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunSystemsTests.swift; sourceTree = "<group>"; };
 		6A6132E5A3512A794727D559 /* LegacyArt.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = LegacyArt.xcassets; sourceTree = "<group>"; };
+		6B338817DE86C7553BFA7F82 /* NightInstruments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightInstruments.swift; sourceTree = "<group>"; };
 		6D98E68568DF09F0D49D2609 /* town-yqb.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "town-yqb.jpg"; sourceTree = "<group>"; };
 		6E3EC00ACCB76B153B0BC11B /* city01a.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = city01a.png; sourceTree = "<group>"; };
 		6E7E4A5D1D6C6CA87E7DF00E /* flightLeader.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = flightLeader.png; sourceTree = "<group>"; };
@@ -1453,6 +1457,7 @@
 			children = (
 				A0DC13FB5B46B7AAF46C2387 /* FlightBook.swift */,
 				980CBFE333B97DB3E9F6CE57 /* FlightLedger.swift */,
+				002B5C47628DE26A8D05F9F3 /* FlightMedals.swift */,
 				A01287BB63EED8429CD72110 /* WinterCenter.swift */,
 			);
 			path = Services;
@@ -1616,6 +1621,7 @@
 				0EB4AD4EC3ABD465CA2449DB /* FlightScene.swift */,
 				0ECBDF0EBC8ACE793D262FA9 /* FlightScreen.swift */,
 				D318D3329BDBB4BACB199879 /* LivingTown.swift */,
+				6B338817DE86C7553BFA7F82 /* NightInstruments.swift */,
 				8F84CBCCD11EA4AA4CC3C811 /* PocketWatch.swift */,
 				67BF69656B3D59CC3AC08D22 /* SleighWake.swift */,
 				AB03519C56AA46C7F87683C1 /* TownGeography.json */,
@@ -2742,6 +2748,7 @@
 				B0D7F59BB6EB31B48CEEBA90 /* FlightHarness.swift in Sources */,
 				8AC2421BAA98F22E689FE8A0 /* FlightHistory.swift in Sources */,
 				CA140A62B780DD4DE728C629 /* FlightLedger.swift in Sources */,
+				B30F9703B788D60634726BBE /* FlightMedals.swift in Sources */,
 				EB33FE57996BA834DD590F80 /* FlightPhoneLink.swift in Sources */,
 				A490CC5E11CB63AC1238328D /* FlightReplay.swift in Sources */,
 				90E29938B25872F6C82A0C23 /* FlightScene.swift in Sources */,
@@ -2751,6 +2758,7 @@
 				23071C5966AA7255851E76A3 /* LivingTown.swift in Sources */,
 				B2C567427293FBB849235D80 /* MinuteBook.swift in Sources */,
 				012C291D0F10E7764DA5D655 /* MinuteCinema.swift in Sources */,
+				A1C998E4A2BF8283E2959B87 /* NightInstruments.swift in Sources */,
 				E0D865880E45710CF5F046A7 /* PathRecorder.swift in Sources */,
 				C12FF6215171D2D4E2650AEA /* PocketWatch.swift in Sources */,
 				93ECCAE8628C8793AB9CDC6B /* RemoteWire.swift in Sources */,
@@ -2980,7 +2988,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 42;
+				CURRENT_PROJECT_VERSION = 43;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = XMS5ZC28UJ;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -3102,7 +3110,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 42;
+				CURRENT_PROJECT_VERSION = 43;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = XMS5ZC28UJ;
 				ENABLE_NS_ASSERTIONS = NO;
