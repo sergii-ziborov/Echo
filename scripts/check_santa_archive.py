@@ -22,7 +22,7 @@ def check_distribution_entitlements(binary, bundle):
 
 
 file=Path(sys.argv[1])
-expected_build = sys.argv[2] if len(sys.argv)>2 else "40"
+expected_build = sys.argv[2] if len(sys.argv)>2 else "41"
 with zipfile.ZipFile(file) as archive:
     assert archive.testzip() is None
     names=set(archive.namelist())
@@ -33,7 +33,7 @@ with zipfile.ZipFile(file) as archive:
         info=plistlib.loads(archive.read(base+"Info.plist"))
         assert info["CFBundleIdentifier"]==bundle
         assert info["CFBundleDisplayName"]=="Santa’s Time Loop"
-        assert info["CFBundleShortVersionString"]=="2.0.0" and info["CFBundleVersion"]==expected_build
+        assert info["CFBundleShortVersionString"]==("2.0.1" if int(expected_build) >= 41 else "2.0.0") and info["CFBundleVersion"]==expected_build
         if base==watch: assert info["WKCompanionAppBundleIdentifier"]==app
         assert info.get("ITSAppUsesNonExemptEncryption") is False
         assert all(base+f"city{x:02}a.png" in names for x in range(1,31))
